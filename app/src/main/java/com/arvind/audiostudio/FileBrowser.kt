@@ -1,4 +1,4 @@
-package com.mymusic.cutter
+package com.arvind.audiostudio
 
 import android.content.Context
 import android.os.Build
@@ -24,7 +24,7 @@ class FileBrowser(private val activity: MainActivity, private val webView: WebVi
         val VIDEO = setOf("mp4", "m4v", "mkv", "webm", "3gp", "3gpp", "mov", "avi", "ts", "m2ts", "mts", "flv", "wmv", "mpg", "mpeg", "ogv", "vob", "divx")
         fun kindOf(name: String): String? {
             val ext = name.substringAfterLast('.', "").lowercase()
-            return when (ext) { in AUDIO -> "audio"; in VIDEO -> "video"; else -> null }
+            return when (ext) { in AUDIO -> "audio"; else -> null }
         }
     }
 

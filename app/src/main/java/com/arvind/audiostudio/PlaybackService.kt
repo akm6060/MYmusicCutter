@@ -1,4 +1,4 @@
-package com.mymusic.cutter
+package com.arvind.audiostudio
 
 import android.app.Notification
 import android.app.NotificationChannel

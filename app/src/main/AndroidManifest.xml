@@ -1,324 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Only needed on Android 9 and older, to save into the public Movies/Music/Pictures folders. -->
-    <uses-permission
-        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
-        android:maxSdkVersion="28" />
-    <!-- Only asked for when an old file manager sends a file:// path (Android 12 and older). -->
-    <uses-permission
-        android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32" />
-
-    <!-- Android 13 and newer: needed only for old file managers that send file:// paths. -->
-    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
-    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
-
-    <!-- Network storage: files streamed by file managers over Wi-Fi. -->
     <uses-permission android:name="android.permission.INTERNET" />
-
-    <!-- Background playback: a media notification with Play / Pause. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
-    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-
-    <!-- Lets the app see which player is currently the default (for the ★ Default button). -->
-    <queries>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="content" android:mimeType="video/*" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="content" android:mimeType="audio/*" />
-        </intent>
-    </queries>
 
     <application
-        android:allowBackup="false"
-        android:label="Audio Studio"
+        android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:requestLegacyExternalStorage="true"
-        android:theme="@android:style/Theme.Material.NoActionBar"
-        android:usesCleartextTraffic="true">
-        <service
-            android:name=".PlaybackService"
-            android:exported="false"
-            android:foregroundServiceType="mediaPlayback" />
-        <receiver
-            android:name=".PlaybackService$NotifReceiver"
-            android:exported="false" />
+        android:label="Audio Studio"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.NoActionBar">
 
         <activity
             android:name=".MainActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
-            android:screenOrientation="fullSensor"
+            android:exported="true"
             android:launchMode="singleTask"
-            android:exported="true">
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode|density"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-
-            <!-- "Open with" for every audio and video type, from any file manager or app
-                 (content:// links from new apps, file:// paths from old ones). -->
+            <!-- "Open with" for songs -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="content" />
                 <data android:scheme="file" />
-                <!-- network storage: file managers stream SMB / FTP / cloud files over http -->
-                <data android:scheme="http" />
-                <data android:scheme="https" />
                 <data android:mimeType="audio/*" />
                 <data android:mimeType="application/ogg" />
                 <data android:mimeType="application/x-ogg" />
-                <data android:mimeType="application/mp4" />
                 <data android:mimeType="application/x-flac" />
-                <data android:mimeType="application/x-mpegurl" />
-                <data android:mimeType="application/vnd.apple.mpegurl" />
             </intent-filter>
-
-            <!-- Files whose type the sending app does not know (e.g. some encrypted-folder or
-                 cloud apps report "application/octet-stream" or nothing): matched by name. -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="file" />
-                <data android:scheme="content" />
-                <data android:scheme="http" />
-                <data android:scheme="https" />
-                <data android:host="*" />
-                <data android:mimeType="*/*" />
-                <data android:pathPattern=".*\\.mp3" />
-                <data android:pathPattern=".*\\..*\\.mp3" />
-                <data android:pathPattern=".*\\..*\\..*\\.mp3" />
-                <data android:pathPattern=".*\\.MP3" />
-                <data android:pathPattern=".*\\..*\\.MP3" />
-                <data android:pathPattern=".*\\..*\\..*\\.MP3" />
-                <data android:pathPattern=".*\\.m4a" />
-                <data android:pathPattern=".*\\..*\\.m4a" />
-                <data android:pathPattern=".*\\..*\\..*\\.m4a" />
-                <data android:pathPattern=".*\\.M4A" />
-                <data android:pathPattern=".*\\..*\\.M4A" />
-                <data android:pathPattern=".*\\..*\\..*\\.M4A" />
-                <data android:pathPattern=".*\\.m4b" />
-                <data android:pathPattern=".*\\..*\\.m4b" />
-                <data android:pathPattern=".*\\..*\\..*\\.m4b" />
-                <data android:pathPattern=".*\\.M4B" />
-                <data android:pathPattern=".*\\..*\\.M4B" />
-                <data android:pathPattern=".*\\..*\\..*\\.M4B" />
-                <data android:pathPattern=".*\\.aac" />
-                <data android:pathPattern=".*\\..*\\.aac" />
-                <data android:pathPattern=".*\\..*\\..*\\.aac" />
-                <data android:pathPattern=".*\\.AAC" />
-                <data android:pathPattern=".*\\..*\\.AAC" />
-                <data android:pathPattern=".*\\..*\\..*\\.AAC" />
-                <data android:pathPattern=".*\\.wav" />
-                <data android:pathPattern=".*\\..*\\.wav" />
-                <data android:pathPattern=".*\\..*\\..*\\.wav" />
-                <data android:pathPattern=".*\\.WAV" />
-                <data android:pathPattern=".*\\..*\\.WAV" />
-                <data android:pathPattern=".*\\..*\\..*\\.WAV" />
-                <data android:pathPattern=".*\\.flac" />
-                <data android:pathPattern=".*\\..*\\.flac" />
-                <data android:pathPattern=".*\\..*\\..*\\.flac" />
-                <data android:pathPattern=".*\\.FLAC" />
-                <data android:pathPattern=".*\\..*\\.FLAC" />
-                <data android:pathPattern=".*\\..*\\..*\\.FLAC" />
-                <data android:pathPattern=".*\\.ogg" />
-                <data android:pathPattern=".*\\..*\\.ogg" />
-                <data android:pathPattern=".*\\..*\\..*\\.ogg" />
-                <data android:pathPattern=".*\\.OGG" />
-                <data android:pathPattern=".*\\..*\\.OGG" />
-                <data android:pathPattern=".*\\..*\\..*\\.OGG" />
-                <data android:pathPattern=".*\\.oga" />
-                <data android:pathPattern=".*\\..*\\.oga" />
-                <data android:pathPattern=".*\\..*\\..*\\.oga" />
-                <data android:pathPattern=".*\\.OGA" />
-                <data android:pathPattern=".*\\..*\\.OGA" />
-                <data android:pathPattern=".*\\..*\\..*\\.OGA" />
-                <data android:pathPattern=".*\\.opus" />
-                <data android:pathPattern=".*\\..*\\.opus" />
-                <data android:pathPattern=".*\\..*\\..*\\.opus" />
-                <data android:pathPattern=".*\\.OPUS" />
-                <data android:pathPattern=".*\\..*\\.OPUS" />
-                <data android:pathPattern=".*\\..*\\..*\\.OPUS" />
-                <data android:pathPattern=".*\\.amr" />
-                <data android:pathPattern=".*\\..*\\.amr" />
-                <data android:pathPattern=".*\\..*\\..*\\.amr" />
-                <data android:pathPattern=".*\\.AMR" />
-                <data android:pathPattern=".*\\..*\\.AMR" />
-                <data android:pathPattern=".*\\..*\\..*\\.AMR" />
-                <data android:pathPattern=".*\\.wma" />
-                <data android:pathPattern=".*\\..*\\.wma" />
-                <data android:pathPattern=".*\\..*\\..*\\.wma" />
-                <data android:pathPattern=".*\\.WMA" />
-                <data android:pathPattern=".*\\..*\\.WMA" />
-                <data android:pathPattern=".*\\..*\\..*\\.WMA" />
-                <data android:pathPattern=".*\\.aiff" />
-                <data android:pathPattern=".*\\..*\\.aiff" />
-                <data android:pathPattern=".*\\..*\\..*\\.aiff" />
-                <data android:pathPattern=".*\\.AIFF" />
-                <data android:pathPattern=".*\\..*\\.AIFF" />
-                <data android:pathPattern=".*\\..*\\..*\\.AIFF" />
-                <data android:pathPattern=".*\\.aif" />
-                <data android:pathPattern=".*\\..*\\.aif" />
-                <data android:pathPattern=".*\\..*\\..*\\.aif" />
-                <data android:pathPattern=".*\\.AIF" />
-                <data android:pathPattern=".*\\..*\\.AIF" />
-                <data android:pathPattern=".*\\..*\\..*\\.AIF" />
-                <data android:pathPattern=".*\\.mka" />
-                <data android:pathPattern=".*\\..*\\.mka" />
-                <data android:pathPattern=".*\\..*\\..*\\.mka" />
-                <data android:pathPattern=".*\\.MKA" />
-                <data android:pathPattern=".*\\..*\\.MKA" />
-                <data android:pathPattern=".*\\..*\\..*\\.MKA" />
-                <data android:pathPattern=".*\\.3ga" />
-                <data android:pathPattern=".*\\..*\\.3ga" />
-                <data android:pathPattern=".*\\..*\\..*\\.3ga" />
-                <data android:pathPattern=".*\\.3GA" />
-                <data android:pathPattern=".*\\..*\\.3GA" />
-                <data android:pathPattern=".*\\..*\\..*\\.3GA" />
-                <data android:pathPattern=".*\\.mid" />
-                <data android:pathPattern=".*\\..*\\.mid" />
-                <data android:pathPattern=".*\\..*\\..*\\.mid" />
-                <data android:pathPattern=".*\\.MID" />
-                <data android:pathPattern=".*\\..*\\.MID" />
-                <data android:pathPattern=".*\\..*\\..*\\.MID" />
-                <data android:pathPattern=".*\\.midi" />
-                <data android:pathPattern=".*\\..*\\.midi" />
-                <data android:pathPattern=".*\\..*\\..*\\.midi" />
-                <data android:pathPattern=".*\\.MIDI" />
-                <data android:pathPattern=".*\\..*\\.MIDI" />
-                <data android:pathPattern=".*\\..*\\..*\\.MIDI" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="file" />
-                <data android:scheme="content" />
-                <data android:scheme="http" />
-                <data android:scheme="https" />
-                <data android:host="*" />
-                <data android:pathPattern=".*\\.mp3" />
-                <data android:pathPattern=".*\\..*\\.mp3" />
-                <data android:pathPattern=".*\\..*\\..*\\.mp3" />
-                <data android:pathPattern=".*\\.MP3" />
-                <data android:pathPattern=".*\\..*\\.MP3" />
-                <data android:pathPattern=".*\\..*\\..*\\.MP3" />
-                <data android:pathPattern=".*\\.m4a" />
-                <data android:pathPattern=".*\\..*\\.m4a" />
-                <data android:pathPattern=".*\\..*\\..*\\.m4a" />
-                <data android:pathPattern=".*\\.M4A" />
-                <data android:pathPattern=".*\\..*\\.M4A" />
-                <data android:pathPattern=".*\\..*\\..*\\.M4A" />
-                <data android:pathPattern=".*\\.m4b" />
-                <data android:pathPattern=".*\\..*\\.m4b" />
-                <data android:pathPattern=".*\\..*\\..*\\.m4b" />
-                <data android:pathPattern=".*\\.M4B" />
-                <data android:pathPattern=".*\\..*\\.M4B" />
-                <data android:pathPattern=".*\\..*\\..*\\.M4B" />
-                <data android:pathPattern=".*\\.aac" />
-                <data android:pathPattern=".*\\..*\\.aac" />
-                <data android:pathPattern=".*\\..*\\..*\\.aac" />
-                <data android:pathPattern=".*\\.AAC" />
-                <data android:pathPattern=".*\\..*\\.AAC" />
-                <data android:pathPattern=".*\\..*\\..*\\.AAC" />
-                <data android:pathPattern=".*\\.wav" />
-                <data android:pathPattern=".*\\..*\\.wav" />
-                <data android:pathPattern=".*\\..*\\..*\\.wav" />
-                <data android:pathPattern=".*\\.WAV" />
-                <data android:pathPattern=".*\\..*\\.WAV" />
-                <data android:pathPattern=".*\\..*\\..*\\.WAV" />
-                <data android:pathPattern=".*\\.flac" />
-                <data android:pathPattern=".*\\..*\\.flac" />
-                <data android:pathPattern=".*\\..*\\..*\\.flac" />
-                <data android:pathPattern=".*\\.FLAC" />
-                <data android:pathPattern=".*\\..*\\.FLAC" />
-                <data android:pathPattern=".*\\..*\\..*\\.FLAC" />
-                <data android:pathPattern=".*\\.ogg" />
-                <data android:pathPattern=".*\\..*\\.ogg" />
-                <data android:pathPattern=".*\\..*\\..*\\.ogg" />
-                <data android:pathPattern=".*\\.OGG" />
-                <data android:pathPattern=".*\\..*\\.OGG" />
-                <data android:pathPattern=".*\\..*\\..*\\.OGG" />
-                <data android:pathPattern=".*\\.oga" />
-                <data android:pathPattern=".*\\..*\\.oga" />
-                <data android:pathPattern=".*\\..*\\..*\\.oga" />
-                <data android:pathPattern=".*\\.OGA" />
-                <data android:pathPattern=".*\\..*\\.OGA" />
-                <data android:pathPattern=".*\\..*\\..*\\.OGA" />
-                <data android:pathPattern=".*\\.opus" />
-                <data android:pathPattern=".*\\..*\\.opus" />
-                <data android:pathPattern=".*\\..*\\..*\\.opus" />
-                <data android:pathPattern=".*\\.OPUS" />
-                <data android:pathPattern=".*\\..*\\.OPUS" />
-                <data android:pathPattern=".*\\..*\\..*\\.OPUS" />
-                <data android:pathPattern=".*\\.amr" />
-                <data android:pathPattern=".*\\..*\\.amr" />
-                <data android:pathPattern=".*\\..*\\..*\\.amr" />
-                <data android:pathPattern=".*\\.AMR" />
-                <data android:pathPattern=".*\\..*\\.AMR" />
-                <data android:pathPattern=".*\\..*\\..*\\.AMR" />
-                <data android:pathPattern=".*\\.wma" />
-                <data android:pathPattern=".*\\..*\\.wma" />
-                <data android:pathPattern=".*\\..*\\..*\\.wma" />
-                <data android:pathPattern=".*\\.WMA" />
-                <data android:pathPattern=".*\\..*\\.WMA" />
-                <data android:pathPattern=".*\\..*\\..*\\.WMA" />
-                <data android:pathPattern=".*\\.aiff" />
-                <data android:pathPattern=".*\\..*\\.aiff" />
-                <data android:pathPattern=".*\\..*\\..*\\.aiff" />
-                <data android:pathPattern=".*\\.AIFF" />
-                <data android:pathPattern=".*\\..*\\.AIFF" />
-                <data android:pathPattern=".*\\..*\\..*\\.AIFF" />
-                <data android:pathPattern=".*\\.aif" />
-                <data android:pathPattern=".*\\..*\\.aif" />
-                <data android:pathPattern=".*\\..*\\..*\\.aif" />
-                <data android:pathPattern=".*\\.AIF" />
-                <data android:pathPattern=".*\\..*\\.AIF" />
-                <data android:pathPattern=".*\\..*\\..*\\.AIF" />
-                <data android:pathPattern=".*\\.mka" />
-                <data android:pathPattern=".*\\..*\\.mka" />
-                <data android:pathPattern=".*\\..*\\..*\\.mka" />
-                <data android:pathPattern=".*\\.MKA" />
-                <data android:pathPattern=".*\\..*\\.MKA" />
-                <data android:pathPattern=".*\\..*\\..*\\.MKA" />
-                <data android:pathPattern=".*\\.3ga" />
-                <data android:pathPattern=".*\\..*\\.3ga" />
-                <data android:pathPattern=".*\\..*\\..*\\.3ga" />
-                <data android:pathPattern=".*\\.3GA" />
-                <data android:pathPattern=".*\\..*\\.3GA" />
-                <data android:pathPattern=".*\\..*\\..*\\.3GA" />
-                <data android:pathPattern=".*\\.mid" />
-                <data android:pathPattern=".*\\..*\\.mid" />
-                <data android:pathPattern=".*\\..*\\..*\\.mid" />
-                <data android:pathPattern=".*\\.MID" />
-                <data android:pathPattern=".*\\..*\\.MID" />
-                <data android:pathPattern=".*\\..*\\..*\\.MID" />
-                <data android:pathPattern=".*\\.midi" />
-                <data android:pathPattern=".*\\..*\\.midi" />
-                <data android:pathPattern=".*\\..*\\..*\\.midi" />
-                <data android:pathPattern=".*\\.MIDI" />
-                <data android:pathPattern=".*\\..*\\.MIDI" />
-                <data android:pathPattern=".*\\..*\\..*\\.MIDI" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:scheme="content" />
-                <data android:mimeType="application/octet-stream" />
-            </intent-filter>
-
-            <!-- "Share" one or several audio/video files -->
+            <!-- "Share" one or several songs -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <action android:name="android.intent.action.SEND_MULTIPLE" />
@@ -327,5 +49,13 @@
                 <data android:mimeType="application/ogg" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".PlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <receiver
+            android:name=".PlaybackService$NotifReceiver"
+            android:exported="false" />
     </application>
 </manifest>

@@ -36,15 +36,15 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Check Android 6 compatibility (lint NewApi) and build debug APK
+      - name: Check Android 6 compatibility (lint NewApi) and build the small release APK
         run: |
           set -o pipefail
-          gradle lintDebug assembleDebug --stacktrace 2>&1 | tee build.log
+          gradle lintRelease assembleRelease --stacktrace 2>&1 | tee build.log
 
       - name: Keep the build log when the build fails
         if: failure()
         run: |
-          mkdir -p /tmp/logout && cp build.log /tmp/logout/build.log; cp app/build/reports/lint-results-debug.* /tmp/logout/ 2>/dev/null || true || echo "no log" > /tmp/logout/build.log
+          mkdir -p /tmp/logout && cp build.log /tmp/logout/build.log; cp app/build/reports/lint-results-release.* /tmp/logout/ 2>/dev/null || true || echo "no log" > /tmp/logout/build.log
           cd /tmp/logout && git init -q && git checkout -q -b buildlog-audiostudio
           git add -A
           git -c user.name=apk-bot -c user.email=apk-bot@users.noreply.github.com commit -q -m "build log ${GITHUB_SHA::7}"
@@ -53,13 +53,13 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Audio-Studio-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: Audio-Studio-apk
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
 
       - name: Publish APK to the "apk" branch (direct download link)
         run: |
-          mkdir -p /tmp/apkout && cp app/build/outputs/apk/debug/app-debug.apk /tmp/apkout/AudioStudio.apk
+          mkdir -p /tmp/apkout && cp app/build/outputs/apk/release/app-release.apk /tmp/apkout/AudioStudio.apk
           cd /tmp/apkout && git init -q && git checkout -q -b apk-audiostudio
           git add AudioStudio.apk
           git -c user.name=apk-bot -c user.email=apk-bot@users.noreply.github.com commit -q -m "APK from ${GITHUB_SHA::7}"

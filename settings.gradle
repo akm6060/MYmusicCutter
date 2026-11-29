@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "MYmusicNativeAndroid"
+rootProject.name = "AudioStudio"
 include(":app")

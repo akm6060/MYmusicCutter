@@ -25,14 +25,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Build debug APK
-        run: gradle assembleDebug
+      - name: Build test APK (release + x86_64 + debugging)
+        run: gradle assembleRelease -PemuTest
       - name: Test media
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           ffmpeg -loglevel error -f lavfi -i "sine=frequency=330:duration=125" -f lavfi -i "anullsrc=r=44100:cl=mono" -f lavfi -i "sine=frequency=550:duration=125" -filter_complex "[1]atrim=0:4[s1];[0][s1][2]concat=n=3:v=0:a=1" -c:a aac -b:a 96k -f adts /tmp/cassette.aac
           ffmpeg -loglevel error -f lavfi -i "sine=frequency=440:duration=200" -ar 44100 -c:a libmp3lame -b:a 128k /tmp/song.mp3
-          ffmpeg -loglevel error -f lavfi -i testsrc2=size=640x360:rate=30 -f lavfi -i sine=frequency=440 -t 20 -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest /tmp/t.mp4
           pip install websocket-client
       - name: Enable KVM
         run: |

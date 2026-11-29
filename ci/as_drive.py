@@ -1,9 +1,10 @@
-# Drives Audio Studio's page over WebView debugging.
+# Drives Audio Studio 2's page over WebView debugging.
 import json, subprocess, sys, time, urllib.request
 import websocket
 
 OUT = sys.argv[1]
 PKG = "com.arvind.audiostudio"
+ACT = PKG + "/.MainActivity"
 log = open(f"{OUT}/drive.txt", "w")
 def say(*a):
     s = " ".join(str(x) for x in a); print(s); log.write(s + "\n"); log.flush()
@@ -13,7 +14,7 @@ def shot(name):
         f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=60).stdout)
     say("shot", name)
 
-say("sdk", adb("shell", "getprop", "ro.build.version.sdk").strip(), "| launcher label:", adb("shell", "cmd", "package", "resolve-activity", "--brief", PKG).strip()[-120:])
+say("sdk", adb("shell", "getprop", "ro.build.version.sdk").strip())
 pid = ""
 for line in adb("shell", "ps").splitlines() + adb("shell", "ps", "-A").splitlines():
     f = line.split()
@@ -24,38 +25,65 @@ adb("forward", "tcp:9222", f"localabstract:webview_devtools_remote_{pid}")
 pages = []
 for _ in range(10):
     try: pages = json.load(urllib.request.urlopen("http://127.0.0.1:9222/json")); break
-    except Exception as e: time.sleep(2)
+    except Exception: time.sleep(2)
 say("pages", [p.get("url") for p in pages])
 ws = websocket.create_connection([p for p in pages if "appassets" in p.get("url", "")][0]["webSocketDebuggerUrl"], timeout=8, suppress_origin=True)
 mid = [0]
 def js(expr):
     mid[0] += 1
     ws.send(json.dumps({"id": mid[0], "method": "Runtime.evaluate", "params": {"expression": expr, "returnByValue": True}}))
-    t0 = time.time()
     while True:
         try: r = json.loads(ws.recv())
         except Exception as e: return f"NO ANSWER ({e})"
-        if r.get("id") == mid[0]: return r.get("result", {}).get("result", {}).get("value")
-pos = lambda: js("document.getElementById('cutterPos').textContent")
-btn = lambda: js("document.getElementById('cxPlay').textContent")
+        if r.get("id") == mid[0]:
+            res = r.get("result", {})
+            if "exceptionDetails" in res: return "EXC " + str(res["exceptionDetails"].get("exception", {}).get("description", ""))[:200]
+            return res.get("result", {}).get("value")
+pos = lambda: js("document.getElementById('tCur').textContent")
+state = lambda: js("document.body.classList.contains('playing')?'playing':'paused'")
 
-say("title", js("document.title"), "| visible cut buttons:", js("[...document.querySelectorAll('#markStart,#saveParts,#mlJoin')].filter(e=>e.offsetParent!==null).length"))
-a = pos(); time.sleep(4); say("playing song.mp3", a, "->", pos(), btn()); shot("player")
-js("document.getElementById('cxEq').click();'ok'"); time.sleep(2)
-say("eq", js("[...document.querySelectorAll('.audio-eq-toggles button')].map(b=>b.textContent).join(' | ')"))
-say("bass 12 dB", js("(()=>{var e=document.getElementById('eqBass');e.value=12;e.dispatchEvent(new Event('input',{bubbles:true}));return 'ok'})()"))
-say("auto enhancer", js("document.getElementById('audioEqAuto').click();'ok'")); time.sleep(6)
-say("auto status", js("document.getElementById('audioEqAuto').textContent+' | '+document.getElementById('audioEqStatus').textContent"))
-a = pos(); time.sleep(4); say("playing with effects", a, "->", pos(), "meter", js("MYmusicNativePlayer.limiterMeter()")); shot("equalizer")
-js("document.getElementById('audioEqBack').click();'ok'"); time.sleep(1)
-# a second audio file (aac) and a video that must be refused
-adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "file:///sdcard/Download/cassette.aac", "-t", "audio/aac", "-n", f"{PKG}/com.mymusic.cutter.MainActivity"); time.sleep(8)
-a = pos(); time.sleep(3); say("playing cassette.aac", js("document.getElementById('videoTitle').textContent"), a, "->", pos())
-js("window.__mymusicOpenShared([{uri:'file:///sdcard/Download/t.mp4',orig:'file:///sdcard/Download/t.mp4',name:'t.mp4',type:'video/mp4',size:1}]);'ok'"); time.sleep(3)
-say("video refused:", js("document.getElementById('cutterNote').textContent"), "| list:", js("[...document.querySelectorAll('.ml-item')].length"))
+say("title", js("document.title"), "| now:", js("document.getElementById('npTitle').textContent"), "| list:", js("document.querySelectorAll('.it').length"))
+a = pos(); time.sleep(4); say("playing song.mp3", a, "->", pos(), state()); shot("player")
+# file browser: Download folder, select both songs, add them
+js("document.getElementById('btnBrowse').click();'ok'"); time.sleep(2)
+say("browser perm", js("MYmusicFiles.hasPermission()"), "|", js("document.getElementById('fbTitle').textContent"))
+say("roots", js("MYmusicFiles.roots()"))
+js("(function(){var rows=[...document.querySelectorAll('.fr')];var d=rows.find(r=>r.textContent.indexOf('Download')>=0);if(d)d.click();return !!d})()"); time.sleep(2)
+say("in folder", js("document.getElementById('fbPath').textContent"), "| rows:", js("[...document.querySelectorAll('.fr')].map(r=>r.querySelector('b').textContent).join(', ')"))
+shot("browser")
+js("document.getElementById('fbAll').click();'ok'"); time.sleep(0.5)
+js("document.getElementById('fbAdd').click();'ok'"); time.sleep(3)
+say("after add: list", js("[...document.querySelectorAll('.it .nm b')].map(b=>b.textContent).join(', ')"))
+# play the aac cassette (2nd entry with that name)
+js("(function(){var r=[...document.querySelectorAll('.it')].find(x=>x.textContent.indexOf('cassette')>=0);r&&r.click();return !!r})()"); time.sleep(5)
+a = pos(); time.sleep(3); say("playing cassette.aac", js("document.getElementById('npTitle').textContent"), a, "->", pos(), state())
+# seek + A-B
+js("AS.seek(60000);'ok'"); time.sleep(1.5)
+js("document.getElementById('btnAB').click();'ok'"); time.sleep(3)
+js("document.getElementById('btnAB').click();'ok'"); time.sleep(5)
+say("A-B", js("document.getElementById('btnAB').textContent"), "| pos after 5 s in a 3 s loop:", pos())
+js("document.getElementById('btnAB').click();'ok'")
+# sound page
+js("document.getElementById('openSound').click();'ok'"); time.sleep(1.5)
+say("toggles", js("[...document.querySelectorAll('.tg button')].map(b=>b.textContent).join(' | ')"))
+say("band 100 Hz +8", js("(function(){var f=document.querySelector('.vf[data-b=\"3\"]'),r=f.getBoundingClientRect();var y=r.top+7+(20-8)/40*(r.height-14);['pointerdown','pointerup'].forEach(function(t){f.dispatchEvent(new PointerEvent(t,{clientX:r.left+r.width/2,clientY:y,bubbles:true,pointerId:1}))});return document.getElementById('bo3').textContent})()"))
+js("document.querySelector('#modes [data-mode=\"music\"]').click();'ok'")
+say("auto enhancer", js("document.getElementById('eqAuto').click();'ok'")); time.sleep(6)
+say("auto", js("document.getElementById('eqAuto').textContent+' | '+document.getElementById('eqStatus').textContent"))
+js("document.getElementById('eqVm').click();'ok'"); time.sleep(8)
+say("equal volume", js("document.getElementById('eqVm').textContent"), "| map:", js("localStorage.getItem('asVmGain_v1')"))
+a = pos(); time.sleep(3); say("playing with effects", a, "->", pos(), "meter", js("AS.limiterMeter()")); shot("sound")
+js("document.querySelector('.ss').scrollTop=2000;'ok'"); time.sleep(0.5); shot("sound2")
+js("document.getElementById('sndBack').click();'ok'"); time.sleep(1)
+# repeat one + next
+js("document.getElementById('btnRepeat').click();'ok'"); say("repeat", js("document.getElementById('btnRepeat').getAttribute('aria-label')"))
+js("document.getElementById('btnNext').click();'ok'"); time.sleep(3); say("next ->", js("document.getElementById('npTitle').textContent"), state())
 # background: home key, sound must keep going; notification present
 adb("shell", "input", "keyevent", "3"); time.sleep(2); a = pos(); time.sleep(4); b = pos()
 say("background", a, "->", b, "| notification:", "pkg=" + PKG in adb("shell", "dumpsys", "notification"))
-adb("shell", "am", "start", "-n", f"{PKG}/com.mymusic.cutter.MainActivity"); time.sleep(3)
-b0 = btn(); adb("shell", "input", "keyevent", "85"); time.sleep(2); say("media key play/pause", b0, "->", btn())
+adb("shell", "am", "start", "-n", ACT); time.sleep(3)
+b0 = state(); adb("shell", "input", "keyevent", "85"); time.sleep(2); say("media key play/pause", b0, "->", state())
 shot("end")
+# restart keeps the playlist
+adb("shell", "am", "force-stop", PKG); time.sleep(1); adb("shell", "am", "start", "-n", ACT); time.sleep(6)
+say("done")

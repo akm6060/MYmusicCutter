@@ -4,39 +4,61 @@ plugins {
 }
 
 android {
-    namespace "com.mymusic.cutter"
+    namespace "com.arvind.audiostudio"
     compileSdk 35
 
     defaultConfig {
         applicationId "com.arvind.audiostudio"
         minSdk 23
         targetSdk 35
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "2.0"
         ndk {
-            abiFilters "arm64-v8a", "armeabi-v7a", "x86_64"
+            abiFilters "arm64-v8a", "armeabi-v7a"   // every phone; x86 is only for the test emulator (see below)
+        }
+    }
+
+    signingConfigs {
+        // fixed key kept with the project, so every new version installs over the previous one
+        audio {
+            storeFile file("audiostudio.jks")
+            storePassword "audiostudio"
+            keyAlias "audiostudio"
+            keyPassword "audiostudio"
         }
     }
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+            signingConfig signingConfigs.audio
+        }
+        debug {
+            signingConfig signingConfigs.audio
         }
     }
 
+    // the emulator test build adds x86_64 (never shipped)
+    if (project.hasProperty("emuTest")) {
+        defaultConfig.ndk.abiFilters "arm64-v8a", "armeabi-v7a", "x86_64"
+        buildTypes.release.debuggable true
+    }
+
+    packaging {
+        jniLibs { useLegacyPackaging true }   // native library stored compressed: smaller download
+    }
+
     externalNativeBuild {
-        cmake {
-            path "src/main/cpp/CMakeLists.txt"
-        }
+        cmake { path "src/main/cpp/CMakeLists.txt" }
     }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
+    kotlinOptions { jvmTarget = "17" }
     lint {
         checkOnly 'NewApi'          // every call that needs a newer Android than 6 must be guarded
         abortOnError true
@@ -46,7 +68,4 @@ android {
 
 dependencies {
     implementation "androidx.media3:media3-exoplayer:1.5.0"
-    implementation "androidx.media3:media3-effect:1.5.0"
-    // FFmpeg audio decoders (AC3, E-AC3, DTS, TrueHD, ...) for films whose sound the phone cannot decode
-    implementation "org.jellyfin.media3:media3-ffmpeg-decoder:1.5.0+1"
 }
