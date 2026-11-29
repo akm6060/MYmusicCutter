@@ -118,6 +118,7 @@ class Player(private val activity: MainActivity, private val webView: WebView) {
             if (u == null) { send("error", JSONObject().put("message", "The file could not be found")); return@post }
             title = name.ifBlank { "Audio Studio" }
             loopA = 0L; loopB = 0L
+            player.setWakeMode(if (u.scheme == "http" || u.scheme == "https") C.WAKE_MODE_NETWORK else C.WAKE_MODE_LOCAL)
             player.setMediaItem(MediaItem.fromUri(u), max(0.0, startMs).toLong())
             player.playWhenReady = autoplay
             player.prepare()

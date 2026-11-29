@@ -70,7 +70,7 @@ say("band 100 Hz +8", js("(function(){var f=document.querySelector('.vf[data-b=\
 js("document.querySelector('#modes [data-mode=\"music\"]').click();'ok'")
 say("auto enhancer", js("document.getElementById('eqAuto').click();'ok'")); time.sleep(6)
 say("auto", js("document.getElementById('eqAuto').textContent+' | '+document.getElementById('eqStatus').textContent"))
-js("document.getElementById('eqVm').click();'ok'"); time.sleep(8)
+js("document.getElementById('eqVm').click();'ok'"); time.sleep(14)
 say("equal volume", js("document.getElementById('eqVm').textContent"), "| map:", js("localStorage.getItem('asVmGain_v1')"))
 a = pos(); time.sleep(3); say("playing with effects", a, "->", pos(), "meter", js("AS.limiterMeter()")); shot("sound")
 js("document.querySelector('.ss').scrollTop=2000;'ok'"); time.sleep(0.5); shot("sound2")

@@ -12,6 +12,7 @@ adb push /tmp/song.mp3 /sdcard/Download/song.mp3
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb shell pm grant $PKG android.permission.READ_EXTERNAL_STORAGE || true
 adb shell pm grant $PKG android.permission.READ_MEDIA_AUDIO || true
+adb shell cmd notification allow_dnd $PKG || true
 adb logcat -G 16M || true
 adb logcat -c
 adb shell am start -a android.intent.action.VIEW -d http://10.0.2.2:8000/song.mp3 -t audio/mpeg -n $PKG/.MainActivity
