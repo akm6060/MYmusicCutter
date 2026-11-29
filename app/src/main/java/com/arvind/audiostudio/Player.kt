@@ -293,14 +293,15 @@ class Player(private val activity: MainActivity, private val webView: WebView) {
                 val blocks = ArrayList<Double>()
                 var acc = 0.0; var n = 0L; var blockN = (rate * 0.4).toLong()
                 val info = MediaCodec.BufferInfo(); var inDone = false; var outDone = false
+                var sArr = ShortArray(0); var fArr = FloatArray(0)
                 while (!outDone && loudJob == job) {
                     while (!inDone) {
-                        val ii = c.dequeueInputBuffer(0); if (ii < 0) break
+                        val ii = c.dequeueInputBuffer(1000); if (ii < 0) break
                         val sz = ex.readSampleData(c.getInputBuffer(ii)!!, 0)
                         if (sz < 0) { c.queueInputBuffer(ii, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM); inDone = true }
                         else { c.queueInputBuffer(ii, 0, sz, ex.sampleTime, 0); ex.advance() }
                     }
-                    var oi = c.dequeueOutputBuffer(info, 2000)
+                    var oi = c.dequeueOutputBuffer(info, if (inDone) 5000L else 0L)
                     while (oi != MediaCodec.INFO_TRY_AGAIN_LATER) {
                         if (oi == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                             val of = c.outputFormat
@@ -315,12 +316,19 @@ class Player(private val activity: MainActivity, private val webView: WebView) {
                                 val bb = ob.slice().order(java.nio.ByteOrder.nativeOrder())
                                 val ch = max(1, chans)
                                 if (isFloat) {
-                                    val fb = bb.asFloatBuffer(); val frames = fb.remaining() / ch
-                                    for (f in 0 until frames) { var m = 0.0; for (k in 0 until ch) m += fb.get(f * ch + k); m /= ch; acc += m * m
+                                    val fb = bb.asFloatBuffer(); val cnt = fb.remaining()
+                                    if (fArr.size < cnt) fArr = FloatArray(cnt)
+                                    fb.get(fArr, 0, cnt)
+                                    var f = 0
+                                    while (f + ch <= cnt) { var m = 0.0; for (k in 0 until ch) m += fArr[f + k]; m /= ch; acc += m * m; f += ch
                                         if (++n >= blockN) { blocks.add(acc / n); acc = 0.0; n = 0 } }
                                 } else {
-                                    val sb = bb.asShortBuffer(); val frames = sb.remaining() / ch
-                                    for (f in 0 until frames) { var m = 0.0; for (k in 0 until ch) m += sb.get(f * ch + k) / 32768.0; m /= ch; acc += m * m
+                                    val sb = bb.asShortBuffer(); val cnt = sb.remaining()
+                                    if (sArr.size < cnt) sArr = ShortArray(cnt)
+                                    sb.get(sArr, 0, cnt)
+                                    var f = 0
+                                    val inv = 1.0 / (32768.0 * ch)
+                                    while (f + ch <= cnt) { var m = 0; for (k in 0 until ch) m += sArr[f + k]; val v = m * inv; acc += v * v; f += ch
                                         if (++n >= blockN) { blocks.add(acc / n); acc = 0.0; n = 0 } }
                                 }
                             }
