@@ -40,14 +40,14 @@ svg{display:block}
 .np-t small em{font-style:normal;color:var(--or);font-weight:700}
 
 /* the sleek progress slider */
-.prog{position:relative;height:28px;margin:6px 2px 0;touch-action:none;cursor:pointer}
-.trk{position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:#ffffff1f;overflow:visible}
+.prog{position:relative;height:30px;margin:6px 2px 0;touch-action:pan-y}
+.trk{position:absolute;left:0;right:0;top:13px;height:4px;border-radius:2px;background:#ffffff1f;overflow:visible}
 .fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:2px;background:var(--gr)}
 .abr{position:absolute;top:-3px;bottom:-3px;border-radius:3px;background:#7c5cff55;border:1px solid #9d86ff}
 .abm{position:absolute;top:21px;transform:translateX(-50%);font:800 9px/1 system-ui;color:#c9bcff}
-.knob{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #ff6b5f40,0 2px 6px #0008;transition:transform .12s}
+.knob{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #ff6b5f40,0 2px 6px #0008;transition:transform .12s}
 .prog.drag .knob{transform:scale(1.35)}
-.prog.drag .trk{height:6px;top:11px}
+.prog.drag .trk{height:6px;top:12px}
 .times{display:flex;justify-content:space-between;color:var(--mu);font:600 11px/1 ui-monospace,Menlo,monospace;margin:0 2px}
 
 /* controls */
@@ -156,20 +156,24 @@ svg{display:block}
 .pr .go b{display:block;font-size:13px}.pr .go small{color:var(--dim);font-size:10.5px}
 .pr .del{width:58px;border-radius:10px;background:var(--s2);font-size:12px}
 .pre{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;color:var(--mu)}
-.pre input{flex:1}
 .pre output{width:52px;text-align:right;color:var(--or);font:700 11px ui-monospace,monospace}
 .pre.auto output{color:#7fd8ff}
-/* 20 vertical bands */
-.bands{display:grid;grid-template-columns:repeat(20,minmax(15px,1fr));gap:2px;overflow-x:auto;padding-bottom:2px}
-.vb{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
-.vb output{font:700 8.5px/1 ui-monospace,monospace;color:var(--or);height:10px}
-.vf{position:relative;width:100%;height:clamp(140px,30vh,210px);touch-action:none;cursor:ns-resize}
-.vf::before{content:"";position:absolute;left:50%;top:7px;bottom:7px;width:3px;margin-left:-1.5px;border-radius:2px;background:#ffffff18}
-.vf i{position:absolute;left:50%;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--gr)}
-.vf u{position:absolute;left:15%;right:15%;top:50%;height:1px;background:#ffffff40}
-.vf b{position:absolute;left:50%;width:min(16px,92%);height:12px;margin:-6px 0 0;transform:translateX(-50%);border-radius:4px;background:#fff;box-shadow:0 1px 4px #000a}
-.vf.drag b{background:var(--or)}
-.vb span{font:700 8px/1 system-ui;color:var(--mu);white-space:nowrap}
+/* handle-only sliders: the knob must be dragged; touching the line or scrolling does nothing */
+.hs{position:relative;flex:1;min-width:0;height:32px;touch-action:pan-y}
+.hs input{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important;left:0;top:0}
+.ht{position:absolute;left:11px;right:11px;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:#ffffff1c}
+.hf{position:absolute;top:0;bottom:0;border-radius:2px;background:var(--gr)}
+.hz{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#ffffff45;display:none}
+.hs.bi .hz{display:block}
+.hk{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #ff6b5f55,0 2px 5px #000a;transition:transform .1s}
+.hs.drag .hk{transform:scale(1.2);background:#ffd3b8}
+.hs.dis .hk{background:#9fdcff;box-shadow:0 0 0 3px #4aa3ff44}
+.hs.dis .hf{background:#4aa3ff}
+/* 20 horizontal bands */
+.bands{display:flex;flex-direction:column}
+.hb{display:flex;align-items:center;gap:6px;height:30px}
+.hb span{width:34px;flex:none;text-align:right;font:700 11px/1 system-ui;color:var(--mu)}
+.hb output{width:30px;flex:none;text-align:right;font:700 11px/1 ui-monospace,monospace;color:var(--or)}
 .sl{display:grid;grid-template-columns:40% 1fr 38px;align-items:center;gap:0 6px;padding:3px 0}
 .sl span{font-size:12.5px;font-weight:600}
 .sl span small{display:block;color:var(--dim);font-size:9.5px;font-weight:400;line-height:1.2;margin-top:1px}
@@ -263,7 +267,7 @@ input[type=range]:disabled{opacity:.55}
       <div class="ch"><h4>Equalizer<small>20 bands</small></h4><button id="eqTie" type="button">Free</button><button id="eqSaveBtn" type="button">Save</button><button id="eqPresetBtn" type="button">Presets</button></div>
       <div class="svb" id="eqSaveBox" hidden><input id="eqSaveName" type="text" maxlength="40" placeholder="Name for these settings" autocomplete="off"><button id="eqSaveOk" type="button">Save</button><button id="eqSaveNo" type="button">✕</button></div>
       <div class="pls" id="eqPresetList" hidden></div>
-      <label class="pre" id="preRow"><span>Preamp</span><input id="eqPreamp" type="range" min="-20" max="20" step="1" value="0"><output id="eqPreampOut">0 dB</output></label>
+      <div class="pre" id="preRow"><span>Preamp</span><input id="eqPreamp" type="range" min="-20" max="20" step="1" value="0"><output id="eqPreampOut">0 dB</output></div>
       <div class="bands" id="bands"></div>
     </div>
 
@@ -379,8 +383,9 @@ function paint(){
   if(both){el('abB').style.left=(ab.b/dur*100)+'%';el('abRange').style.left=(ab.a/dur*100)+'%';el('abRange').style.width=((ab.b-ab.a)/dur*100)+'%'}
 }
 function posAt(x){var r=prog.getBoundingClientRect();return Math.max(0,Math.min(1,(x-r.left)/Math.max(1,r.width)))*dur}
-prog.addEventListener('pointerdown',function(e){if(!(dur>0))return;e.preventDefault();drag=true;prog.classList.add('drag');try{prog.setPointerCapture(e.pointerId)}catch(_){}pos=posAt(e.clientX);paint()});
-prog.addEventListener('pointermove',function(e){if(!drag)return;pos=posAt(e.clientX);paint()});
+var pOff=0;
+prog.addEventListener('pointerdown',function(e){if(!(dur>0))return;var r=el('knob').getBoundingClientRect(),kx=r.left+r.width/2;if(Math.abs(e.clientX-kx)>22)return;e.preventDefault();pOff=e.clientX-kx;drag=true;prog.classList.add('drag');try{prog.setPointerCapture(e.pointerId)}catch(_){}});
+prog.addEventListener('pointermove',function(e){if(!drag)return;pos=posAt(e.clientX-pOff);paint()});
 function dragEnd(){if(!drag)return;drag=false;prog.classList.remove('drag');if(AS)AS.seek(pos*1000);ls('asPos',String(pos))}
 prog.addEventListener('pointerup',dragEnd);prog.addEventListener('pointercancel',dragEnd);
 
@@ -539,24 +544,40 @@ function eqApply(){var vg=vmOn?vmGain:0,xp=eqXPayload();
   try{if(AS)AS.setSound(JSON.stringify(Object.assign({},eqState,xp,{bass:0,clarity:0,hiss:0,click:0,hum:0,rumble:0,eqMode:20,limiter:eqLimiter,headroom:eqHeadroom,vmGain:vg,neutral:eqIsNeutral()&&!vg&&!eqXActive(xp)})))}catch(e){}eqSave()}
 function eqChanged(){eqApply();eqStatus(eqIsNeutral()?'All settings neutral: sound is untouched.':'Settings applied.')}
 
-// 20 vertical bands
-(function(){var h='';EQ_F20.forEach(function(f,i){h+='<div class="vb"><output id="bo'+i+'">0</output><div class="vf" data-b="'+i+'" role="slider" aria-label="'+f+' Hz"><u></u><i></i><b></b></div><span>'+(f>=1000?(f/1000)+'k':f)+'</span></div>'});el('bands').innerHTML=h})();
-function bandPaint(i){var v=eqState.b20[i],f=document.querySelector('.vf[data-b="'+i+'"]');if(!f)return;var H=f.clientHeight||160,pad=7,p=(20-v)/40,y=pad+p*(H-2*pad),mid=H/2;
-  f.querySelector('b').style.top=y+'px';var bar=f.querySelector('i');bar.style.top=Math.min(y,mid)+'px';bar.style.height=Math.abs(y-mid)+'px';
-  el('bo'+i).textContent=v>0?'+'+v:v}
+// generic handle-only slider: only dragging the knob changes the value (fires the input's own events)
+var KW=22;
+function hsPaint(inp){var w=inp.__hs;if(!w)return;var mn=+inp.min,mx=+inp.max,W=w.clientWidth||200,span=W-KW;
+  var x=KW/2+(inp.value-mn)/(mx-mn)*span,a=w.classList.contains('bi')?KW/2+(0-mn)/(mx-mn)*span:KW/2;
+  w.querySelector('.hk').style.left=x+'px';var f=w.querySelector('.hf');f.style.left=(Math.min(a,x)-KW/2)+'px';f.style.width=Math.abs(x-a)+'px';
+  w.querySelector('.hz').style.left=(a-KW/2)+'px';w.classList.toggle('dis',!!inp.disabled)}
+function hsMake(inp,bi,dbl){
+  var w=document.createElement('div');w.className='hs'+(bi?' bi':'');w.innerHTML='<i class="ht"><b class="hf"></b><u class="hz"></u></i><b class="hk"></b>';
+  inp.parentNode.insertBefore(w,inp);w.appendChild(inp);inp.tabIndex=-1;inp.__hs=w;
+  var drag=false,off=0,lastTap=0;
+  function kx(){var r=w.getBoundingClientRect();return r.left+KW/2+(inp.value-inp.min)/(inp.max-inp.min)*(r.width-KW)}
+  function put(v){v=Math.max(+inp.min,Math.min(+inp.max,v));if(v!==+inp.value){inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}))}hsPaint(inp)}
+  w.addEventListener('pointerdown',function(e){if(inp.disabled)return;var x=kx();if(Math.abs(e.clientX-x)>20)return;
+    e.preventDefault();e.stopPropagation();inp.dispatchEvent(new Event('hsstart'));
+    if(dbl!=null){var now=Date.now();if(now-lastTap<300){lastTap=0;put(dbl);return}lastTap=now}
+    drag=true;off=e.clientX-x;w.classList.add('drag');try{w.setPointerCapture(e.pointerId)}catch(_){}});
+  w.addEventListener('pointermove',function(e){if(!drag)return;e.preventDefault();var r=w.getBoundingClientRect(),p=(e.clientX-off-r.left-KW/2)/Math.max(1,r.width-KW),st=+inp.step||1;
+    p=Math.max(0,Math.min(1,p));put(+inp.min+Math.round(p*(inp.max-inp.min)/st)*st)});
+  function end(){if(!drag)return;drag=false;w.classList.remove('drag');inp.dispatchEvent(new Event('change'))}
+  w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);w.addEventListener('lostpointercapture',end);
+  hsPaint(inp)}
+// 20 horizontal bands
+(function(){var h='';EQ_F20.forEach(function(f,i){h+='<div class="hb"><span>'+(f>=1000?(f/1000)+'k':f)+'</span><input type="range" data-b="'+i+'" min="-20" max="20" step="1" value="0" aria-label="'+f+' Hz"><output id="bo'+i+'">0</output></div>'});el('bands').innerHTML=h})();
+function bandPaint(i){var v=eqState.b20[i],inp=document.querySelector('input[data-b="'+i+'"]');if(!inp)return;inp.value=v;hsPaint(inp);el('bo'+i).textContent=v>0?'+'+v:v}
 var eqTie=ls('asEqTie')==='1',ropeSnap=null;
 function setBand(i,v){v=Math.max(-20,Math.min(20,Math.round(v)));var arr=eqState.b20;
   if(!eqTie){if(arr[i]===v)return;arr[i]=v}
   else{if(!ropeSnap||ropeSnap.i!==i)ropeSnap={i:i,base:arr.slice()};var d=v-ropeSnap.base[i];for(var j=0;j<arr.length;j++){var w=Math.pow(0.6,Math.abs(j-i));arr[j]=j===i?v:Math.max(-20,Math.min(20,Math.round(ropeSnap.base[j]+d*w)))}}
   for(var k=0;k<20;k++)bandPaint(k);eqChanged()}
-document.querySelectorAll('.vf').forEach(function(f){var i=+f.getAttribute('data-b'),dragging=false,lastTap=0;
-  function vAt(y){var r=f.getBoundingClientRect(),pad=7,p=(y-r.top-pad)/Math.max(1,r.height-2*pad);return 20-Math.max(0,Math.min(1,p))*40}
-  f.addEventListener('pointerdown',function(e){e.preventDefault();var now=Date.now();if(now-lastTap<300){lastTap=0;ropeSnap=null;setBand(i,0);return}lastTap=now;dragging=true;ropeSnap=null;f.classList.add('drag');try{f.setPointerCapture(e.pointerId)}catch(_){}setBand(i,vAt(e.clientY))});
-  f.addEventListener('pointermove',function(e){if(dragging){e.preventDefault();setBand(i,vAt(e.clientY))}});
-  function end(){dragging=false;ropeSnap=null;f.classList.remove('drag')}
-  f.addEventListener('pointerup',end);f.addEventListener('pointercancel',end)});
+document.querySelectorAll('input[data-b]').forEach(function(inp){var i=+inp.getAttribute('data-b');hsMake(inp,true,0);
+  inp.addEventListener('hsstart',function(){ropeSnap=null});inp.addEventListener('change',function(){ropeSnap=null});
+  inp.addEventListener('input',function(){setBand(i,+inp.value)})});
 function tieUi(){var b=el('eqTie');b.textContent=eqTie?'Tied':'Free';b.setAttribute('aria-pressed',eqTie?'true':'false')}
-el('eqTie').addEventListener('click',function(){eqTie=!eqTie;ls('asEqTie',eqTie?'1':'0');tieUi();eqStatus(eqTie?'Tied: moving a band also moves its neighbours, less and less the farther they are.':'Free: each band moves on its own. Double-tap a band to set it to 0.')});
+el('eqTie').addEventListener('click',function(){eqTie=!eqTie;ls('asEqTie',eqTie?'1':'0');tieUi();eqStatus(eqTie?'Tied: moving a band also moves its neighbours, less and less the farther they are.':'Free: each band moves on its own. Double-tap a knob to set it to 0.')});
 tieUi();
 
 // sliders
@@ -564,16 +585,17 @@ var STUDIO=[['tapenr','Tape NR','smart hiss removal, keeps the music treble'],['
 var CIN=[['virtual','3D surround','virtual speakers around you (earphones)'],['width','Stereo width','100 = original',0,200],['dialog','Dialogue enhancer','clearer voices'],['bassx','Bass enhancer','deep bass on small speakers'],['level','Audio compressor','evens out loud and soft parts']];
 var CINEMA_KEYS=['dialog','width','bassx','level','virtual'];
 var CINEMA={off:{dialog:0,width:100,bassx:0,level:0,virtual:0},music:{dialog:0,width:130,bassx:30,level:20,virtual:25},movie:{dialog:35,width:140,bassx:40,level:35,virtual:55},voice:{dialog:70,width:90,bassx:0,level:45,virtual:0},night:{dialog:45,width:100,bassx:0,level:80,virtual:15}};
-function slHtml(a){return a.map(function(p){return '<label class="sl"><span>'+p[1]+'<small>'+p[2]+'</small></span><input type="range" data-k="'+p[0]+'" min="'+(p[3]||0)+'" max="'+(p[4]||100)+'" step="5" value="0"><output id="o_'+p[0]+'">0%</output></label>'}).join('')}
+function slHtml(a){return a.map(function(p){return '<div class="sl"><span>'+p[1]+'<small>'+p[2]+'</small></span><input type="range" data-k="'+p[0]+'" min="'+(p[3]||0)+'" max="'+(p[4]||100)+'" step="5" value="0"><output id="o_'+p[0]+'">0%</output></div>'}).join('')}
 el('studio').innerHTML=slHtml(STUDIO);el('cinema').innerHTML=slHtml(CIN);
-function rFill(inp){var mn=+inp.min,mx=+inp.max;inp.style.setProperty('--p',((inp.value-mn)/(mx-mn)*100).toFixed(1)+'%')}
+document.querySelectorAll('.sl input').forEach(function(inp){hsMake(inp,false,null)});hsMake(el('eqPreamp'),true,null);
+function rFill(inp){hsPaint(inp)}
 document.querySelectorAll('.sl input').forEach(function(inp){inp.addEventListener('input',function(){var k=inp.getAttribute('data-k');eqState[k]=+inp.value;if(CINEMA_KEYS.indexOf(k)>=0)eqState.mode='custom';eqRefreshUi();eqChanged()})});
 document.querySelectorAll('#modes [data-mode]').forEach(function(b){b.addEventListener('click',function(){var m=b.getAttribute('data-mode'),p=CINEMA[m];CINEMA_KEYS.forEach(function(k){eqState[k]=p[k]});eqState.mode=m;eqRefreshUi();eqChanged();if(m!=='off')eqStatus('Surround: '+b.textContent+'. Best with earphones; the sliders show what it set.')})});
 el('eqPreamp').addEventListener('input',function(){eqState.preamp=+el('eqPreamp').value;eqRefreshUi();eqChanged()});
 
 function eqRefreshUi(){
   for(var i=0;i<20;i++)bandPaint(i);
-  var pr=el('eqPreamp');pr.value=eqState.preamp;rFill(pr);pr.disabled=eqHeadroom;el('preRow').classList.toggle('auto',eqHeadroom);
+  var pr=el('eqPreamp');pr.value=eqState.preamp;pr.disabled=eqHeadroom;rFill(pr);el('preRow').classList.toggle('auto',eqHeadroom);
   el('eqPreampOut').textContent=(eqState.preamp>0?'+':'')+eqState.preamp+' dB';
   document.querySelectorAll('.sl input').forEach(function(inp){var k=inp.getAttribute('data-k');inp.value=eqState[k];rFill(inp);el('o_'+k).textContent=eqState[k]+'%'});
   document.querySelectorAll('#modes [data-mode]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-mode')===eqState.mode?'true':'false')});
@@ -729,7 +751,7 @@ function closeSound(){var s=el('snd');s.classList.remove('open');s.setAttribute(
 el('openSound').addEventListener('click',openSound);el('sndBack').addEventListener('click',closeSound);
 window.__asBack=function(){if(el('snd').classList.contains('open')){if(!el('eqSaveBox').hidden||!el('eqPresetList').hidden){closePresetUi();return true}closeSound();return true}
   if(el('fb').classList.contains('open')){fbBack();return true}return false};
-window.addEventListener('resize',function(){if(sndOpen())eqRefreshUi()});
+window.addEventListener('resize',function(){eqRefreshUi()});
 
 // ---- start
 eqLoad();repUi();render();showCur();paint();eqRefreshUi();eqApply();

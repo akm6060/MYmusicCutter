@@ -66,7 +66,7 @@ js("document.getElementById('btnAB').click();'ok'")
 # sound page
 js("document.getElementById('openSound').click();'ok'"); time.sleep(1.5)
 say("toggles", js("[...document.querySelectorAll('.tg button')].map(b=>b.textContent).join(' | ')"))
-say("band 100 Hz +8", js("(function(){var f=document.querySelector('.vf[data-b=\"3\"]'),r=f.getBoundingClientRect();var y=r.top+7+(20-8)/40*(r.height-14);['pointerdown','pointerup'].forEach(function(t){f.dispatchEvent(new PointerEvent(t,{clientX:r.left+r.width/2,clientY:y,bubbles:true,pointerId:1}))});return document.getElementById('bo3').textContent})()"))
+say("band 100 Hz +8", js("(function(){var e=document.querySelector('input[data-b=\"3\"]');e.value=8;e.dispatchEvent(new Event('input',{bubbles:true}));return document.getElementById('bo3').textContent})()"))
 js("document.querySelector('#modes [data-mode=\"music\"]').click();'ok'")
 say("auto enhancer", js("document.getElementById('eqAuto').click();'ok'")); time.sleep(6)
 say("auto", js("document.getElementById('eqAuto').textContent+' | '+document.getElementById('eqStatus').textContent"))
