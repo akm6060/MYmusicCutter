@@ -2799,7 +2799,7 @@ html.light .lock-grip{border-color:#1b1838}
       if(!d||(d.frames||0)<10){if(eqAutoLevel===0){eqBeforeAuto=null}eqRefreshUi();eqApply();eqStatus('No sound was heard (silent part or paused). Try again while music or speech is playing.');return}
       autoCache={k:k,d:d,at:Date.now()};
       var r=autoDesign(d,next,eqBeforeAuto);eqState=r.s;eqAutoLevel=next;if(A)A.topo='';eqRefreshUi();eqApply();
-      eqStatus('Auto enhancer '+(next===2?'FULL (EQ, tone, studio effects and cinema)':'ON (EQ and tone & repair)')+': '+r.text+'. Tap again for '+(next===1?'FULL':'OFF')+'.');
+      eqStatus('Auto enhancer '+(next===2?'FULL (equalizer, studio effects and cinema)':'ON (equalizer)')+': '+r.text+'. Tap again for '+(next===1?'FULL':'OFF')+'.');
     }
     if(eqAutoLevel===0)eqBeforeAuto=eqCopy(eqState);
     if(autoCache&&autoCache.k===k&&Date.now()-autoCache.at<15*60000){use(autoCache.d);return}

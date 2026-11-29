@@ -14,10 +14,11 @@ def shot(name):
     say("shot", name)
 
 say("sdk", adb("shell", "getprop", "ro.build.version.sdk").strip(), "| launcher label:", adb("shell", "cmd", "package", "resolve-activity", "--brief", PKG).strip()[-120:])
-pid = adb("shell", "pidof", PKG).strip()
-if not pid:   # Android 6 has no pidof
-    for line in adb("shell", "ps").splitlines():
-        if line.strip().endswith(PKG): pid = line.split()[1]
+pid = ""
+for line in adb("shell", "ps").splitlines() + adb("shell", "ps", "-A").splitlines():
+    f = line.split()
+    if f and f[-1] == PKG: pid = f[1]; break
+shot("start")
 say("pid", pid)
 adb("forward", "tcp:9222", f"localabstract:webview_devtools_remote_{pid}")
 pages = []

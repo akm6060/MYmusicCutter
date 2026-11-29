@@ -47,9 +47,31 @@ class MainActivity : Activity() {
     private var rootView: FrameLayout? = null
     private val readPermissionRequestCode = 4109
 
+    /** The screen needs Android System WebView 84 or newer (2020). Old Android 6/7 phones that were never updated
+     *  have a much older one and would show a blank page: offer the free update from the Play Store. */
+    private fun checkWebViewVersion() {
+        val major = try {
+            Regex("Chrome/(\\d+)").find(android.webkit.WebSettings.getDefaultUserAgent(this))?.groupValues?.get(1)?.toInt() ?: 999
+        } catch (_: Exception) { 999 }
+        if (major >= 84) return
+        try {
+            android.app.AlertDialog.Builder(this)
+                .setTitle("Update needed")
+                .setMessage("Audio Studio needs a newer \"Android System WebView\" (this phone has version $major, 84 or newer is needed). It is a free update from the Play Store.")
+                .setPositiveButton("Update") { _, _ ->
+                    val id = "com.google.android.webview"
+                    try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$id"))) }
+                    catch (_: Exception) { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$id"))) } catch (_: Exception) {} }
+                }
+                .setNegativeButton("Later", null)
+                .show()
+        } catch (_: Exception) {}
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
+        window.decorView.postDelayed({ checkWebViewVersion() }, 1200)
 
         webView = WebView(this)
         webView.layoutParams = FrameLayout.LayoutParams(
