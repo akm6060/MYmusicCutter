@@ -3261,10 +3261,15 @@ html.light .lock-grip{border-color:#1b1838}
     [['rep-off','No repeat','off'],['rep-one','Repeat one','one'],['rep-all','Repeat all','all']].forEach(function(r){var o=sel.querySelector('option[value="'+r[0]+'"]');if(o)o.textContent=(repeatMode===r[2]?'✓ ':'')+r[1]})}
   repeatUi();
   // notification options: the app's own banner on/off; other apps silenced while music plays
-  var bannerOn=true,dndOn=false;try{bannerOn=localStorage.getItem('mmBanner')!=='0';dndOn=localStorage.getItem('mmDnd')==='1'}catch(e){}
+  var bannerOn=true,dndOn=false;try{bannerOn=localStorage.getItem('mmBanner')!=='0';dndOn=localStorage.getItem('mmDnd')!=='0'}catch(e){}   // Audio Studio: on unless switched off
   function notifUi(){var a=document.querySelector('#mlSort option[value="opt-banner"]'),b=document.querySelector('#mlSort option[value="opt-dnd"]');if(a)a.textContent=(bannerOn?'✓ ':'')+'Show banner';if(b)b.textContent=(dndOn?'✓ ':'')+'Do not disturb while playing'}
   notifUi();
-  try{if(window.MYmusicNativePlayer){var NPn=window.MYmusicNativePlayer;if(NPn.setBanner)NPn.setBanner(bannerOn);if(dndOn&&NPn.dndAllowed&&NPn.setDnd){if(NPn.dndAllowed())NPn.setDnd(true);else{dndOn=false;notifUi()}}}}catch(e){}
+  try{if(window.MYmusicNativePlayer){var NPn=window.MYmusicNativePlayer;if(NPn.setBanner)NPn.setBanner(bannerOn);if(dndOn&&NPn.dndAllowed&&NPn.setDnd){if(NPn.dndAllowed())NPn.setDnd(true);
+      else{var asked='';try{asked=localStorage.getItem('mmDndAsked')||''}catch(e){}
+        if(!asked){try{localStorage.setItem('mmDndAsked','1')}catch(e){}
+          setTimeout(function(){note('So that notification sounds do not interrupt your music, allow “Audio Studio” in the list that opens, then come back.');setTimeout(function(){try{NPn.setDnd(true)}catch(e){}},2500)},1500)}}}}}catch(e){}
+  // back from the permission screen (or any time the app returns): apply it once it is allowed
+  document.addEventListener('visibilitychange',function(){if(document.hidden||!dndOn)return;try{var NPn=window.MYmusicNativePlayer;if(NPn&&NPn.dndAllowed&&NPn.dndAllowed())NPn.setDnd(true)}catch(e){}});
   el('mlSort').addEventListener('change',function(){var v=el('mlSort').value,NPn=window.MYmusicNativePlayer;if(v!=='opt-banner'&&v!=='opt-dnd')return;el('mlSort').value='';
     if(v==='opt-banner'){bannerOn=!bannerOn;try{localStorage.setItem('mmBanner',bannerOn?'1':'0')}catch(e){}try{NPn&&NPn.setBanner&&NPn.setBanner(bannerOn)}catch(e){}
       note(bannerOn?'Banner on: song name, Play/Pause and Exit in the notification bar and on the lock screen.':'Banner hidden as far as Android allows: no icon and nothing on the lock screen. Android still keeps a small silent line at the bottom of the list while sound plays.')}
