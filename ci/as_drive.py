@@ -83,6 +83,7 @@ adb("shell", "input", "keyevent", "3"); time.sleep(2); a = pos(); time.sleep(4);
 say("background", a, "->", b, "| notification:", "pkg=" + PKG in adb("shell", "dumpsys", "notification"))
 adb("shell", "am", "start", "-n", ACT); time.sleep(3)
 b0 = state(); adb("shell", "input", "keyevent", "85"); time.sleep(2); say("media key play/pause", b0, "->", state())
+say("equal volume map later:", js("localStorage.getItem('asVmGain_v1')"), "| sound sent:", js("JSON.parse(localStorage.getItem('asSound_v1')).s.b20.join(',')"))
 shot("end")
 # restart keeps the playlist
 adb("shell", "am", "force-stop", PKG); time.sleep(1); adb("shell", "am", "start", "-n", ACT); time.sleep(6)
