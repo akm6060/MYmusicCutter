@@ -554,7 +554,7 @@ class NativePlayer(
     }
 
     private fun titleFor(u: Uri?): String {
-        if (u == null) return "Ak Media Center"
+        if (u == null) return "Audio Studio"
         var name: String? = null
         if (u.scheme == "content") {
             try {
@@ -565,7 +565,7 @@ class NativePlayer(
             }
         }
         if (name.isNullOrBlank()) name = u.lastPathSegment?.substringAfterLast('/')
-        return (name ?: "Ak Media Center").substringBeforeLast('.')
+        return (name ?: "Audio Studio").substringBeforeLast('.')
     }
 
     @JavascriptInterface

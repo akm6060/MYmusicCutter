@@ -254,7 +254,7 @@ class MainActivity : Activity() {
             val i = Intent(Intent.ACTION_GET_CONTENT)
                 .addCategory(Intent.CATEGORY_OPENABLE)
                 .setType("*/*")
-                .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("audio/*", "video/*", "application/ogg", "application/octet-stream"))
+                .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("audio/*", "application/ogg", "application/octet-stream"))
                 .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
             @Suppress("DEPRECATION")
             startActivityForResult(Intent.createChooser(i, "Choose audio or video"), pickRequestCode)

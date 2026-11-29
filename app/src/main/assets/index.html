@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ak Media Center</title>
+<title>Audio Studio</title>
 <style>
 /* Layout: a home of big colour-blocked buttons, song lists that stay quiet, the player pinned below. The colour of a control says what it does. */
 :root {
@@ -1539,10 +1539,13 @@ html.light .lock-grip{border-color:#1b1838}
 
 /* full screen with the panel open: Fit and Exit stay too (the auto-hide timer must not fade their bar) */
 .video-layer.native-fullscreen.quality-open.controls-hidden .video-head,.video-layer.native-fullscreen.quality-open.fs-controls-hidden .video-head{opacity:1!important;visibility:visible!important}
+
+/* Audio Studio: a music player - no cutting tools */
+.cx-row.cx-marks,.cx-row.cx-save,#mlJoin{display:none!important}
 </style>
 
 <button type="button" class="video-launch" id="videoLaunch" aria-label="Add audio or video folder" title="Add audio or video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H10l2 2h6.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M12 10v6M9 13h6"/></svg></button>
-<input type="file" id="videoPick" accept="video/*,audio/*,.mp4,.m4v,.webm,.mkv,.3gp,.mov,.avi,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus" multiple hidden>
+<input type="file" id="videoPick" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus,.amr,.wma" multiple hidden>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="mmSharpen"><feConvolveMatrix id="mmSharpenKernel" order="3" kernelMatrix="0 0 0 0 1 0 0 0 0" preserveAlpha="true"/></filter></svg>
 <section class="video-layer open" id="videoLayer" aria-label="Video player" aria-hidden="false">
   <header class="video-head">
@@ -2821,8 +2824,8 @@ html.light .lock-grip{border-color:#1b1838}
       var who=function(k){return st[k]==='self'?'this app':(st[k]==='other'?(st[k+'Name']||'another app'):'no app (you are asked each time)')};
       var msg='Videos open with '+who('video')+'; music opens with '+who('audio')+'. ';
       if(st.video==='self'&&st.audio==='self'){el('cutterNote').textContent='✓ '+msg;return;}
-      if(st.video==='other'||st.audio==='other'){msg+='In the settings page that opens, tap "Open by default" → "Clear defaults". Then open any video or song in your file manager, choose Ak Media Center and tap "Always".';el('cutterNote').textContent=msg;try{nb.openDefaultAppSettings(st.video==='other'?'video':'audio')}catch(e){}return;}
-      el('cutterNote').textContent=msg+'Open any video or song in your file manager, choose Ak Media Center and tap "Always".';});})();
+      if(st.video==='other'||st.audio==='other'){msg+='In the settings page that opens, tap "Open by default" → "Clear defaults". Then open any video or song in your file manager, choose Audio Studio and tap "Always".';el('cutterNote').textContent=msg;try{nb.openDefaultAppSettings(st.video==='other'?'video':'audio')}catch(e){}return;}
+      el('cutterNote').textContent=msg+'Open any video or song in your file manager, choose Audio Studio and tap "Always".';});})();
   function updatePos(){var m=activeMedia;el('cutterPos').textContent=fmt(m&&m.currentTime||0)+' / '+fmt(m&&isFinite(m.duration)?m.duration:0)}
   [video,audioMedia].forEach(function(m){['timeupdate','loadedmetadata','seeked','emptied'].forEach(function(ev){m.addEventListener(ev,function(){if(m===activeMedia)updatePos()})})});
   var lastResult=null,origState=null,resultMode='';
@@ -3166,7 +3169,10 @@ html.light .lock-grip{border-color:#1b1838}
     try{NC.savePlaylist(lines.join('\n')+'\n')}catch(e){}
   }
   function saveList(){clearTimeout(plTimer);plTimer=setTimeout(exportPlaylist,1500);try{localStorage.setItem(LIST_KEY,JSON.stringify(list.filter(function(x){return x.key&&!/^blob:/.test(x.key)}).map(function(x){return {key:x.key,name:x.name,type:x.type,size:x.size,cut:!!x.cut,added:x.added||0}})))}catch(e){}}
-  function loadList(){try{var a=JSON.parse(localStorage.getItem(LIST_KEY)||'[]');if(Array.isArray(a))list=a.map(function(x,i){return {key:x.key,name:x.name,type:x.type,size:x.size,cut:!!x.cut,added:x.added||i}})}catch(e){}}
+  function loadList(){try{var a=JSON.parse(localStorage.getItem(LIST_KEY)||'[]');if(Array.isArray(a))list=a.filter(asAudio).map(function(x,i){return {key:x.key,name:x.name,type:x.type,size:x.size,cut:!!x.cut,added:x.added||i}})}catch(e){}}
+  var AS_VID=/\.(mp4|m4v|mkv|webm|3gp|3gpp|mov|avi|ts|m2ts|mts|flv|wmv|mpg|mpeg|ogv|vob|divx)$/i;
+  function asAudio(m){var t=String(m&&(m.type||m.mime)||'').toLowerCase(),n=String(m&&m.name||'');if(/^video/.test(t)||m&&m.kind==='video')return false;if(/^audio/.test(t))return true;return !AS_VID.test(n)}
+  function asOnlyAudio(arr){var a=(arr||[]).filter(asAudio);if(a.length<(arr||[]).length)setTimeout(function(){note('Audio Studio plays audio files only: '+((arr.length-a.length)>1?(arr.length-a.length)+' video files were':'a video file was')+' left out.')},1500);return a}
   function upsert(m,cut,at){
     var k=keyOf(m),i=list.findIndex(function(x){return x.key===k});
     var item=i>=0?list[i]:{key:k,name:m.name,type:m.type||'',size:m.size||0,cut:!!cut,added:Date.now()+(addSeq++)};
@@ -3222,12 +3228,12 @@ html.light .lock-grip{border-color:#1b1838}
   });
   // files arriving from Android (Add, Open with, Share, a tapped list item)
   window.__mymusicOpenShared=function(arr){
-    if(!arr||!arr.length)return;show();if(isFullscreen())leaveFullscreen();
+    arr=asOnlyAudio(arr);if(!arr||!arr.length)return;show();if(isFullscreen())leaveFullscreen();
     var first=-1;arr.forEach(function(m){var i=upsert(m);if(first<0)first=i});
     saveList();playItem(first);
   };
   window.__mmFolder=function(arr){
-    if(!arr||!arr.length){note('No audio or video files in that folder.');return}
+    arr=asOnlyAudio(arr);if(!arr||!arr.length){note('No audio files in that folder.');return}
     arr.forEach(function(m){upsert({orig:m.uri,uri:m.uri,name:m.name,type:m.type,size:m.size})});saveList();renderList();
     note('Added '+arr.length+' file'+(arr.length>1?'s':'')+' from the folder. Tap a name to play it.');
   };
@@ -3238,7 +3244,7 @@ html.light .lock-grip{border-color:#1b1838}
     saveList();renderList();note('✓ Saved '+info.name);
   };
   function addPicked(fl){
-    var arr=Array.prototype.slice.call(fl||[]);if(!arr.length)return;var first=-1;
+    var arr=asOnlyAudio(Array.prototype.slice.call(fl||[]));if(!arr.length)return;var first=-1;
     arr.forEach(function(f){var i=upsert({orig:'blob:'+f.name+':'+f.size,name:f.name,type:f.type,size:f.size,file:f});if(first<0)first=i});
     renderList();playItem(first);
   }
@@ -3258,7 +3264,7 @@ html.light .lock-grip{border-color:#1b1838}
     if(v==='opt-banner'){bannerOn=!bannerOn;try{localStorage.setItem('mmBanner',bannerOn?'1':'0')}catch(e){}try{NPn&&NPn.setBanner&&NPn.setBanner(bannerOn)}catch(e){}
       note(bannerOn?'Banner on: song name, Play/Pause and Exit in the notification bar and on the lock screen.':'Banner hidden as far as Android allows: no icon and nothing on the lock screen. Android still keeps a small silent line at the bottom of the list while sound plays.')}
     else{var want=!dndOn,r='ok';try{if(NPn&&NPn.setDnd)r=NPn.setDnd(want)}catch(e){}
-      if(want&&r==='need'){note('Allow “Ak Media Center” in the list that opened, come back, and choose this option again.')}
+      if(want&&r==='need'){note('Allow “Audio Studio” in the list that opened, come back, and choose this option again.')}
       else{dndOn=want;try{localStorage.setItem('mmDnd',dndOn?'1':'0')}catch(e){}note(dndOn?'Do not disturb on: while music plays, other apps’ notification sounds are silenced. Calls and alarms follow your phone’s priority settings. It switches off again on pause or exit.':'Do not disturb off.')}}
     notifUi()});
   // earphone / Bluetooth / car next and previous buttons
@@ -3354,7 +3360,7 @@ html.light .lock-grip{border-color:#1b1838}
   var fmCollator=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
   function fmVisible(){
     var q=(el('fmFilter').value||'').trim().toLowerCase();
-    var arr=fm.items.filter(function(x){if(q&&x.name.toLowerCase().indexOf(q)<0)return false;if(!x.dir&&fm.show!=='all'&&x.kind!==fm.show)return false;return true});
+    var arr=fm.items.filter(function(x){if(!x.dir&&!asAudio(x))return false;if(q&&x.name.toLowerCase().indexOf(q)<0)return false;if(!x.dir&&fm.show!=='all'&&x.kind!==fm.show)return false;return true});
     var dir=fm.desc?-1:1,ext=function(n){var i=n.lastIndexOf('.');return i>0?n.slice(i+1).toLowerCase():''};
     arr.sort(function(a,b){
       if(fm.foldersFirst&&a.dir!==b.dir)return a.dir?-1:1;
@@ -3399,7 +3405,7 @@ html.light .lock-grip{border-color:#1b1838}
     if(!paths.length)return;fm.cjob++;var job=fm.cjob;el('fmAddSel').disabled=true;el('fmAddHere').disabled=true;note('Adding '+label+'…');
     window.__fmCollected=function(j,arr){
       if(j!==job)return;el('fmAddHere').disabled=false;fmCount();
-      if(!arr.length){note('No audio or video files found there.');return}
+      arr=asOnlyAudio(arr);if(!arr.length){note('No audio files found there.');return}
       arr.forEach(function(f){upsert({orig:fileUri(f.path),uri:fileUri(f.path),name:f.name,type:f.kind+'/file',size:f.size})});
       saveList();renderList();fm.sel={};fmRender();
       note('Added '+arr.length+' file'+(arr.length>1?'s':'')+' to the playlist.'+(arr.length>=5000?' (stopped at 5000)':''));

@@ -1,9 +1,9 @@
-name: Build MYmusic Cutter APK
+name: Build Audio Studio APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [ "main", "master" ]
+    branches: [ "audiostudio" ]
 
 permissions:
   contents: write
@@ -36,31 +36,31 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Build debug APK
+      - name: Check Android 6 compatibility (lint NewApi) and build debug APK
         run: |
           set -o pipefail
-          gradle assembleDebug --stacktrace 2>&1 | tee build.log
+          gradle lintDebug assembleDebug --stacktrace 2>&1 | tee build.log
 
       - name: Keep the build log when the build fails
         if: failure()
         run: |
-          mkdir -p /tmp/logout && cp build.log /tmp/logout/build.log || echo "no log" > /tmp/logout/build.log
-          cd /tmp/logout && git init -q && git checkout -q -b buildlog
-          git add build.log
+          mkdir -p /tmp/logout && cp build.log /tmp/logout/build.log; cp app/build/reports/lint-results-debug.* /tmp/logout/ 2>/dev/null || true || echo "no log" > /tmp/logout/build.log
+          cd /tmp/logout && git init -q && git checkout -q -b buildlog-audiostudio
+          git add -A
           git -c user.name=apk-bot -c user.email=apk-bot@users.noreply.github.com commit -q -m "build log ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" buildlog
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" buildlog-audiostudio
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MYmusic-Cutter-debug-apk
+          name: Audio-Studio-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
       - name: Publish APK to the "apk" branch (direct download link)
         run: |
-          mkdir -p /tmp/apkout && cp app/build/outputs/apk/debug/app-debug.apk /tmp/apkout/MYmusicCutter.apk
-          cd /tmp/apkout && git init -q && git checkout -q -b apk
-          git add MYmusicCutter.apk
+          mkdir -p /tmp/apkout && cp app/build/outputs/apk/debug/app-debug.apk /tmp/apkout/AudioStudio.apk
+          cd /tmp/apkout && git init -q && git checkout -q -b apk-audiostudio
+          git add AudioStudio.apk
           git -c user.name=apk-bot -c user.email=apk-bot@users.noreply.github.com commit -q -m "APK from ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" apk
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" apk-audiostudio

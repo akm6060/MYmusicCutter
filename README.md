@@ -1,4 +1,4 @@
-# MYmusic Cutter (native Android)
+# Audio Studio (music player made from Ak Media Center)
 
 The cutter interface (`app/src/main/assets/index.html`) runs inside a native WebView.
 Kotlin code does the cutting, saving, landscape lock and fullscreen.

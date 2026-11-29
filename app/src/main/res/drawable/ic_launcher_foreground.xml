@@ -1,17 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- White disc with a blue play triangle, centred on the red square (108 dp adaptive-icon canvas). -->
+<!-- Audio Studio: five rounded equalizer bars (orange) on a soft ring, inside the adaptive-icon safe zone -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path
-        android:fillColor="#B8000F"
-        android:pathData="M54,32.5a21.5,21.5 0,1 1,0 43a21.5,21.5 0,1 1,0 -43z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,33.5a20.5,20.5 0,1 1,0 41a20.5,20.5 0,1 1,0 -41z" />
-    <path
-        android:fillColor="#1F3FA6"
-        android:pathData="M49,44.2 L65.5,54 L49,63.8 Z" />
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#3D2A80" android:pathData="M54,30a24,24 0,1 1,0 48a24,24 0,1 1,0 -48z" />
+    <path android:fillColor="#FFB341" android:pathData="M37,58h5v8a2.5,2.5 0,0 1,-5 0z M37,58a2.5,2.5 0,0 1,5 0z" />
+    <path android:fillColor="#FFB341" android:pathData="M44.5,46h5v20a2.5,2.5 0,0 1,-5 0z M44.5,46a2.5,2.5 0,0 1,5 0z" />
+    <path android:fillColor="#FFD28A" android:pathData="M52,40h5v26a2.5,2.5 0,0 1,-5 0z M52,40a2.5,2.5 0,0 1,5 0z" />
+    <path android:fillColor="#FFB341" android:pathData="M59.5,50h5v16a2.5,2.5 0,0 1,-5 0z M59.5,50a2.5,2.5 0,0 1,5 0z" />
+    <path android:fillColor="#FFB341" android:pathData="M67,55h5v11a2.5,2.5 0,0 1,-5 0z M67,55a2.5,2.5 0,0 1,5 0z" />
 </vector>

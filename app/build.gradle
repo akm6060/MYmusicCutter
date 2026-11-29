@@ -8,11 +8,11 @@ android {
     compileSdk 35
 
     defaultConfig {
-        applicationId "com.mymusic.cutter"
-        minSdk 26
+        applicationId "com.arvind.audiostudio"
+        minSdk 23
         targetSdk 35
-        versionCode 54
-        versionName "4.30"
+        versionCode 1
+        versionName "1.0"
         ndk {
             abiFilters "arm64-v8a", "armeabi-v7a", "x86_64"
         }
@@ -38,7 +38,8 @@ android {
         jvmTarget = "17"
     }
     lint {
-        abortOnError false
+        checkOnly 'NewApi'          // every call that needs a newer Android than 6 must be guarded
+        abortOnError true
         checkReleaseBuilds false
     }
 }

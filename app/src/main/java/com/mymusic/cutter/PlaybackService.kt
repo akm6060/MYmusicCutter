@@ -43,7 +43,7 @@ class PlaybackService : Service() {
         private const val ACT_EXIT = "com.mymusic.cutter.EXIT"
 
         @Volatile var control: Control? = null
-        @Volatile private var title = "Ak Media Center"
+        @Volatile private var title = "Audio Studio"
         @Volatile private var playing = false
         @Volatile private var instance: PlaybackService? = null
 
@@ -117,14 +117,15 @@ class PlaybackService : Service() {
 
         /** Called whenever playback starts or stops. */
         fun update(ctx: Context, newTitle: String, isPlaying: Boolean) {
-            title = newTitle.ifBlank { "Ak Media Center" }
+            title = newTitle.ifBlank { "Audio Studio" }
             playing = isPlaying
             syncSession(ctx); applyDnd(ctx)
             val s = instance
             if (s != null) { s.refresh(); return }
             if (!isPlaying) return
             try {
-                ctx.startForegroundService(Intent(ctx, PlaybackService::class.java))
+                if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(Intent(ctx, PlaybackService::class.java))
+                else ctx.startService(Intent(ctx, PlaybackService::class.java))
             } catch (_: Exception) {
             }
         }
@@ -138,24 +139,26 @@ class PlaybackService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        val nm = getSystemService(NotificationManager::class.java)
-        try { nm.deleteNotificationChannel("playback") } catch (_: Exception) {}   // old low-priority channel
-        if (nm.getNotificationChannel(CHANNEL) == null) {
-            // normal priority so phones do not shrink it to a title-only line, but no sound and no vibration
-            val ch = NotificationChannel(CHANNEL, "Playback", NotificationManager.IMPORTANCE_DEFAULT)
-            ch.description = "One line: what is playing, with Play / Pause and Exit"
-            ch.setShowBadge(false)
-            ch.setSound(null, null)
-            ch.enableVibration(false)
-            ch.enableLights(false)
-            ch.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-            nm.createNotificationChannel(ch)
-        }
-        if (nm.getNotificationChannel(CHANNEL_MIN) == null) {
-            val ch = NotificationChannel(CHANNEL_MIN, "Playback (hidden banner)", NotificationManager.IMPORTANCE_MIN)
-            ch.setShowBadge(false); ch.setSound(null, null); ch.enableVibration(false)
-            ch.lockscreenVisibility = Notification.VISIBILITY_SECRET
-            nm.createNotificationChannel(ch)
+        if (Build.VERSION.SDK_INT >= 26) {   // channels exist from Android 8; Android 6-7 use the priority set on the notification
+            val nm = getSystemService(NotificationManager::class.java)
+            try { nm.deleteNotificationChannel("playback") } catch (_: Exception) {}   // old low-priority channel
+            if (nm.getNotificationChannel(CHANNEL) == null) {
+                // normal priority so phones do not shrink it to a title-only line, but no sound and no vibration
+                val ch = NotificationChannel(CHANNEL, "Playback", NotificationManager.IMPORTANCE_DEFAULT)
+                ch.description = "One line: what is playing, with Play / Pause and Exit"
+                ch.setShowBadge(false)
+                ch.setSound(null, null)
+                ch.enableVibration(false)
+                ch.enableLights(false)
+                ch.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                nm.createNotificationChannel(ch)
+            }
+            if (nm.getNotificationChannel(CHANNEL_MIN) == null) {
+                val ch = NotificationChannel(CHANNEL_MIN, "Playback (hidden banner)", NotificationManager.IMPORTANCE_MIN)
+                ch.setShowBadge(false); ch.setSound(null, null); ch.enableVibration(false)
+                ch.lockscreenVisibility = Notification.VISIBILITY_SECRET
+                nm.createNotificationChannel(ch)
+            }
         }
     }
 
@@ -215,7 +218,10 @@ class PlaybackService : Service() {
         v.setImageViewResource(R.id.nToggle, if (playing) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play)
         v.setOnClickPendingIntent(R.id.nToggle, toggle)
         v.setOnClickPendingIntent(R.id.nExit, exit)
-        return Notification.Builder(this, if (quiet) CHANNEL_MIN else CHANNEL)
+        @Suppress("DEPRECATION")
+        val nb = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, if (quiet) CHANNEL_MIN else CHANNEL)
+            else Notification.Builder(this).setPriority(if (quiet) Notification.PRIORITY_MIN else Notification.PRIORITY_DEFAULT).setSound(null).setVibrate(null)
+        return nb
             .setSmallIcon(android.R.drawable.ic_media_play)
             .setContentTitle(title)
             .setContentIntent(open)
