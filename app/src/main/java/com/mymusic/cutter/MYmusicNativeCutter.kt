@@ -169,7 +169,7 @@ class MYmusicNativeCutter(
             try {
                 val c = java.net.URL(uri.toString()).openConnection() as java.net.HttpURLConnection
                 c.requestMethod = "HEAD"; c.connectTimeout = 8000; c.readTimeout = 8000
-                if (c.responseCode in 200..299) size = c.contentLengthLong
+                if (c.responseCode in 200..299) size = if (Build.VERSION.SDK_INT >= 24) c.contentLengthLong else c.contentLength.toLong()
                 val cd = c.getHeaderField("Content-Disposition")
                 Regex("filename\\*?=(?:UTF-8'')?\"?([^\";]+)").find(cd ?: "")?.groupValues?.get(1)?.let { name = Uri.decode(it) }
                 c.disconnect()
@@ -392,7 +392,8 @@ class MYmusicNativeCutter(
         if (fresh.isNotEmpty() || uris.isNotEmpty()) {
             val stale = keep.filter { k -> fresh.none { it == k } }
             shared.values.filter { v -> v.file?.let { f -> stale.contains(f) } == true }.forEach { it.close() }
-            shared.entries.removeIf { e -> e.value.file?.let { f -> stale.contains(f) } == true }
+            val iter = shared.entries.iterator()
+            while (iter.hasNext()) { val e = iter.next(); if (e.value.file?.let { f -> stale.contains(f) } == true) iter.remove() }
             stale.forEach { it.delete() }
         }
         return arr.toString()
@@ -906,6 +907,7 @@ class MYmusicNativeCutter(
             int(a, MediaFormat.KEY_SAMPLE_RATE) == int(b, MediaFormat.KEY_SAMPLE_RATE) && int(a, MediaFormat.KEY_CHANNEL_COUNT) == int(b, MediaFormat.KEY_CHANNEL_COUNT)
     }
 
+    @android.annotation.SuppressLint("NewApi")   // cutting / joining is not offered in Audio Studio
     private fun joinContainers(sources: List<Source>, plans: List<ContainerPlan>, t: OutputTarget) {
         val first = plans[0]
         val muxer = MediaMuxer(t.pfd.fileDescriptor,
@@ -1309,6 +1311,7 @@ class MYmusicNativeCutter(
     }
 
     /** Copies the selected parts straight into the final output file. */
+    @android.annotation.SuppressLint("NewApi")   // cutting is not offered in Audio Studio
     private fun muxCut(source: Source, t: OutputTarget, plan: ContainerPlan, ranges: List<LongArray>, totalUs: Long) {
         val muxer = MediaMuxer(
             t.pfd.fileDescriptor,

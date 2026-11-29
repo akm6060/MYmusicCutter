@@ -200,7 +200,7 @@ class PlaybackService : Service() {
     }
 
     private fun stopForegroundCompat() {
-        try { stopForeground(STOP_FOREGROUND_REMOVE) } catch (_: Exception) {}
+        try { if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else @Suppress("DEPRECATION") stopForeground(true) } catch (_: Exception) {}
     }
 
     private fun build(): Notification {
@@ -221,13 +221,15 @@ class PlaybackService : Service() {
         @Suppress("DEPRECATION")
         val nb = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, if (quiet) CHANNEL_MIN else CHANNEL)
             else Notification.Builder(this).setPriority(if (quiet) Notification.PRIORITY_MIN else Notification.PRIORITY_DEFAULT).setSound(null).setVibrate(null)
+        if (Build.VERSION.SDK_INT >= 24) {
+            nb.setCustomContentView(v)
+              .setCustomBigContentView(v)   // Android may still expand it: then it shows the same single row
+              .setStyle(Notification.DecoratedCustomViewStyle())
+        } else @Suppress("DEPRECATION") nb.setContent(v)   // Android 6: the same one-line row
         return nb
             .setSmallIcon(android.R.drawable.ic_media_play)
             .setContentTitle(title)
             .setContentIntent(open)
-            .setCustomContentView(v)
-            .setCustomBigContentView(v)   // Android may still expand it: then it shows the same single row
-            .setStyle(Notification.DecoratedCustomViewStyle())
             .setOngoing(playing)
             .setShowWhen(false)
             .setOnlyAlertOnce(true)
