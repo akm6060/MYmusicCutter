@@ -97,18 +97,20 @@ adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "file:///s
 time.sleep(8)
 say("aac", js(STATE))
 # new studio effects on during playback: sound must keep running
-say("fx on", js("(()=>{[['eqTapeNr',80],['eqBdec',50],['eqHfr',80],['eqBbe',60],['eqMach3',70],['eqExciter',50],['eqXfeed',60]].forEach(function(a){var e=document.getElementById(a[0]);e.value=a[1];e.dispatchEvent(new Event('input',{bubbles:true}))});var b=document.getElementById('cxPlay');if(b.textContent.indexOf('▶')>=0)b.click();return b.textContent})()"))
+say("fx on", js("(()=>{[['tapenr',80],['bdec',50],['hfr',80],['bbe',60],['mach3',70],['exciter',50],['xfeed',60]].forEach(function(a){var e=document.querySelector('#audioEqPage input[data-k=\"'+a[0]+'\"]');e.value=a[1];e.dispatchEvent(new Event('input',{bubbles:true}))});var b=document.getElementById('cxPlay');if(b.textContent.indexOf('▶')>=0)b.click();return b.textContent})()"))
 time.sleep(2); p1 = js("document.getElementById('cutterPos').textContent"); time.sleep(3); p2 = js("document.getElementById('cutterPos').textContent")
 say("fx playing", p1, "->", p2, js("document.getElementById('videoTitle').textContent"))
 say("equal volume", js("document.getElementById('audioEqVm').click();document.getElementById('audioEqVm').textContent"))
-say("heavy bass", js("(()=>{[['eqBass',15],['eqPreamp',6]].forEach(function(a){var e=document.getElementById(a[0]);e.value=a[1];e.dispatchEvent(new Event('input',{bubbles:true}))});var e=document.querySelector('[data-eq-b10=\"0\"]');e.value=12;e.dispatchEvent(new Event('input',{bubbles:true}));return 'ok'})()"))
+say("heavy bass", js("(()=>{[0,1,2,3].forEach(function(i){var e=document.querySelector('#audioEqPage input[data-b=\"'+i+'\"]');e.value=14;e.dispatchEvent(new Event('input',{bubbles:true}))});return document.getElementById('bo3').textContent})()"))
 for k in range(3):
-    time.sleep(2); say("meter", js("MYmusicNativePlayer.limiterMeter()"), js("document.getElementById('lvlFill').style.width+' '+document.getElementById('lvlFill').className+' | '+document.getElementById('lvlHead').textContent+' | '+document.getElementById('lvlLimTxt').textContent+' | preamp '+document.getElementById('eqPreampOut').textContent"), js("document.getElementById('cutterPos').textContent"))
+    time.sleep(2); say("meter", js("MYmusicNativePlayer.limiterMeter()"), js("document.getElementById('lvFill').style.width+' '+document.getElementById('lvFill').className+' | '+document.getElementById('lvHead').textContent+' | '+document.getElementById('lvLimTx').textContent+' | preamp '+document.getElementById('eqPreampOut').textContent"), js("document.getElementById('cutterPos').textContent"))
+js("document.getElementById('cxEq').click();'ok'"); time.sleep(1.5); shot("sound_page")
 say("auto on", js("document.getElementById('audioEqAuto').click();'ok'")); time.sleep(6)
 say("auto on status", js("document.getElementById('audioEqAuto').textContent+' | '+document.getElementById('audioEqStatus').textContent"))
 say("auto full", js("document.getElementById('audioEqAuto').click();document.getElementById('audioEqAuto').textContent+' | '+document.getElementById('audioEqStatus').textContent"))
 time.sleep(3); say("full playing", js("document.getElementById('cutterPos').textContent"))
 say("auto off", js("document.getElementById('audioEqAuto').click();document.getElementById('audioEqAuto').textContent"))
+shot("sound_page2"); js("document.getElementById('audioEqBack').click();'ok'")
 time.sleep(12); say("eq status", js("document.getElementById('audioEqStatus').textContent"), js("document.getElementById('cutterPos').textContent"))
 say("songs", js("document.getElementById('findSongs').click();document.getElementById('spFind').click();'ok'"))
 for k in range(30):

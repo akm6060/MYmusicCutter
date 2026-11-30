@@ -1539,6 +1539,97 @@ html.light .lock-grip{border-color:#1b1838}
 
 /* full screen with the panel open: Fit and Exit stay too (the auto-hide timer must not fade their bar) */
 .video-layer.native-fullscreen.quality-open.controls-hidden .video-head,.video-layer.native-fullscreen.quality-open.fs-controls-hidden .video-head{opacity:1!important;visibility:visible!important}
+/* ---- sound page: same design as Audio Studio 2.1 ---- */
+#audioEqPage{--bg:#0b0a18;--s1:#14122a;--s2:#1c1938;--s3:#27234a;--ln:#2f2b55;--tx:#f4f2ff;--mu:#9d98c4;--dim:#6c679a;--or:#ff8a3d;--pk:#ff4f8b;--vi:#7c5cff;--gr:linear-gradient(120deg,#ff8a3d,#ff4f8b);--ok:#3ddc97;
+  background:var(--bg)!important;color:var(--tx);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;font:14px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none}
+#audioEqPage button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+#audioEqPage [hidden]{display:none!important}
+#audioEqPage .ss{flex:1;min-height:0}
+#audioEqPage .pb{height:30px;padding:0 10px;border-radius:15px;background:var(--s2);border:1px solid var(--ln);font-weight:700;font-size:12px;display:flex;align-items:center;gap:5px}
+#audioEqPage .pb svg{width:15px;height:15px}
+#audioEqPage .pb.hot{background:var(--gr);color:#1a0b12;border-color:transparent}
+#audioEqPage .sh{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--ln)}
+#audioEqPage .sh .bk{width:36px;height:36px;border-radius:50%;background:var(--s2);display:grid;place-items:center;font-size:22px;line-height:1}
+#audioEqPage .sh h3{flex:1;min-width:0;margin:0;font-size:16px}
+#audioEqPage .sh h3 small{display:block;color:var(--mu);font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:left}
+#audioEqPage .ss{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 10px 20px}
+#audioEqPage .tg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#audioEqPage .tg button,#audioEqPage .xs button{min-height:38px;border-radius:11px;background:var(--s2);border:1px solid var(--ln);font-weight:700;font-size:12px;padding:3px 4px}
+#audioEqPage .tg button.on,#audioEqPage .xs button[aria-pressed=true]{background:#3ddc9722;border-color:#3ddc97aa;color:#b9ffe0}
+#audioEqPage .tg #audioEqAuto{grid-column:1/-1;min-height:42px;font-size:13.5px;background:linear-gradient(120deg,#4a35b5,#2d4f9e);border-color:#7c5cff}
+#audioEqPage .tg #audioEqAuto.on{background:linear-gradient(120deg,#167b52,#176c83);border-color:#65e0ac;color:#fff}
+#audioEqPage .tg #audioEqAuto.full{background:var(--gr);color:#1a0b12;border:0}
+#audioEqPage .xs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:6px}
+#audioEqPage .xs button{min-height:32px;font-size:11px}
+#audioEqPage .st{margin:7px 2px;color:var(--mu);font-size:11.5px;min-height:15px}
+#audioEqPage .lvl{margin:2px 0 6px}
+#audioEqPage .lvl .bar{position:relative;height:8px;border-radius:4px;background:#ffffff14;overflow:hidden}
+#audioEqPage .lvl .bar b{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#3ddc97,#9be15d);border-radius:4px}
+#audioEqPage .lvl .bar b.yellow{background:linear-gradient(90deg,#3ddc97,#ffd54a)}
+#audioEqPage .lvl .bar b.red{background:linear-gradient(90deg,#3ddc97,#ffd54a,#ff4f4f)}
+#audioEqPage .lvl .bar s{position:absolute;right:0;top:0;bottom:0;width:0;background:#4aa3ff}
+#audioEqPage .lvl .bar em{position:absolute;top:0;bottom:0;left:86.96%;width:2px;background:#ffffff80}
+#audioEqPage .lvl .tx{display:flex;justify-content:space-between;font:600 10.5px/1.6 ui-monospace,monospace;color:var(--mu)}
+#audioEqPage .lvl .yellow{color:#ffd54a}
+#audioEqPage .lvl .red{color:#ff6b6b}
+#audioEqPage .card{margin-top:10px;padding:10px;border-radius:16px;background:var(--s1);border:1px solid var(--ln)}
+#audioEqPage .ch{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+#audioEqPage .ch h4{flex:1;margin:0;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+#audioEqPage .ch h4 small{text-transform:none;letter-spacing:0;color:var(--mu);font-weight:500;margin-left:5px}
+#audioEqPage .ch button{height:28px;padding:0 9px;border-radius:14px;background:var(--s2);border:1px solid var(--ln);font-weight:700;font-size:11.5px}
+#audioEqPage .ch button[aria-pressed=true]{border-color:var(--or);color:var(--or)}
+#audioEqPage .svb,#audioEqPage .pl2{display:flex;gap:6px;margin-bottom:8px}
+#audioEqPage .svb input{flex:1;min-width:0;height:36px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);padding:0 10px;font:inherit;user-select:text;-webkit-user-select:text}
+#audioEqPage .svb button{height:36px;padding:0 14px;border-radius:10px;background:var(--gr);color:#1a0b12;font-weight:800}
+#audioEqPage .svb button+button{background:var(--s2);color:var(--tx)}
+#audioEqPage .pls{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;max-height:220px;overflow:auto}
+#audioEqPage .pr{display:flex;gap:6px}
+#audioEqPage .pr .go{flex:1;text-align:left;padding:7px 10px;border-radius:10px;background:var(--s2)}
+#audioEqPage .pr .go b{display:block;font-size:13px}
+#audioEqPage .pr .go small{color:var(--dim);font-size:10.5px}
+#audioEqPage .pr .del{width:58px;border-radius:10px;background:var(--s2);font-size:12px}
+#audioEqPage .pre{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;color:var(--mu)}
+#audioEqPage .pre output{width:52px;text-align:right;color:var(--or);font:700 11px ui-monospace,monospace}
+#audioEqPage .pre.auto output{color:#7fd8ff}
+#audioEqPage .hs{position:relative;flex:1;min-width:0;height:32px;touch-action:pan-y}
+#audioEqPage .hs input{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important;left:0;top:0}
+#audioEqPage .ht{position:absolute;left:11px;right:11px;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:#ffffff1c}
+#audioEqPage .hf{position:absolute;top:0;bottom:0;border-radius:2px;background:var(--gr)}
+#audioEqPage .hz{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#ffffff45;display:none}
+#audioEqPage .hs.bi .hz{display:block}
+#audioEqPage .hk{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #ff6b5f55,0 2px 5px #000a;transition:transform .1s}
+#audioEqPage .hs.drag .hk{transform:scale(1.2);background:#ffd3b8}
+#audioEqPage .hs.dis .hk{background:#9fdcff;box-shadow:0 0 0 3px #4aa3ff44}
+#audioEqPage .hs.dis .hf{background:#4aa3ff}
+#audioEqPage .bands{display:flex;flex-direction:column}
+#audioEqPage .hb{display:flex;align-items:center;gap:6px;height:30px}
+#audioEqPage .hb span{width:34px;flex:none;text-align:right;font:700 11px/1 system-ui;color:var(--mu)}
+#audioEqPage .hb output{width:30px;flex:none;text-align:right;font:700 11px/1 ui-monospace,monospace;color:var(--or)}
+#audioEqPage .sl{display:grid;grid-template-columns:40% 1fr 38px;align-items:center;gap:0 6px;padding:3px 0}
+#audioEqPage .sl span{font-size:12.5px;font-weight:600}
+#audioEqPage .sl span small{display:block;color:var(--dim);font-size:9.5px;font-weight:400;line-height:1.2;margin-top:1px}
+#audioEqPage .sl output{text-align:right;color:var(--or);font:700 11px ui-monospace,monospace}
+#audioEqPage input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;margin:0}
+#audioEqPage input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--or) 0,var(--pk) var(--p,0%),#ffffff1c var(--p,0%))}
+#audioEqPage input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #000a}
+#audioEqPage input[type=range]:disabled{opacity:.55}
+#audioEqPage .modes{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:4px}
+#audioEqPage .modes button{min-height:36px;border-radius:10px;background:var(--s2);border:1px solid var(--ln);font-weight:700;font-size:12px}
+#audioEqPage .modes button[aria-pressed=true]{background:var(--gr);color:#1a0b12;border-color:transparent}
+#audioEqPage .opt{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid #ffffff0a}
+#audioEqPage .opt:first-of-type{border-top:0}
+#audioEqPage .opt div{flex:1}
+#audioEqPage .opt div small{display:block;color:var(--dim);font-size:10.5px;margin-top:2px}
+#audioEqPage .sw{width:44px;height:26px;flex:none;border-radius:13px;background:#ffffff1c;position:relative;transition:background .15s}
+#audioEqPage .sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+#audioEqPage .sw[aria-pressed=true]{background:var(--ok)}
+#audioEqPage .sw[aria-pressed=true]::after{left:21px}
+#audioEqPage .note{color:var(--dim);font-size:10.5px;margin:10px 2px 0;line-height:1.45}
+#audioEqPage .lvl .bar{min-height:0;padding:0;border:0;display:block;gap:0}
+#audioEqPage .note{display:block;padding:0;background:none;border-radius:0}
+#audioEqPage .tg button,#audioEqPage .xs button,#audioEqPage .modes button{text-align:center}
+#audioEqPage .tg button.enabled{background:#3ddc9722;border-color:#3ddc97aa;color:#b9ffe0}
+
 </style>
 
 <button type="button" class="video-launch" id="videoLaunch" aria-label="Add audio or video folder" title="Add audio or video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H10l2 2h6.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M12 10v6M9 13h6"/></svg></button>
@@ -1674,83 +1765,39 @@ html.light .lock-grip{border-color:#1b1838}
       <div class="sp-btns"><button type="button" id="spFind">Find songs</button><button type="button" id="spClose">Close</button></div>
     </div>
   </section>
-  <section class="audio-eq-page" id="audioEqPage" aria-label="Audio Equalizer" aria-hidden="true">
-    <header class="audio-eq-head"><button type="button" id="audioEqBack" aria-label="Back to cutter">‹</button><div><strong>Audio Equalizer</strong><small>Sound stays untouched until you change something</small></div><button type="button" id="audioEqReset">Reset</button></header>
-    <div class="audio-eq-scroll">
-      <div class="audio-eq-toggles"><button type="button" class="audio-eq-auto" id="audioEqAuto" aria-pressed="false">✦ Auto enhancer: OFF</button><button type="button" class="audio-eq-auto enabled" id="audioEqLimiter" aria-pressed="true">Limiter: ON</button><button type="button" class="audio-eq-auto enabled" id="audioEqHeadroom" aria-pressed="true">Auto headroom: ON</button><button type="button" class="audio-eq-auto" id="audioEqLite" aria-pressed="false">Smooth: OFF</button><button type="button" class="audio-eq-auto" id="audioEqVm" aria-pressed="false">Equal volume: OFF</button></div>
-      <div class="eq-extras" id="eqExtras"><button type="button" data-x="loud">Loudness</button><button type="button" data-x="spk">Spk bass</button><button type="button" data-x="deess">De-ess</button><button type="button" data-x="m2s">Mono→St</button><button type="button" data-x="tpeak">True peak</button></div>
-      <div class="lvl-meter" id="lvlMeter" hidden><div class="lvl-bar"><b id="lvlFill"></b><s id="lvlLim"></s><em></em><i>0 dB</i></div><div class="lvl-txt"><span id="lvlHead">Headroom —</span><span id="lvlLimTxt"></span></div></div>
-      <p class="audio-eq-status" id="audioEqStatus" aria-live="polite">Adjust any control while playback continues.</p>
-      <div class="afx-panel"><div class="afx-plate"><b>GRAPHIC EQUALIZER</b><small>slide the knob left or right</small></div>
-      <div class="eq-head4"><button type="button" id="eqLayoutBtn">10 bands</button><button type="button" id="eqTieBtn">Free</button><button type="button" id="eqSaveBtn">💾 Save</button><button type="button" id="eqPresetBtn">☰ Presets</button></div>
-      <div class="eq-save-box" id="eqSaveBox" hidden><input id="eqSaveName" type="text" maxlength="40" placeholder="Name for these settings" autocomplete="off"><button type="button" id="eqSaveOk">Save</button><button type="button" id="eqSaveNo">✕</button></div>
-      <div class="eq-preset-list" id="eqPresetList" hidden></div>
-      <div class="audio-eq-adjustments eq-bands-h"><label class="eq-pre"><span>Preamp <output id="eqPreampOut">0 dB</output></span><input id="eqPreamp" type="range" min="-20" max="20" value="0" step="1"></label></div>
-      <div class="audio-eq-adjustments eq-bands-h" id="audioEqBands10">
-        <label><span>60 Hz <output>0 dB</output></span><input type="range" data-eq-b10="0" min="-20" max="20" value="0" step="1"></label>
-        <label><span>100 Hz <output>0 dB</output></span><input type="range" data-eq-b10="1" min="-20" max="20" value="0" step="1"></label>
-        <label><span>240 Hz <output>0 dB</output></span><input type="range" data-eq-b10="2" min="-20" max="20" value="0" step="1"></label>
-        <label><span>500 Hz <output>0 dB</output></span><input type="range" data-eq-b10="3" min="-20" max="20" value="0" step="1"></label>
-        <label><span>1 kHz <output>0 dB</output></span><input type="range" data-eq-b10="4" min="-20" max="20" value="0" step="1"></label>
-        <label><span>1.8 kHz <output>0 dB</output></span><input type="range" data-eq-b10="5" min="-20" max="20" value="0" step="1"></label>
-        <label><span>3.4 kHz <output>0 dB</output></span><input type="range" data-eq-b10="6" min="-20" max="20" value="0" step="1"></label>
-        <label><span>5.7 kHz <output>0 dB</output></span><input type="range" data-eq-b10="7" min="-20" max="20" value="0" step="1"></label>
-        <label><span>9 kHz <output>0 dB</output></span><input type="range" data-eq-b10="8" min="-20" max="20" value="0" step="1"></label>
-        <label><span>13 kHz <output>0 dB</output></span><input type="range" data-eq-b10="9" min="-20" max="20" value="0" step="1"></label>
-      </div>
-      <div class="audio-eq-adjustments eq-bands-h" id="audioEqBands20" hidden>
-        <label><span>40 Hz <output>0 dB</output></span><input type="range" data-eq-b20="0" min="-20" max="20" value="0" step="1"></label>
-        <label><span>60 Hz <output>0 dB</output></span><input type="range" data-eq-b20="1" min="-20" max="20" value="0" step="1"></label>
-        <label><span>80 Hz <output>0 dB</output></span><input type="range" data-eq-b20="2" min="-20" max="20" value="0" step="1"></label>
-        <label><span>100 Hz <output>0 dB</output></span><input type="range" data-eq-b20="3" min="-20" max="20" value="0" step="1"></label>
-        <label><span>120 Hz <output>0 dB</output></span><input type="range" data-eq-b20="4" min="-20" max="20" value="0" step="1"></label>
-        <label><span>140 Hz <output>0 dB</output></span><input type="range" data-eq-b20="5" min="-20" max="20" value="0" step="1"></label>
-        <label><span>160 Hz <output>0 dB</output></span><input type="range" data-eq-b20="6" min="-20" max="20" value="0" step="1"></label>
-        <label><span>180 Hz <output>0 dB</output></span><input type="range" data-eq-b20="7" min="-20" max="20" value="0" step="1"></label>
-        <label><span>200 Hz <output>0 dB</output></span><input type="range" data-eq-b20="8" min="-20" max="20" value="0" step="1"></label>
-        <label><span>220 Hz <output>0 dB</output></span><input type="range" data-eq-b20="9" min="-20" max="20" value="0" step="1"></label>
-        <label><span>300 Hz <output>0 dB</output></span><input type="range" data-eq-b20="10" min="-20" max="20" value="0" step="1"></label>
-        <label><span>500 Hz <output>0 dB</output></span><input type="range" data-eq-b20="11" min="-20" max="20" value="0" step="1"></label>
-        <label><span>1 kHz <output>0 dB</output></span><input type="range" data-eq-b20="12" min="-20" max="20" value="0" step="1"></label>
-        <label><span>2 kHz <output>0 dB</output></span><input type="range" data-eq-b20="13" min="-20" max="20" value="0" step="1"></label>
-        <label><span>3 kHz <output>0 dB</output></span><input type="range" data-eq-b20="14" min="-20" max="20" value="0" step="1"></label>
-        <label><span>4 kHz <output>0 dB</output></span><input type="range" data-eq-b20="15" min="-20" max="20" value="0" step="1"></label>
-        <label><span>6 kHz <output>0 dB</output></span><input type="range" data-eq-b20="16" min="-20" max="20" value="0" step="1"></label>
-        <label><span>8 kHz <output>0 dB</output></span><input type="range" data-eq-b20="17" min="-20" max="20" value="0" step="1"></label>
-        <label><span>10 kHz <output>0 dB</output></span><input type="range" data-eq-b20="18" min="-20" max="20" value="0" step="1"></label>
-        <label><span>13 kHz <output>0 dB</output></span><input type="range" data-eq-b20="19" min="-20" max="20" value="0" step="1"></label>
-      </div></div>
-      <h4 class="afx-h">Tone &amp; repair</h4>
-      <div class="audio-eq-adjustments">
-        <label><span>Bass boost <output id="eqBassOut">0 dB</output></span><input id="eqBass" type="range" min="0" max="30" value="0" step="1"></label>
-        <div class="eq-slimrow"><span>Bass range <output id="eqBassHzOut">up to 100 Hz</output></span><div class="dual" id="bassDual"><i id="bassDualFill"></i><input id="eqBassLo" type="range" min="0" max="100" value="0" step="1" aria-label="Lower edge of bass boost"><input id="eqBassHz" type="range" min="0" max="100" value="52" step="1" aria-label="Upper edge of bass boost"></div></div>
-        <label><span>Clarity (8 kHz) <output id="eqClarityOut">0 dB</output></span><input id="eqClarity" type="range" min="-15" max="15" value="0" step="1"></label>
-        <label><span>Virtualizer – surround <output id="eqVirtualOut">0%</output></span><input id="eqVirtual" type="range" min="0" max="100" value="0" step="5"></label>
-        <label><span>Click &amp; pop repair <output id="eqClickOut">0%</output></span><input id="eqClick" type="range" min="0" max="100" value="0" step="5"></label>
-        <label><span>Hiss reduction <output id="eqHissOut">0%</output></span><input id="eqHiss" type="range" min="0" max="100" value="0" step="5"></label>
-        <label><span>50 Hz hum reduction <output id="eqHumOut">0%</output></span><input id="eqHum" type="range" min="0" max="100" value="0" step="5"></label>
-        <label><span>Rumble reduction <output id="eqRumbleOut">0%</output></span><input id="eqRumble" type="range" min="0" max="100" value="0" step="5"></label>
-      </div>
-      <h4 class="afx-h">Studio effects <small>tape noise · MP3 treble · clarity · bass</small></h4>
-      <div class="audio-eq-adjustments">
-        <label><span>Tape NR – smart hiss removal (keeps music treble) <output id="eqTapeNrOut">0%</output></span><input id="eqTapeNr" type="range" min="0" max="100" value="0" step="5"></label>
-        <label><span>B-decode – for tapes recorded with Dolby B on <output id="eqBdecOut">0%</output></span><input id="eqBdec" type="range" min="0" max="100" value="0" step="5"></label>
-        <label><span>MP3 enhance – restores treble lost in 64 / 128 kbps files <output id="eqHfrOut">0%</output></span><input id="eqHfr" type="range" min="0" max="100" value="0" step="5"></label>
-        <label><span>Clarity HD – BBE-style crisp treble (mids untouched) <output id="eqBbeOut">0%</output></span><input id="eqBbe" type="range" min="0" max="100" value="0" step="5"></label>
-        <label><span>Mach3 bass – deep, tight bass <output id="eqMach3Out">0%</output></span><input id="eqMach3" type="range" min="0" max="100" value="0" step="5"></label>
-        <label><span>Exciter – gentle overtones for dull recordings <output id="eqExciterOut">0%</output></span><input id="eqExciter" type="range" min="0" max="100" value="0" step="5"></label>
-        <label><span>Headphone crossfeed – natural sound for old stereo songs <output id="eqXfeedOut">0%</output></span><input id="eqXfeed" type="range" min="0" max="100" value="0" step="5"></label>
-      </div>
-      <h4 class="afx-h">Cinema sound <small>Dolby-style</small></h4>
-      <div class="afx-modes" id="cinemaModes" role="group" aria-label="Cinema sound mode"><button type="button" data-mode="off">Off</button><button type="button" data-mode="music">Music</button><button type="button" data-mode="movie">Movie</button><button type="button" data-mode="voice">Voice</button><button type="button" data-mode="night">Night</button></div>
-      <div class="audio-eq-adjustments">
-        <label><span>Dialogue enhancer <output id="eqDialogOut">0%</output></span><input id="eqDialog" type="range" min="0" max="100" value="0" step="5"></label>
-        <label><span>Stereo width (100 = original) <output id="eqWidthOut">100%</output></span><input id="eqWidth" type="range" min="0" max="200" value="100" step="5"></label>
-        <label><span>Bass enhancer (small speakers) <output id="eqBassxOut">0%</output></span><input id="eqBassx" type="range" min="0" max="100" value="0" step="5"></label>
-        <label><span>Audio compressor <output id="eqLevelOut">0%</output></span><input id="eqLevel" type="range" min="0" max="100" value="0" step="5"></label>
-      </div>
-      <p class="audio-eq-note">Virtualizer and cinema surround work best with headphones. Your settings are remembered for the next video or song.</p>
+  <section class="audio-eq-page" id="audioEqPage" aria-label="Sound" aria-hidden="true">
+  <header class="sh"><button class="bk" id="audioEqBack" type="button" aria-label="Back">‹</button><h3>Sound<small>Changes are heard at once</small></h3>
+    <button class="pb" id="audioEqReset" type="button">Reset</button></header>
+  <div class="ss">
+    <div class="tg">
+      <button id="audioEqAuto" type="button">✦ Auto enhancer: OFF</button>
+      <button id="audioEqLimiter" type="button">Limiter: ON</button><button id="audioEqHeadroom" type="button">Auto headroom: ON</button><button id="audioEqVm" type="button">Equal volume: OFF</button>
     </div>
+    <div class="xs" id="eqExtras"><button type="button" data-x="loud">Loudness</button><button type="button" data-x="spk">Spk bass</button><button type="button" data-x="deess">De-ess</button><button type="button" data-x="m2s">Mono→St</button><button type="button" data-x="tpeak">True peak</button></div>
+    <p class="st" id="audioEqStatus">Sound stays untouched until you change something.</p>
+    <div class="lvl" id="lvl"><div class="bar"><b id="lvFill"></b><s id="lvLim"></s><em></em></div><div class="tx"><span id="lvHead">Headroom —</span><span id="lvLimTx"></span></div></div>
+
+    <div class="card">
+      <div class="ch"><h4>Equalizer<small>20 bands</small></h4><button id="eqTie" type="button">Free</button><button id="eqSaveBtn" type="button">Save</button><button id="eqPresetBtn" type="button">Presets</button></div>
+      <div class="svb" id="eqSaveBox" hidden><input id="eqSaveName" type="text" maxlength="40" placeholder="Name for these settings" autocomplete="off"><button id="eqSaveOk" type="button">Save</button><button id="eqSaveNo" type="button">✕</button></div>
+      <div class="pls" id="eqPresetList" hidden></div>
+      <div class="pre" id="preRow"><span>Preamp</span><input id="eqPreamp" type="range" min="-20" max="20" step="1" value="0"><output id="eqPreampOut">0 dB</output></div>
+      <div class="bands" id="bands"></div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><h4>Studio effects</h4></div>
+      <div id="studio"></div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><h4>Surround<small>Atmos-style 3D sound</small></h4></div>
+      <div class="modes" id="modes"><button type="button" data-mode="off">Off</button><button type="button" data-mode="music">Music</button><button type="button" data-mode="movie">Movie</button><button type="button" data-mode="voice">Voice</button><button type="button" data-mode="night">Night</button></div>
+      <div id="cinema"></div>
+    </div>
+
+    <p class="note">3D surround, width and crossfeed work best with earphones. All settings are remembered.</p>
+  </div>
   </section>
 </section>
 
@@ -2255,480 +2302,167 @@ html.light .lock-grip{border-color:#1b1838}
     try{nb.setGestureExclusion(JSON.stringify(rects))}catch(e){}
   }
 
-  // ---------------- Equalizer and audio processing ----------------
-  // Playback stays direct (no Web Audio) until a setting is changed. From then on both
-  // media elements feed one shared chain:
-  // rumble > hum > bass > 8 bands > clarity > hiss > [click repair] > [tube amp] > [bass enhancer]
-  //   > [dialogue + stereo width] > [virtualizer] > [volume leveler] > [limiter]
-  // Bracketed stages are only connected while they are switched on.
-  var eqPage=el('audioEqPage');
-  var EQ_FREQS=[70,150,400,1000,2400,5000,7000,10000];
-  var FX_KEYS=['bass','clarity','virtual','hiss','click','hum','rumble','tube','warmth','dialog','width','bassx','level','tapenr','bdec','bbe','wide3d','hfr','mach3','exciter','xfeed','preamp','bassHz','eqMode','bassLoHz'];
-  function eqNeutral(){return {bands:[0,0,0,0,0,0,0,0],bass:0,clarity:0,virtual:0,hiss:0,click:0,hum:0,rumble:0,tube:0,warmth:50,dialog:0,width:100,bassx:0,level:0,tapenr:0,bdec:0,bbe:0,wide3d:0,hfr:0,mach3:0,exciter:0,xfeed:0,preamp:0,bassHz:100,bassLoHz:30,eqMode:10,b10:[0,0,0,0,0,0,0,0,0,0],b20:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],mode:'off'}}
-  function eqCopy(s){var o=eqNeutral();if(!s)return o;if(s.bands&&s.bands.length===8)o.bands=s.bands.map(function(v){v=+v;return isFinite(v)?Math.max(-15,Math.min(15,Math.round(v))):0});FX_KEYS.forEach(function(k){var v=+s[k];if(s[k]!=null&&isFinite(v))o[k]=v});if(typeof s.mode==='string')o.mode=s.mode;o.tube=0;o.warmth=50;o.wide3d=0;['b10','b20'].forEach(function(k){if(Array.isArray(s[k])&&s[k].length===o[k].length)o[k]=s[k].map(function(v){v=+v;return isFinite(v)?Math.max(-20,Math.min(20,Math.round(v))):0})});if(s.eqMode!==10&&s.eqMode!==20){if(o.bands.some(function(v){return v!==0}))o.b10=eqMap8to10(o.bands);o.eqMode=10}o.bands=[0,0,0,0,0,0,0,0];o.preamp=Math.max(-20,Math.min(20,o.preamp||0));o.bassHz=isFinite(+o.bassHz)&&+o.bassHz>0?Math.max(30,Math.min(300,Math.round(+o.bassHz))):100;o.bassLoHz=isFinite(+o.bassLoHz)&&+o.bassLoHz>30?Math.round(+o.bassLoHz):30;if(o.bassLoHz>o.bassHz/1.15)o.bassLoHz=30;o.bass=Math.max(0,Math.min(30,o.bass||0));return o}
-  var eqLite=false,eqState=eqNeutral(),eqLimiter=true,eqHeadroom=true,eqX={loud:false,spk:false,deess:false,m2s:false,tpeak:false},eqAutoLevel=0,eqBeforeAuto=null,eqAnalysing=false,A=null;
-  var EQ_F10=[60,100,240,500,1000,1800,3400,5700,9000,13000],EQ_F20=[40,60,80,100,120,140,160,180,200,220,300,500,1000,2000,3000,4000,6000,8000,10000,13000];
-  // old 8-band gains (or the auto enhancer's 8 analysis bands) spread onto the 10 bands by log-frequency
-  function eqMap8to10(b8,FT){var F=EQ_FREQS;return (FT||EQ_F10).map(function(f){if(f<=F[0])return b8[0];if(f>=F[7])return b8[7];for(var i=0;i<7;i++)if(f<=F[i+1]){var t=Math.log(f/F[i])/Math.log(F[i+1]/F[i]);return Math.round(b8[i]+(b8[i+1]-b8[i])*t)}return 0})}
-  function eqActiveBands(s){return s.eqMode===20?s.b20:s.b10}
-  function stateNeutral(s){return eqActiveBands(s).every(function(v){return v===0})&&!s.preamp&&!s.bass&&!s.clarity&&!s.virtual&&!s.hiss&&!s.click&&!s.hum&&!s.rumble&&!s.tube&&!s.dialog&&s.width===100&&!s.bassx&&!s.level&&!s.tapenr&&!s.bdec&&!s.bbe&&!s.hfr&&!s.mach3&&!s.exciter&&!s.xfeed}
+  // ---------------- Sound: the same page and settings as Audio Studio 2.1 (20 bands, studio effects, surround) ----------------
+  function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+  var eqPage=el('audioEqPage'),A=null;
+  function eqRouteMedia(){}
+  var EQ_F20=[40,60,80,100,120,140,160,180,200,220,300,500,1000,2000,3000,4000,6000,8000,10000,13000];
+  var FX_KEYS=['virtual','dialog','width','bassx','level','tapenr','bdec','bbe','hfr','mach3','exciter','xfeed','preamp'];
+  function eqNeutral(){return {bands:[0,0,0,0,0,0,0,0],bass:0,clarity:0,virtual:0,hiss:0,click:0,hum:0,rumble:0,tube:0,warmth:50,dialog:0,width:100,bassx:0,level:0,tapenr:0,bdec:0,bbe:0,hfr:0,mach3:0,exciter:0,xfeed:0,preamp:0,bassHz:100,bassLoHz:30,eqMode:20,b10:[0,0,0,0,0,0,0,0,0,0],b20:EQ_F20.map(function(){return 0}),mode:'off'}}
+  var EQ_F8=[70,150,400,1000,2400,5000,7000,10000],EQ_F10=[60,100,240,500,1000,1800,3400,5700,9000,13000];
+  function eqSpread(src,F){return EQ_F20.map(function(f){if(f<=F[0])return +src[0]||0;if(f>=F[F.length-1])return +src[F.length-1]||0;for(var i=0;i<F.length-1;i++)if(f<=F[i+1]){var t=Math.log(f/F[i])/Math.log(F[i+1]/F[i]);return Math.round((+src[i]||0)+((+src[i+1]||0)-(+src[i]||0))*t)}return 0})}
+  function eqCopy(s){var o=eqNeutral();if(!s)return o;if(s.eqMode!=null&&s.eqMode!==20){var z=s.eqMode===10&&Array.isArray(s.b10)&&s.b10.length===10?eqSpread(s.b10,EQ_F10):(Array.isArray(s.bands)&&s.bands.length===8?eqSpread(s.bands,EQ_F8):null);s=Object.assign({},s);if(z)s.b20=z}FX_KEYS.forEach(function(k){var v=+s[k];if(s[k]!=null&&isFinite(v))o[k]=v});if(typeof s.mode==='string')o.mode=s.mode;
+    if(Array.isArray(s.b20)&&s.b20.length===20)o.b20=s.b20.map(function(v){v=+v;return isFinite(v)?Math.max(-20,Math.min(20,Math.round(v))):0});
+    o.preamp=Math.max(-20,Math.min(20,o.preamp||0));return o}
+  var eqState=eqNeutral(),eqLimiter=true,eqHeadroom=true,eqX={loud:false,spk:false,deess:false,m2s:false,tpeak:false},eqAutoLevel=0,eqBeforeAuto=null,eqAnalysing=false;
+  function stateNeutral(s){return s.b20.every(function(v){return v===0})&&!s.preamp&&!s.virtual&&!s.dialog&&s.width===100&&!s.bassx&&!s.level&&!s.tapenr&&!s.bdec&&!s.bbe&&!s.hfr&&!s.mach3&&!s.exciter&&!s.xfeed}
   function eqIsNeutral(){return stateNeutral(eqState)}
   function eqStatus(t){var e=el('audioEqStatus');if(e)e.textContent=t}
-  function setP(c,p,v){try{p.setTargetAtTime(v,c.currentTime,0.025)}catch(e){try{p.value=v}catch(e2){}}}
-  function bqC(c,type,f,q){var b=c.createBiquadFilter();b.type=type;b.frequency.value=Math.min(f,c.sampleRate*0.45);if(q)b.Q.value=q;return b}
-  function stereoIn(c){var g=c.createGain();g.channelCount=2;g.channelCountMode='explicit';g.channelInterpretation='speakers';return g}
-  // Settings are remembered between sessions.
   var EQ_STORE='mmCutterSound_v2',eqSaveTimer=0;
   function eqXSet(x){['loud','spk','deess','m2s','tpeak'].forEach(function(k){eqX[k]=!!(x&&x[k])})}
-  // extras: loudness follows the phone volume; speaker-safe bass only when the phone speaker is playing
   var xVol=1,xOut='ear';
   function eqXPayload(){var d=eqX.loud?Math.max(0,Math.min(1,(0.7-xVol)/0.6)):0;return {loudB:+(9*d).toFixed(1),loudT:+(4*d).toFixed(1),spk:eqX.spk&&xOut==='speaker',deess:eqX.deess,m2s:eqX.m2s,tpeak:eqX.tpeak}}
   function eqXActive(x){return x.loudB>0||x.spk||x.deess||x.m2s}
-  function eqSave(){clearTimeout(eqSaveTimer);eqSaveTimer=setTimeout(function(){try{localStorage.setItem(EQ_STORE,JSON.stringify({s:eqState,lite:eqLite,lim:eqLimiter,hr:eqHeadroom,x:eqX,auto:eqAutoLevel,before:eqBeforeAuto}))}catch(e){}},250)}
-  function eqLoad(){try{var o=JSON.parse(localStorage.getItem(EQ_STORE)||'null');if(!o||typeof o!=='object')return;eqState=eqCopy(o.s);eqLimiter=o.lim!==false;eqHeadroom=o.hr!==false;eqXSet(o.x);eqLite=!!o.lite;eqAutoLevel=o.auto===true?1:([0,1,2].indexOf(o.auto)>=0?o.auto:0);eqBeforeAuto=o.before?eqCopy(o.before):null}catch(e){}}
+  function eqSave(){clearTimeout(eqSaveTimer);eqSaveTimer=setTimeout(function(){ls(EQ_STORE,JSON.stringify({s:eqState,lim:eqLimiter,hr:eqHeadroom,x:eqX,auto:eqAutoLevel,before:eqBeforeAuto}))},250)}
+  function eqLoad(){try{var o=JSON.parse(ls(EQ_STORE)||'null');if(!o||typeof o!=='object')return;eqState=eqCopy(o.s);eqLimiter=o.lim!==false;eqHeadroom=o.hr!==false;eqXSet(o.x);eqAutoLevel=[0,1,2].indexOf(o.auto)>=0?o.auto:0;eqBeforeAuto=o.before?eqCopy(o.before):null}catch(e){}}
+  function eqApply(){var vg=(typeof vmOn!=='undefined'&&vmOn)?vmGain:0,xp=eqXPayload();
+    try{if(NATIVE)NP.setSound(JSON.stringify(Object.assign({},eqState,xp,{bass:0,clarity:0,hiss:0,click:0,hum:0,rumble:0,eqMode:20,limiter:eqLimiter,headroom:eqHeadroom,vmGain:vg,neutral:eqIsNeutral()&&!vg&&!eqXActive(xp)})))}catch(e){}eqSave()}
+  function eqChanged(){eqApply();eqStatus(eqIsNeutral()?'All settings neutral: sound is untouched.':'Settings applied.')}
 
-  var EQ_WORKLET=[
-  "class MMDeclick extends AudioWorkletProcessor{",
-  " static get parameterDescriptors(){return [{name:'amount',defaultValue:0,minValue:0,maxValue:100,automationRate:'k-rate'}]}",
-  " constructor(){super();this.N=4096;this.D=128;this.w=0;this.ch=[];}",
-  " st(c){if(!this.ch[c])this.ch[c]={buf:new Float32Array(this.N),bad:new Uint8Array(this.N),m:1e-4,x1:0,x2:0,hold:0};return this.ch[c]}",
-  " repair(buf,bad,start,limit,mask){var e=start;while(e<limit-1&&bad[e&mask]&&e-start<64)e++;",
-  "  if(bad[e&mask]){for(var j=start;j<=e;j++)bad[j&mask]=0;return}",
-  "  var a=buf[(start-1)&mask],b=buf[e&mask],len=e-start+1;for(var j=start;j<e;j++){buf[j&mask]=a+(b-a)*((j-start+1)/len);bad[j&mask]=0}}",
-  " process(inputs,outputs,params){var inp=inputs[0],out=outputs[0];if(!inp||!inp.length){for(var z=0;z<out.length;z++)out[z].fill(0);return true}",
-  "  var amt=params.amount[0],k=amt>0?14-0.09*amt:0,N=this.N,D=this.D,mask=N-1,a=Math.exp(-1/(0.01*sampleRate)),frames=inp[0].length,w0=this.w;",
-  "  for(var c=0;c<out.length;c++){var src=inp[c]||inp[0],dst=out[c],s=this.st(c),buf=s.buf,bad=s.bad,w=w0;",
-  "   for(var i=0;i<frames;i++){var x=src[i];buf[w&mask]=x;bad[w&mask]=0;",
-  "    if(k>0){var e=Math.abs(x-2*s.x1+s.x2),T=k*s.m+1e-4;if(e>T){bad[(w-2)&mask]=1;bad[(w-1)&mask]=1;bad[w&mask]=1;s.hold=6}else if(s.hold>0){bad[w&mask]=1;s.hold--}s.m=a*s.m+(1-a)*Math.min(e,T)}",
-  "    s.x2=s.x1;s.x1=x;var r=(w-D)&mask;if(bad[r])this.repair(buf,bad,w-D,w,mask);dst[i]=buf[r];w++}}",
-  "  this.w=w0+frames;return true}}",
-  "registerProcessor('mm-declick',MMDeclick);",
-  "class MMLimiter extends AudioWorkletProcessor{",
-  " constructor(){super();this.L=Math.max(16,Math.round(sampleRate*0.005));this.N=8192;this.b0=new Float32Array(this.N);this.b1=new Float32Array(this.N);this.req=new Float32Array(this.N);this.dq=new Float64Array(this.N);this.h=0;this.t=0;this.w=0;this.g=1;",
-  "  this.ceil=Math.pow(10,-1/20);this.rel=Math.exp(-1/(0.08*sampleRate));this.att=Math.exp(-4/this.L)}",
-  " process(inputs,outputs){var inp=inputs[0],out=outputs[0];if(!inp||!inp.length){for(var z=0;z<out.length;z++)out[z].fill(0);return true}",
-  "  var l=inp[0],r=inp[1]||inp[0],frames=l.length,mask=this.N-1,L=this.L,ceil=this.ceil,req=this.req,dq=this.dq;",
-  "  for(var i=0;i<frames;i++){var w=this.w,pk=Math.max(Math.abs(l[i]),Math.abs(r[i])),need=pk>ceil?ceil/pk:1;",
-  "   this.b0[w&mask]=l[i];this.b1[w&mask]=r[i];req[w&mask]=need;",
-  "   while(this.t>this.h&&req[dq[(this.t-1)&mask]&mask]>=need)this.t--;dq[this.t&mask]=w;this.t++;",
-  "   while(dq[this.h&mask]<w-L)this.h++;",
-  "   var target=req[dq[this.h&mask]&mask];this.g=target<this.g?target+(this.g-target)*this.att:target+(this.g-target)*this.rel;",
-  "   var ro=(w-L)&mask,yl=this.b0[ro]*this.g,yr=this.b1[ro]*this.g;",
-  "   if(yl>ceil)yl=ceil;else if(yl<-ceil)yl=-ceil;if(yr>ceil)yr=ceil;else if(yr<-ceil)yr=-ceil;",
-  "   out[0][i]=yl;if(out[1])out[1][i]=yr;this.w++}",
-  "  return true}}",
-  "registerProcessor('mm-limiter',MMLimiter);"
-  ].join('\n');
+  // generic handle-only slider: only dragging the knob changes the value (fires the input's own events)
+  var KW=22;
+  function hsPaint(inp){var w=inp.__hs;if(!w)return;var mn=+inp.min,mx=+inp.max,W=w.clientWidth||200,span=W-KW;
+    var x=KW/2+(inp.value-mn)/(mx-mn)*span,a=w.classList.contains('bi')?KW/2+(0-mn)/(mx-mn)*span:KW/2;
+    w.querySelector('.hk').style.left=x+'px';var f=w.querySelector('.hf');f.style.left=(Math.min(a,x)-KW/2)+'px';f.style.width=Math.abs(x-a)+'px';
+    w.querySelector('.hz').style.left=(a-KW/2)+'px';w.classList.toggle('dis',!!inp.disabled)}
+  function hsMake(inp,bi,dbl){
+    var w=document.createElement('div');w.className='hs'+(bi?' bi':'');w.innerHTML='<i class="ht"><b class="hf"></b><u class="hz"></u></i><b class="hk"></b>';
+    inp.parentNode.insertBefore(w,inp);w.appendChild(inp);inp.tabIndex=-1;inp.__hs=w;
+    var drag=false,off=0,lastTap=0;
+    function kx(){var r=w.getBoundingClientRect();return r.left+KW/2+(inp.value-inp.min)/(inp.max-inp.min)*(r.width-KW)}
+    function put(v){v=Math.max(+inp.min,Math.min(+inp.max,v));if(v!==+inp.value){inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}))}hsPaint(inp)}
+    w.addEventListener('pointerdown',function(e){if(inp.disabled)return;var x=kx();if(Math.abs(e.clientX-x)>20)return;
+      e.preventDefault();e.stopPropagation();inp.dispatchEvent(new Event('hsstart'));
+      if(dbl!=null){var now=Date.now();if(now-lastTap<300){lastTap=0;put(dbl);return}lastTap=now}
+      drag=true;off=e.clientX-x;w.classList.add('drag');try{w.setPointerCapture(e.pointerId)}catch(_){}});
+    w.addEventListener('pointermove',function(e){if(!drag)return;e.preventDefault();var r=w.getBoundingClientRect(),p=(e.clientX-off-r.left-KW/2)/Math.max(1,r.width-KW),st=+inp.step||1;
+      p=Math.max(0,Math.min(1,p));put(+inp.min+Math.round(p*(inp.max-inp.min)/st)*st)});
+    function end(){if(!drag)return;drag=false;w.classList.remove('drag');inp.dispatchEvent(new Event('change'))}
+    w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);w.addEventListener('lostpointercapture',end);
+    hsPaint(inp)}
+  // 20 horizontal bands
+  (function(){var h='';EQ_F20.forEach(function(f,i){h+='<div class="hb"><span>'+(f>=1000?(f/1000)+'k':f)+'</span><input type="range" data-b="'+i+'" min="-20" max="20" step="1" value="0" aria-label="'+f+' Hz"><output id="bo'+i+'">0</output></div>'});el('bands').innerHTML=h})();
+  function bandPaint(i){var v=eqState.b20[i],inp=document.querySelector('input[data-b="'+i+'"]');if(!inp)return;inp.value=v;hsPaint(inp);el('bo'+i).textContent=v>0?'+'+v:v}
+  var eqTie=ls('mmEqTie')==='1',ropeSnap=null;
+  function setBand(i,v){v=Math.max(-20,Math.min(20,Math.round(v)));var arr=eqState.b20;
+    if(!eqTie){if(arr[i]===v)return;arr[i]=v}
+    else{if(!ropeSnap||ropeSnap.i!==i)ropeSnap={i:i,base:arr.slice()};var d=v-ropeSnap.base[i];for(var j=0;j<arr.length;j++){var w=Math.pow(0.6,Math.abs(j-i));arr[j]=j===i?v:Math.max(-20,Math.min(20,Math.round(ropeSnap.base[j]+d*w)))}}
+    for(var k=0;k<20;k++)bandPaint(k);eqChanged()}
+  document.querySelectorAll('input[data-b]').forEach(function(inp){var i=+inp.getAttribute('data-b');hsMake(inp,true,0);
+    inp.addEventListener('hsstart',function(){ropeSnap=null});inp.addEventListener('change',function(){ropeSnap=null});
+    inp.addEventListener('input',function(){setBand(i,+inp.value)})});
+  function tieUi(){var b=el('eqTie');b.textContent=eqTie?'Tied':'Free';b.setAttribute('aria-pressed',eqTie?'true':'false')}
+  el('eqTie').addEventListener('click',function(){eqTie=!eqTie;ls('mmEqTie',eqTie?'1':'0');tieUi();eqStatus(eqTie?'Tied: moving a band also moves its neighbours, less and less the farther they are.':'Free: each band moves on its own. Double-tap a knob to set it to 0.')});
+  tieUi();
 
-  function eqRoomImpulse(c,seconds){
-    var len=Math.round(c.sampleRate*seconds),pre=Math.round(c.sampleRate*0.008),buf=c.createBuffer(2,len,c.sampleRate);
-    for(var ch=0;ch<2;ch++){var d=buf.getChannelData(ch);for(var i=pre;i<len;i++){var t=(i-pre)/c.sampleRate;d[i]=(Math.random()*2-1)*Math.exp(-t*7)}}
-    return buf;
-  }
-  function eqPanner(c,deg){
-    var p=c.createPanner();try{p.panningModel='HRTF'}catch(e){}
-    p.distanceModel='linear';p.rolloffFactor=0;p.refDistance=1;p.maxDistance=10000;
-    var r=deg*Math.PI/180,x=Math.sin(r),z=-Math.cos(r);
-    if(p.positionX){p.positionX.value=x;p.positionY.value=0;p.positionZ.value=z}else p.setPosition(x,0,z);
-    return p;
-  }
-  // Virtual surround for headphones: the left and right channels become virtual speakers
-  // at 30 degrees to each side (3D HRTF), the stereo difference feeds delayed rear
-  // speakers at 110 degrees, and a short room reverb adds space.
-  function eqBuildVirtualizer(c){
-    var v={input:stereoIn(c),output:c.createGain(),dry:c.createGain(),wet:c.createGain()};
-    var split=c.createChannelSplitter(2);
-    v.input.connect(v.dry);v.dry.connect(v.output);v.input.connect(split);
-    var fl=eqPanner(c,-30),fr=eqPanner(c,30);split.connect(fl,0);split.connect(fr,1);
-    var front=c.createGain();front.gain.value=0.9;fl.connect(front);fr.connect(front);front.connect(v.wet);
-    var sl=c.createGain(),sr=c.createGain(),side=c.createGain();sr.gain.value=-1;side.gain.value=0.5;
-    split.connect(sl,0);split.connect(sr,1);sl.connect(side);sr.connect(side);
-    var dly=c.createDelay(0.05);dly.delayTime.value=0.015;var lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6500;
-    side.connect(dly);dly.connect(lp);
-    var rl=eqPanner(c,-110),rr=eqPanner(c,110),inv=c.createGain();inv.gain.value=-1;
-    lp.connect(rl);lp.connect(inv);inv.connect(rr);
-    var rear=c.createGain();rear.gain.value=0.7;rl.connect(rear);rr.connect(rear);rear.connect(v.wet);
-    var room=c.createConvolver();room.normalize=true;room.buffer=eqRoomImpulse(c,0.7);
-    var send=c.createGain();send.gain.value=0.25;v.input.connect(send);send.connect(room);room.connect(v.wet);
-    v.wet.connect(v.output);
-    v.p=[fl,fr,rl,rr];var roomOn=true;
-    v.setLite=function(on){v.p.forEach(function(p){try{p.panningModel=on?'equalpower':'HRTF'}catch(e){}});if(on&&roomOn){try{send.disconnect()}catch(e){}roomOn=false}else if(!on&&!roomOn){send.connect(room);roomOn=true}};
-    v.set=function(w){var t=c.currentTime;v.dry.gain.setTargetAtTime(1-w,t,0.03);v.wet.gain.setTargetAtTime(w*0.7,t,0.03)};
-    v.set(0);
-    return v;
-  }
-  // Tube amplifier: an asymmetric valve-style curve (adds the even harmonics heard as warmth).
-  // Quiet passages pass at the same level; only peaks are rounded off as drive goes up.
-  function eqTubeCurve(k){var n=2048,curve=new Float32Array(n),b=0.18,off=Math.tanh(b),norm=Math.tanh(k+b)-off;for(var i=0;i<n;i++){var x=i/(n-1)*2-1;curve[i]=(Math.tanh(k*x+b)-off)/norm}return curve}
-  function eqBuildTube(c){
-    var t={input:c.createGain(),output:c.createGain(),k:0,d:-1};
-    var sh=c.createWaveShaper();try{sh.oversample='4x'}catch(e){}
-    var dc=bqC(c,'highpass',12,0.707),lo=bqC(c,'lowshelf',180),hi=bqC(c,'highshelf',6500);
-    t.setLite=function(on){try{sh.oversample=on?'none':'4x'}catch(e){}};
-    t.input.connect(sh);sh.connect(dc);dc.connect(lo);lo.connect(hi);hi.connect(t.output);
-    t.set=function(drive,warmth){
-      var k=Math.round((1+drive/100*4)*20)/20;
-      if(k!==t.k||drive!==t.d){t.k=k;t.d=drive;sh.curve=eqTubeCurve(k);var b=0.18,slope=k*(1-Math.pow(Math.tanh(b),2)),norm=Math.tanh(k+b)-Math.tanh(b);setP(c,t.output.gain,norm/slope*Math.pow(10,drive/100*2.4/20))}
-      var w=(warmth-50)/50;setP(c,lo.gain,w*4+drive/100*1.5);setP(c,hi.gain,-w*3-drive/100*2);
-    };
-    return t;
-  }
-  // Bass enhancer: makes deep bass audible on small phone speakers by adding its harmonics.
-  function eqBuildBassx(c){
-    var b={input:c.createGain(),output:c.createGain(),wet:c.createGain()};
-    b.input.connect(b.output);
-    var lp=bqC(c,'lowpass',120,0.707),sh=c.createWaveShaper(),hp=bqC(c,'highpass',90,0.707),top=bqC(c,'lowpass',420,0.707);
-    var n=1024,cv=new Float32Array(n);for(var i=0;i<n;i++){var x=i/(n-1)*2-1;cv[i]=Math.tanh(3*x)*0.6+Math.abs(x)*0.5}sh.curve=cv;try{sh.oversample='2x'}catch(e){}
-    b.input.connect(lp);lp.connect(sh);sh.connect(hp);hp.connect(top);top.connect(b.wet);b.wet.connect(b.output);b.wet.gain.value=0;
-    b.set=function(a){setP(c,b.wet.gain,a/100*0.9)};
-    return b;
-  }
-  // Cinema sound: mid/side processing. The centre (mid) carries voices; the sides carry width.
-  function eqBuildMS(c){
-    var m={input:stereoIn(c),output:c.createChannelMerger(2)};
-    var sp=c.createChannelSplitter(2),mid=c.createGain(),side=c.createGain(),lM=c.createGain(),rM=c.createGain(),lS=c.createGain(),rS=c.createGain();
-    lM.gain.value=0.5;rM.gain.value=0.5;lS.gain.value=0.5;rS.gain.value=-0.5;
-    m.input.connect(sp);sp.connect(lM,0);sp.connect(rM,1);sp.connect(lS,0);sp.connect(rS,1);lM.connect(mid);rM.connect(mid);lS.connect(side);rS.connect(side);
-    var d0=bqC(c,'peaking',300,0.9),d1=bqC(c,'peaking',2600,0.8),d2=bqC(c,'peaking',5200,1.1);
-    mid.connect(d0);d0.connect(d1);d1.connect(d2);
-    var sg=c.createGain(),inv=c.createGain();inv.gain.value=-1;side.connect(sg);
-    d2.connect(m.output,0,0);d2.connect(m.output,0,1);sg.connect(m.output,0,0);sg.connect(inv);inv.connect(m.output,0,1);
-    m.set=function(dialog,width){var t=dialog/100;setP(c,d0.gain,-t*3);setP(c,d1.gain,t*7);setP(c,d2.gain,t*3);setP(c,sg.gain,(width/100)*(1-t*0.35))};
-    return m;
-  }
-  // Builds the whole chain on any audio context (the live player, or an offline test).
-  function eqBuildChain(c){
-    var n={c:c,worklet:false,workletFailed:false,declick:null,limiter:null,topo:''};
-    n.input=c.createGain();
-    n.rumble=bqC(c,'highpass',20,0.707);n.hum=bqC(c,'peaking',50,5);n.bass=bqC(c,'lowshelf',100);n.bassCut=bqC(c,'lowshelf',30);
-    n.pre=c.createGain();n.bands=EQ_F20.map(function(f){return bqC(c,'peaking',f,1)});
-    n.clarity=bqC(c,'peaking',8000,1);n.hiss=bqC(c,'highshelf',8000);
-    var chain=[n.pre,n.rumble,n.hum,n.bass].concat(n.bands,[n.clarity,n.hiss]);
-    for(var i=0;i<chain.length-1;i++)chain[i].connect(chain[i+1]);
-    n.first=chain[0];n.last=chain[chain.length-1];
-    n.virt=eqBuildVirtualizer(c);n.tube=eqBuildTube(c);n.bassx=eqBuildBassx(c);n.ms=eqBuildMS(c);
-    n.lev=c.createDynamicsCompressor();n.lev.knee.value=10;n.lev.attack.value=0.008;n.lev.release.value=0.3;n.levOut=c.createGain();n.lev.connect(n.levOut);
-    n.fallbackLimiter=c.createDynamicsCompressor();
-    n.fallbackLimiter.threshold.value=-2;n.fallbackLimiter.knee.value=0;n.fallbackLimiter.ratio.value=20;n.fallbackLimiter.attack.value=0.001;n.fallbackLimiter.release.value=0.08;
-    n.silent=c.createGain();n.silent.gain.value=0;n.silent.connect(c.destination);
-    n.analyser=c.createAnalyser();n.analyser.fftSize=8192;n.analyser.smoothingTimeConstant=0.5;n.analyser.connect(n.silent);
-    n.meterIn=stereoIn(c);var ms=c.createChannelSplitter(2);n.meterIn.connect(ms);
-    n.meterL=c.createAnalyser();n.meterR=c.createAnalyser();n.meterL.fftSize=n.meterR.fftSize=1024;
-    ms.connect(n.meterL,0);ms.connect(n.meterR,1);n.meterL.connect(n.silent);n.meterR.connect(n.silent);
-    n.out=c.destination;
-    return n;
-  }
-  function eqLoadWorklet(n){
-    var c=n.c;if(!c.audioWorklet){n.workletFailed=true;return Promise.reject(new Error('no worklet'))}
-    // Local (file://) pages cannot load worklets from blob: links, so use a data: link first.
-    var dataUrl='data:application/javascript;charset=utf-8,'+encodeURIComponent(EQ_WORKLET);
-    return c.audioWorklet.addModule(dataUrl).catch(function(){
-      if(!window.Blob||!window.URL)throw new Error('no blob');
-      return c.audioWorklet.addModule(URL.createObjectURL(new Blob([EQ_WORKLET],{type:'application/javascript'})));
-    }).then(function(){
-      var opt={numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'};
-      n.declick=new AudioWorkletNode(c,'mm-declick',opt);n.limiter=new AudioWorkletNode(c,'mm-limiter',opt);n.worklet=true;n.topo='';
-    },function(e){n.workletFailed=true;n.topo='';throw e});
-  }
-  // Rewire only when a stage is switched on or off; slider moves just change values.
-  function eqRewireNode(n,s,lim,analysing){
-    var neutral=stateNeutral(s),use={click:!neutral&&s.click>0&&n.worklet&&!eqLite,tube:!neutral&&s.tube>0,bassx:!neutral&&s.bassx>0,ms:!neutral&&(s.dialog>0||s.width!==100),virt:!neutral&&s.virtual>0,lev:!neutral&&s.level>0,lim:!neutral&&lim};
-    var key=[eqLite,neutral,use.click,use.tube,use.bassx,use.ms,use.virt,use.lev,use.lim,n.worklet,!!analysing].join();
-    if(key===n.topo)return;n.topo=key;
-    [n.input,n.last,n.declick,n.tube.output,n.bassx.output,n.ms.output,n.virt.output,n.levOut,n.limiter,n.fallbackLimiter].forEach(function(x){if(x)try{x.disconnect()}catch(e){}});
-    if(analysing)n.input.connect(n.analyser);
-    var tail=n.input;
-    if(!neutral){
-      n.input.connect(n.first);tail=n.last;
-      if(use.click){tail.connect(n.declick);tail=n.declick}
-      if(use.tube){tail.connect(n.tube.input);tail=n.tube.output}
-      if(use.bassx){tail.connect(n.bassx.input);tail=n.bassx.output}
-      if(use.ms){tail.connect(n.ms.input);tail=n.ms.output}
-      if(use.virt){tail.connect(n.virt.input);tail=n.virt.output}
-      if(use.lev){tail.connect(n.lev);tail=n.levOut}
-      if(use.lim){var l=n.worklet?n.limiter:n.fallbackLimiter;tail.connect(l);tail=l}
-    }
-    tail.connect(n.out);
-  }
-  function eqApplyTo(n,s,lim,analysing){
-    var c=n.c;
-    setP(c,n.rumble.frequency,20+s.rumble*1.25);setP(c,n.hum.gain,-0.24*s.hum);setP(c,n.bass.gain,s.bass);n.bass.frequency.value=s.bassHz||100;n.bassCut.frequency.value=s.bassLoHz>30?s.bassLoHz:30;setP(c,n.bassCut.gain,s.bassLoHz>30?-s.bass:0);setP(c,n.pre.gain,Math.pow(10,(s.preamp||0)/20));
-    n.bands.forEach(function(f,i){var on=s.eqMode===20||i<10,fr,q,g;
-      if(s.eqMode===20){fr=EQ_F20[i];var lo=i?EQ_F20[i-1]:fr/1.5,hi=i<19?EQ_F20[i+1]:fr*1.3;q=Math.max(1.4,Math.min(16,fr/((hi-lo)/2)));g=s.b20[i]}
-      else if(i<10){fr=EQ_F10[i];q=1;g=s.b10[i]}else{fr=1000;q=1;g=0}
-      f.frequency.value=fr;f.Q.value=q;setP(c,f.gain,on?g:0)});
-    setP(c,n.clarity.gain,s.clarity);setP(c,n.hiss.gain,-0.15*s.hiss);
-    n.virt.setLite(eqLite);n.tube.setLite(eqLite);
-    n.virt.set(s.virtual/100);n.tube.set(s.tube,s.warmth);n.bassx.set(s.bassx);n.ms.set(s.dialog,s.width);
-    setP(c,n.lev.threshold,-8-s.level*0.24);setP(c,n.lev.ratio,1.5+s.level*0.045);setP(c,n.levOut.gain,Math.pow(10,s.level/100*8/20));
-    if(n.declick){try{n.declick.parameters.get('amount').setValueAtTime(s.click,c.currentTime)}catch(e){}}
-    eqRewireNode(n,s,lim,analysing);
-  }
-  function eqApply(){if(NATIVE){var vg=(typeof vmOn!=='undefined'&&vmOn)?vmGain:0;var xp=eqXPayload();try{NP.setSound(JSON.stringify(Object.assign({},eqState,xp,{limiter:eqLimiter,headroom:eqHeadroom,vmGain:vg,neutral:eqIsNeutral()&&!vg&&!eqXActive(xp)})))}catch(e){}eqSave();return}if(A)eqApplyTo(A,eqState,eqLimiter,eqAnalysing);eqSave()}
-  function eqEngine(){
-    if(A)return A;
-    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('Web Audio unavailable');
-    var c;try{c=new AC({latencyHint:'playback'})}catch(e){c=new AC()}
-    var n=eqBuildChain(c);A=n;
-    eqLoadWorklet(n).then(eqApply,eqApply);
-    return n;
-  }
-  // Media is only handed to Web Audio once the audio engine is really running;
-  // routing into a stopped engine would silence playback.
-  var eqWaitingTap=false;
-  function eqRouteMedia(media){
-    if(!A||!media||media.__mmSource)return;
-    if(A.c.state!=='running'){
-      try{A.c.resume().then(function(){if(A.c.state==='running')eqRouteMedia(media)}).catch(function(){})}catch(e){}
-      if(!eqWaitingTap){eqWaitingTap=true;document.addEventListener('pointerdown',function f(){document.removeEventListener('pointerdown',f,true);eqWaitingTap=false;eqResume();setTimeout(function(){if(A&&A.c.state==='running')eqRouteMedia(activeMedia)},60)},true)}
-      return;
-    }
-    try{media.__mmSource=A.c.createMediaElementSource(media);media.__mmSource.connect(A.input)}catch(e){}
-  }
-  function eqResume(){try{if(A&&A.c.state!=='running')A.c.resume().catch(function(){})}catch(e){}}
-  // Called on any user change: start the engine and route the current media through it.
-  function eqEngage(){
-    if(NATIVE)return true;
-    if(!A){try{eqEngine()}catch(e){eqStatus('Audio processing is not available on this device.');return false}}
-    eqResume();eqRouteMedia(activeMedia);return true;
-  }
-  function eqChanged(){
-    if(!eqEngage())return;eqApply();
-    eqStatus(eqIsNeutral()?'All settings neutral: sound is untouched.':(eqState.click>0&&A&&A.workletFailed?'Click repair is not supported on this device; other settings are active.':'Settings applied.'));
-  }
-
-  // ---- analog faders for the 8 bands (the real slider stays underneath for the settings code)
-  function syncFader(input){var f=input.__fader;if(!f)return;var mn=+input.min,mx=+input.max,p=(mx-(+input.value))/(mx-mn);f.style.setProperty('--p',p.toFixed(4));f.setAttribute('aria-valuenow',input.value);f.setAttribute('aria-valuetext',input.value+' dB')}
-  function buildFaders(){
-    document.querySelectorAll('#audioEqBands label').forEach(function(lab){
-      var input=lab.querySelector('input');if(!input||input.__fader)return;
-      var f=document.createElement('div');f.className='af';f.setAttribute('role','slider');f.tabIndex=0;
-      f.setAttribute('aria-label',((lab.querySelector('span')||{}).textContent||'Band')+' level');f.setAttribute('aria-valuemin',input.min);f.setAttribute('aria-valuemax',input.max);
-      f.innerHTML='<i class="af-ticks"></i><i class="af-slot"></i><i class="af-zero"></i><b class="af-cap"></b>';
-      input.classList.add('af-input');input.tabIndex=-1;input.setAttribute('aria-hidden','true');
-      lab.insertBefore(f,input);input.__fader=f;
-      function put(v){v=Math.max(+input.min,Math.min(+input.max,v));if(v!==+input.value){input.value=v;input.dispatchEvent(new Event('input',{bubbles:true}))}syncFader(input)}
-      var off=0;
-      function capY(){var r=f.getBoundingClientRect(),p=(+input.max-(+input.value))/((+input.max-(+input.min))||1);return r.top+11+p*Math.max(1,r.height-22)}
-      function fromY(y){var r=f.getBoundingClientRect(),cap=22,p=(y-off-r.top-cap/2)/Math.max(1,r.height-cap);p=Math.max(0,Math.min(1,p));put(Math.round(+input.max-p*(+input.max-(+input.min))))}
-      var drag=false,lastTap=0;
-      f.addEventListener('pointerdown',function(e){var cy=capY();if(Math.abs(e.clientY-cy)>24)return;e.preventDefault();e.stopPropagation();var now=Date.now();if(now-lastTap<320){lastTap=0;put(0);return}lastTap=now;off=e.clientY-cy;drag=true;try{f.setPointerCapture(e.pointerId)}catch(_){}f.classList.add('drag')});
-      f.addEventListener('pointermove',function(e){if(!drag)return;e.preventDefault();fromY(e.clientY)});
-      function end(){drag=false;f.classList.remove('drag')}
-      f.addEventListener('pointerup',end);f.addEventListener('pointercancel',end);f.addEventListener('lostpointercapture',end);
-      f.addEventListener('keydown',function(e){var v=+input.value;if(e.key==='ArrowUp'||e.key==='ArrowRight')v++;else if(e.key==='ArrowDown'||e.key==='ArrowLeft')v--;else if(e.key==='Home')v=+input.max;else if(e.key==='End')v=+input.min;else if(e.key==='0')v=0;else return;e.preventDefault();put(v)});
-      syncFader(input);
-    });
-  }
-
-  var ADJ=[['eqTapeNr','tapenr','%'],['eqBdec','bdec','%'],['eqHfr','hfr','%'],['eqBbe','bbe','%'],['eqMach3','mach3','%'],['eqExciter','exciter','%'],['eqXfeed','xfeed','%'],['eqBass','bass',' dB'],['eqClarity','clarity',' dB'],['eqVirtual','virtual','%'],['eqHiss','hiss','%'],['eqClick','click','%'],['eqHum','hum','%'],['eqRumble','rumble','%'],['eqTube','tube','%'],['eqWarm','warmth','%'],['eqDialog','dialog','%'],['eqWidth','width','%'],['eqBassx','bassx','%'],['eqLevel','level','%']];
+  // sliders
+  var STUDIO=[['tapenr','Tape NR','smart hiss removal, keeps the music treble'],['bdec','B-decode','for tapes recorded with Dolby B on'],['hfr','MP3 enhance','restores treble lost in 64 / 128 kbps files'],['bbe','Clarity HD','crisp treble, mids untouched'],['mach3','Mach3 bass','deep, tight bass'],['exciter','Exciter','gentle overtones for dull recordings'],['xfeed','Headphone crossfeed','natural sound for old wide-stereo songs']];
+  var CIN=[['virtual','3D surround','virtual speakers around you (earphones)'],['width','Stereo width','100 = original',0,200],['dialog','Dialogue enhancer','clearer voices'],['bassx','Bass enhancer','deep bass on small speakers'],['level','Audio compressor','evens out loud and soft parts']];
   var CINEMA_KEYS=['dialog','width','bassx','level','virtual'];
   var CINEMA={off:{dialog:0,width:100,bassx:0,level:0,virtual:0},music:{dialog:0,width:130,bassx:30,level:20,virtual:25},movie:{dialog:35,width:140,bassx:40,level:35,virtual:55},voice:{dialog:70,width:90,bassx:0,level:45,virtual:0},night:{dialog:45,width:100,bassx:0,level:80,virtual:15}};
+  function slHtml(a){return a.map(function(p){return '<div class="sl"><span>'+p[1]+'<small>'+p[2]+'</small></span><input type="range" data-k="'+p[0]+'" min="'+(p[3]||0)+'" max="'+(p[4]||100)+'" step="5" value="0"><output id="o_'+p[0]+'">0%</output></div>'}).join('')}
+  el('studio').innerHTML=slHtml(STUDIO);el('cinema').innerHTML=slHtml(CIN);
+  document.querySelectorAll('.sl input').forEach(function(inp){hsMake(inp,false,null)});hsMake(el('eqPreamp'),true,null);
+  function rFill(inp){hsPaint(inp)}
+  document.querySelectorAll('.sl input').forEach(function(inp){inp.addEventListener('input',function(){var k=inp.getAttribute('data-k');eqState[k]=+inp.value;if(CINEMA_KEYS.indexOf(k)>=0)eqState.mode='custom';eqRefreshUi();eqChanged()})});
+  document.querySelectorAll('#modes [data-mode]').forEach(function(b){b.addEventListener('click',function(){var m=b.getAttribute('data-mode'),p=CINEMA[m];CINEMA_KEYS.forEach(function(k){eqState[k]=p[k]});eqState.mode=m;eqRefreshUi();eqChanged();if(m!=='off')eqStatus('Surround: '+b.textContent+'. Best with earphones; the sliders show what it set.')})});
+  el('eqPreamp').addEventListener('input',function(){eqState.preamp=+el('eqPreamp').value;eqRefreshUi();eqChanged()});
+
   function eqRefreshUi(){
-    function cfill(input,v){var mn=+input.min,mx=+input.max,pc=(v-mn)/(mx-mn)*100,z=(0-mn)/(mx-mn)*100;input.style.setProperty('--a',Math.min(z,pc).toFixed(1)+'%');input.style.setProperty('--b',Math.max(z,pc).toFixed(1)+'%')}
-    [['data-eq-b10','b10'],['data-eq-b20','b20']].forEach(function(q){document.querySelectorAll('['+q[0]+']').forEach(function(input){var i=+input.getAttribute(q[0]),v=eqState[q[1]][i];input.value=v;cfill(input,v);var o=input.parentNode.querySelector('output');if(o)o.textContent=(v>0?'+':'')+v+' dB'})});
-    var pr=el('eqPreamp');if(pr){pr.value=eqState.preamp;cfill(pr,eqState.preamp);el('eqPreampOut').textContent=(eqState.preamp>0?'+':'')+eqState.preamp+' dB'+(eqHeadroom&&NATIVE?' · auto':'');pr.disabled=!!(eqHeadroom&&NATIVE);pr.parentNode.classList.toggle('eq-auto-pre',!!(eqHeadroom&&NATIVE))}
-    el('audioEqBands10').hidden=eqState.eqMode!==10;el('audioEqBands20').hidden=eqState.eqMode!==20;
-    var lb2=el('eqLayoutBtn');if(lb2)lb2.textContent=eqState.eqMode===20?'20 bands':'10 bands';
-    var bh=el('eqBassHz');if(bh){var bv=Math.round(100*Math.log10(eqState.bassHz/30)),lv=eqState.bassLoHz>30?Math.round(100*Math.log10(eqState.bassLoHz/30)):0;bh.value=bv;el('eqBassLo').value=lv;bassDualPaint();el('eqBassHzOut').textContent=(eqState.bassLoHz>30?eqState.bassLoHz+' – ':'up to ')+eqState.bassHz+' Hz'}
-    ADJ.forEach(function(p){var node=el(p[0]),out=el(p[0]+'Out');if(node){node.value=eqState[p[1]];var mn=+node.min,mx=+node.max;node.style.setProperty('--p',((eqState[p[1]]-mn)/(mx-mn)*100).toFixed(1)+'%')}if(out)out.textContent=eqState[p[1]]+p[2]});
-    document.querySelectorAll('#cinemaModes [data-mode]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-mode')===eqState.mode?'true':'false')});
-    var sb=el('audioEqLite');if(sb){sb.textContent='Smooth: '+(eqLite?'ON':'OFF');sb.classList.toggle('enabled',eqLite);sb.setAttribute('aria-pressed',eqLite?'true':'false')}
+    for(var i=0;i<20;i++)bandPaint(i);
+    var pr=el('eqPreamp');pr.value=eqState.preamp;pr.disabled=eqHeadroom;rFill(pr);el('preRow').classList.toggle('auto',eqHeadroom);
+    el('eqPreampOut').textContent=(eqState.preamp>0?'+':'')+eqState.preamp+' dB';
+    document.querySelectorAll('.sl input').forEach(function(inp){var k=inp.getAttribute('data-k');inp.value=eqState[k];rFill(inp);el('o_'+k).textContent=eqState[k]+'%'});
+    document.querySelectorAll('#modes [data-mode]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-mode')===eqState.mode?'true':'false')});
     document.querySelectorAll('#eqExtras [data-x]').forEach(function(b){b.setAttribute('aria-pressed',eqX[b.getAttribute('data-x')]?'true':'false')});
-    var hb=el('audioEqHeadroom');if(hb){hb.textContent='Auto headroom: '+(eqHeadroom?'ON':'OFF');hb.classList.toggle('enabled',eqHeadroom);hb.setAttribute('aria-pressed',eqHeadroom?'true':'false')}
-    var lb=el('audioEqLimiter');if(lb){lb.textContent='Limiter: '+(eqLimiter?'ON':'OFF');lb.classList.toggle('enabled',eqLimiter);lb.setAttribute('aria-pressed',eqLimiter?'true':'false')}
-    var ab=el('audioEqAuto');if(ab){ab.textContent='✦ Auto enhancer: '+['OFF','ON','FULL'][eqAutoLevel];ab.classList.toggle('enabled',eqAutoLevel>0);ab.classList.toggle('full',eqAutoLevel===2);ab.setAttribute('aria-pressed',eqAutoLevel?'true':'false')}
+    function tg(id,txt,on){var b=el(id);b.textContent=txt+(on?'ON':'OFF');b.classList.toggle('on',on)}
+    tg('audioEqLimiter','Limiter: ',eqLimiter);tg('audioEqHeadroom','Auto headroom: ',eqHeadroom);if(typeof vmUi==='function')vmUi();
+    var ab2=el('audioEqAuto');ab2.textContent='✦ Auto enhancer: '+['OFF','ON','FULL'][eqAutoLevel];ab2.classList.toggle('on',eqAutoLevel===1);ab2.classList.toggle('full',eqAutoLevel===2);
   }
-  function eqOpen(){eqPage.classList.add('open');eqPage.setAttribute('aria-hidden','false');layer.classList.add('eq-page-open');eqRefreshUi();showControls()}
-  function eqClose(){eqPage.classList.remove('open');eqPage.setAttribute('aria-hidden','true');layer.classList.remove('eq-page-open');showControls()}
-  function eqIsOpen(){return eqPage.classList.contains('open')}
-  el('videoEqOpen').addEventListener('click',function(e){e.stopPropagation();eqOpen()});
-  el('audioEqBack').addEventListener('click',eqClose);
   el('audioEqReset').addEventListener('click',function(){eqState=eqNeutral();eqAutoLevel=0;eqBeforeAuto=null;eqRefreshUi();eqApply();eqStatus('Reset to neutral: sound is untouched.')});
-  el('audioEqLite').addEventListener('click',function(){eqLite=!eqLite;eqRefreshUi();if(A)A.topo='';eqApply();eqStatus(eqLite?'Smooth mode on: lighter processing for phones or Bluetooth headphones where the sound breaks up.':'Smooth mode off: full-quality processing.')});
-  // If the sound engine falls behind real time (heard as jumps and short pauses, e.g. some
-  // phones with Bluetooth), Smooth mode is switched on by itself.
-  var glitch={t:0,c:0,n:0};
-  setInterval(function(){
-    if(!A||eqLite||A.c.state!=='running'||!activeMedia||!activeMedia.__mmSource||activeMedia.paused||eqIsNeutral()){glitch.t=0;return}
-    var now=performance.now()/1000,ct=A.c.currentTime;
-    if(glitch.t){var wall=now-glitch.t,aud=ct-glitch.c;if(wall>0.5&&aud<wall*0.97)glitch.n++;else if(glitch.n>0&&Math.random()<0.2)glitch.n--;
-      if(glitch.n>=2){eqLite=true;glitch.n=0;eqRefreshUi();A.topo='';eqApply();eqStatus('Sound was breaking up, so Smooth mode was switched on (lighter processing). You can switch it off above.')}}
-    glitch.t=now;glitch.c=ct;
-  },1000);
-  var X_HELP={loud:['Loudness on: at low phone volume, bass and treble are lifted so quiet listening still sounds full. At high volume it does nothing.','Loudness off.'],
-    spk:['Speaker bass on: when the phone speaker is playing, deep bass it cannot play is turned into overtones you can hear, and the wasted rumble is removed. Earphones are not affected.','Speaker bass off.'],
-    deess:['De-ess on: harsh “s” and “sh” sounds are softened for the moment they occur.','De-ess off.'],
+  el('audioEqLimiter').addEventListener('click',function(){eqLimiter=!eqLimiter;eqRefreshUi();eqApply();eqStatus(eqLimiter?'Limiter on: loud peaks cannot distort.':'Limiter off.')});
+  el('audioEqHeadroom').addEventListener('click',function(){eqHeadroom=!eqHeadroom;eqRefreshUi();eqApply();eqStatus(eqHeadroom?'Auto headroom on: Preamp lowers itself by as much as your settings raise the peaks, so the limiter does not pump.':'Auto headroom off: Preamp is yours to set.')});
+  var X_HELP={loud:['Loudness on: at low phone volume, bass and treble are lifted so quiet listening still sounds full.','Loudness off.'],
+    spk:['Speaker bass on: on the phone speaker, deep bass it cannot play is turned into overtones you can hear. Earphones are not affected.','Speaker bass off.'],
+    deess:['De-ess on: harsh “s” and “sh” sounds are softened.','De-ess off.'],
     m2s:['Mono→Stereo on: mono recordings get a gentle width. True stereo files are left alone.','Mono→Stereo off.'],
     tpeak:['True peak on: the limiter also catches peaks hidden between samples (needs Limiter ON).','True peak off.']};
   document.querySelectorAll('#eqExtras [data-x]').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-x');eqX[k]=!eqX[k];xPoll(true);eqRefreshUi();eqApply();eqStatus(X_HELP[k][eqX[k]?0:1])})});
-  function xPoll(quiet){if(!(NATIVE&&NP))return;var v=xVol,o=xOut;
+  function xPoll(quiet){if(!NATIVE)return;var v=xVol,o=xOut;
     try{if(eqX.loud){var r=JSON.parse(NP.getVolume());if(r.max>0)v=r.v/r.max}}catch(e){}
-    try{if(eqX.spk&&NP.outputKind)o=NP.outputKind()}catch(e){}
+    try{if(eqX.spk)o=NP.outputKind()}catch(e){}
     var ch=Math.abs(v-xVol)>0.001||o!==xOut;xVol=v;xOut=o;if(ch&&!quiet)eqApply()}
   setInterval(function(){if(eqX.loud||eqX.spk)xPoll(false)},1000);
-  el('audioEqHeadroom').addEventListener('click',function(){eqHeadroom=!eqHeadroom;eqRefreshUi();eqApply();eqStatus(eqHeadroom?'Auto headroom on: the Preamp slider now lowers itself by as much as your settings raise the peaks, so the limiter does not pump. Turn the phone volume up a little if needed.':'Auto headroom off: Preamp stays where it is, and is yours to set again.')});
-  // level bar: loudness reaching the limiter (green / yellow near full scale / red over it), the limiter's cut
-  // as a blue strip from the top end, and the headroom left. Auto headroom also moves the Preamp slider.
+
+  // level meter + auto headroom
   var LV_LO=-40,LV_HI=6,lvShow=-90,lvHold=-90,lvHoldAt=0,lvGr=0,lvLast=0,lvSlow=0;
   function lvPos(db){return Math.max(0,Math.min(100,(db-LV_LO)/(LV_HI-LV_LO)*100))}
-  function lvTick(){
-    var pg=document.querySelector('.audio-eq-page'),open=!!(pg&&pg.offsetParent!==null),now=performance.now();
-    var can=NATIVE&&NP&&NP.limiterMeter,m=el('lvlMeter');if(m)m.hidden=!(can&&open);
-    if(!can)return;if(!open&&now-lvSlow<500)return;lvSlow=now;
+  setInterval(function(){
+    if(!NATIVE)return;var open=eqIsOpen(),now=performance.now();if(!open&&now-lvSlow<500)return;lvSlow=now;
     var r;try{r=JSON.parse(NP.limiterMeter())}catch(e){return}
-    // auto headroom -> Preamp slider (the engine measures without the preamp, so this never chases itself)
-    if(eqHeadroom&&isFinite(r.hr)){var want=Math.max(-20,Math.min(0,r.hr));if(Math.abs(want-eqState.preamp)>0.75){eqState.preamp=Math.round(want);eqRefreshUi();eqApply()}}
-    if(!open||!m)return;
+    if(eqHeadroom&&isFinite(r.hr)){var want=Math.max(-20,Math.min(0,r.hr));if(Math.abs(want-eqState.preamp)>0.75){eqState.preamp=Math.round(want);if(open)eqRefreshUi();eqApply()}}
+    if(!open)return;
     var pk=isFinite(r.pk)?r.pk:-90,dt=Math.min(0.5,(now-(lvLast||now))/1000);lvLast=now;
-    lvShow=pk>lvShow?pk:Math.max(pk,lvShow-24*dt);
-    if(pk>=lvHold||now-lvHoldAt>1500){lvHold=pk;lvHoldAt=now}
+    lvShow=pk>lvShow?pk:Math.max(pk,lvShow-24*dt);if(pk>=lvHold||now-lvHoldAt>1500){lvHold=pk;lvHoldAt=now}
     var gr=Math.max(0,-(r.gr||0));lvGr=gr>lvGr?gr:Math.max(gr,lvGr-12*dt);
-    var f=el('lvlFill');f.style.width=lvPos(lvShow)+'%';f.className=lvShow>=0?'red':lvShow>=-1.94?'yellow':'';
-    el('lvlLim').style.width=(eqLimiter?Math.min(100,lvGr/(LV_HI-LV_LO)*100):0)+'%';
-    el('lvlHead').textContent=lvHold<-80?'Headroom —':lvHold>=0?'Over full scale by '+lvHold.toFixed(1)+' dB':'Headroom '+(-lvHold).toFixed(1)+' dB';
-    el('lvlHead').className=lvHold>=0?'red':lvHold>=-1.94?'yellow':'';
-    el('lvlLimTxt').textContent=eqLimiter&&lvGr>=0.1?'limiter −'+lvGr.toFixed(1)+' dB':'';
-  }
-  setInterval(lvTick,60);
-  el('audioEqLimiter').addEventListener('click',function(){eqLimiter=!eqLimiter;eqRefreshUi();eqApply();eqStatus(eqLimiter?'Limiter on: loud peaks cannot distort.':'Limiter off.')});
-  var eqTie=false;try{eqTie=localStorage.getItem('mmEqTie')==='1'}catch(e){}
-  var ropeSnap=null;
-  function tieUi(){var b=el('eqTieBtn');b.textContent=eqTie?'Tied':'Free';b.setAttribute('aria-pressed',eqTie?'true':'false')}
-  el('eqTieBtn').addEventListener('click',function(){eqTie=!eqTie;try{localStorage.setItem('mmEqTie',eqTie?'1':'0')}catch(e){}tieUi();eqStatus(eqTie?'Tied: moving a band also moves its neighbours, less and less the farther they are.':'Free: each band moves on its own.')});
-  tieUi();
-  [['data-eq-b10','b10',0.5],['data-eq-b20','b20',0.6]].forEach(function(q){
-    /* sliders moved by hand: the memo check above compares values, so nothing else is needed */document.querySelectorAll('['+q[0]+']').forEach(function(input){
-    function endDrag(){ropeSnap=null}
-    input.addEventListener('pointerdown',endDrag);input.addEventListener('change',endDrag);
-    input.addEventListener('input',function(){var i=+input.getAttribute(q[0]),v=+input.value,arr=eqState[q[1]];
-      if(!eqTie){arr[i]=v}
-      else{if(!ropeSnap||ropeSnap.k!==q[1]||ropeSnap.i!==i)ropeSnap={k:q[1],i:i,base:arr.slice()};
-        var d=v-ropeSnap.base[i];
-        for(var j=0;j<arr.length;j++){var w=Math.pow(q[2],Math.abs(j-i));arr[j]=j===i?v:Math.max(-20,Math.min(20,Math.round(ropeSnap.base[j]+d*w)))}}
-      eqRefreshUi();eqChanged()})})});
-  el('eqPreamp').addEventListener('input',function(){eqState.preamp=+el('eqPreamp').value;eqRefreshUi();eqChanged()});
-  // 10 <-> 20 bands: the other layout's sliders are set to give the same sound (fitted to the engine's own filters)
-  function pkDb(f,fc,q,g){if(!g)return 0;var sr=48000,A=Math.pow(10,g/40),w0=2*Math.PI*fc/sr,al=Math.sin(w0)/(2*q),cs=Math.cos(w0);
-    var b0=1+al*A,b1=-2*cs,b2=1-al*A,a0=1+al/A,a1=-2*cs,a2=1-al/A,w=2*Math.PI*f/sr,c1=Math.cos(w),s1=Math.sin(w),c2=Math.cos(2*w),s2=Math.sin(2*w);
-    var nr=b0+b1*c1+b2*c2,ni=-(b1*s1+b2*s2),dr=a0+a1*c1+a2*c2,di=-(a1*s1+a2*s2);return 10*Math.log10((nr*nr+ni*ni)/(dr*dr+di*di))}
-  function eqQs(twenty,old){return (twenty?EQ_F20:EQ_F10).map(function(f,i){if(!twenty)return 1.0;var F=EQ_F20,lo=i>0?F[i-1]:F[0]*0.67,hi=i<19?F[i+1]:F[19]*1.4;return Math.max(1.4,Math.min(16,f/((hi-lo)/2)*(old?2:1)))})}   // old = the sharper 20 bands of v4.11-4.17
-  var EQ_GRID=[];for(var gi=0;gi<72;gi++)EQ_GRID.push(32*Math.pow(16000/32,gi/71));
-  function eqCurve(g,twenty,old){var F=twenty?EQ_F20:EQ_F10,Q=eqQs(twenty,old);return EQ_GRID.map(function(f){var t=0;for(var i=0;i<F.length;i++)t+=pkDb(f,F[i],Q[i],g[i]);return t})}
-  function eqConvert(src,toTwenty,tgt){
-    var F=toTwenty?EQ_F20:EQ_F10,Q=eqQs(toTwenty),n=F.length,target=tgt||eqCurve(src,!toTwenty);
-    if(target.every(function(v){return Math.abs(v)<0.05}))return F.map(function(){return 0});
-    var SM=toTwenty?0.5:0;   // light smoothing keeps the 20 sliders tidy
-    var g=F.map(function(f){var k=0,best=1e9;EQ_GRID.forEach(function(x,j){var d=Math.abs(Math.log(x/f));if(d<best){best=d;k=j}});return target[k]});
-    var J=EQ_GRID.map(function(f){return F.map(function(fc,i){return pkDb(f,fc,Q[i],6)/6})});
-    for(var it=0;it<12;it++){
-      var cur=eqCurve(g,toTwenty),r=target.map(function(t,j){return t-cur[j]});
-      var M=[],v=[];for(var i=0;i<n;i++){M.push([]);var sv=0;for(var j=0;j<n;j++){var sm=0;for(var k=0;k<EQ_GRID.length;k++)sm+=J[k][i]*J[k][j];M[i].push(sm+(i===j?0.02:0)+SM*((i===j?(i>0)+(i<n-1):0)-(Math.abs(i-j)===1?1:0)))}for(var k2=0;k2<EQ_GRID.length;k2++)sv+=J[k2][i]*r[k2];v.push(sv-SM*((i>0?g[i]-g[i-1]:0)+(i<n-1?g[i]-g[i+1]:0)))}
-      for(var c=0;c<n;c++){var piv=c;for(var r2=c+1;r2<n;r2++)if(Math.abs(M[r2][c])>Math.abs(M[piv][c]))piv=r2;var tm=M[c];M[c]=M[piv];M[piv]=tm;var tv=v[c];v[c]=v[piv];v[piv]=tv;
-        for(var r3=c+1;r3<n;r3++){var fct=M[r3][c]/M[c][c];for(var c2=c;c2<n;c2++)M[r3][c2]-=fct*M[c][c2];v[r3]-=fct*v[c]}}
-      var d=new Array(n);for(var r4=n-1;r4>=0;r4--){var sm2=v[r4];for(var c3=r4+1;c3<n;c3++)sm2-=M[r4][c3]*d[c3];d[r4]=sm2/M[r4][r4]}
-      g=g.map(function(x,i){return Math.max(-20,Math.min(20,x+d[i]))});
-    }
-    return g.map(function(x){return Math.round(x)});
-  }
-  var eqConvMemo=null;
-  el('eqLayoutBtn').addEventListener('click',function(){
-    var toTwenty=eqState.eqMode!==20,src=toTwenty?eqState.b10:eqState.b20,dstKey=toTwenty?'b20':'b10';
-    // going straight back without touching the sliders returns the exact original positions
-    if(eqConvMemo&&eqConvMemo.toTwenty!==toTwenty&&JSON.stringify(eqConvMemo.dst)===JSON.stringify(src))eqState[dstKey]=eqConvMemo.src.slice();
-    else{eqState[dstKey]=eqConvert(src,toTwenty);eqConvMemo={toTwenty:toTwenty,src:src.slice(),dst:eqState[dstKey].slice()}}
-    eqState.eqMode=toTwenty?20:10;eqRefreshUi();eqChanged();
-    eqStatus((toTwenty?'20 bands':'10 bands')+': sliders set to give the same sound as before.')});
-  // ---- presets: everything that shapes the sound, saved under a name; newest first
+    var f=el('lvFill');f.style.width=lvPos(lvShow)+'%';f.className=lvShow>=0?'red':lvShow>=-1.94?'yellow':'';
+    el('lvLim').style.width=(eqLimiter?Math.min(100,lvGr/(LV_HI-LV_LO)*100):0)+'%';
+    var h=el('lvHead');h.textContent=lvHold<-80?'Headroom —':lvHold>=0?'Over full scale by '+lvHold.toFixed(1)+' dB':'Headroom '+(-lvHold).toFixed(1)+' dB';h.className=lvHold>=0?'red':lvHold>=-1.94?'yellow':'';
+    el('lvLimTx').textContent=eqLimiter&&lvGr>=0.1?'limiter −'+lvGr.toFixed(1)+' dB':'';
+  },60);
+
+  // presets
   var PRESET_KEY='mmSoundPresets_v1';
-  function presetsGet(){try{var a=JSON.parse(localStorage.getItem(PRESET_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
-  function presetsPut(a){try{localStorage.setItem(PRESET_KEY,JSON.stringify(a.slice(0,60)))}catch(e){}}
+  function presetsGet(){try{var a=JSON.parse(ls(PRESET_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+  function presetsPut(a){ls(PRESET_KEY,JSON.stringify(a.slice(0,60)))}
   function closePresetUi(){el('eqSaveBox').hidden=true;el('eqPresetList').hidden=true;el('eqSaveBtn').setAttribute('aria-pressed','false');el('eqPresetBtn').setAttribute('aria-pressed','false')}
-  el('eqSaveBtn').addEventListener('click',function(){var box=el('eqSaveBox'),open=box.hidden;closePresetUi();if(!open)return;box.hidden=false;el('eqSaveBtn').setAttribute('aria-pressed','true');
-    var inp=el('eqSaveName');inp.value='';inp.focus()});
+  el('eqSaveBtn').addEventListener('click',function(){var open=el('eqSaveBox').hidden;closePresetUi();if(!open)return;el('eqSaveBox').hidden=false;el('eqSaveBtn').setAttribute('aria-pressed','true');var i=el('eqSaveName');i.value='';i.focus()});
   el('eqSaveNo').addEventListener('click',closePresetUi);
   function doSave(){var name=el('eqSaveName').value.trim();if(!name){el('eqSaveName').focus();return}
     var a=presetsGet().filter(function(p){return p.name.toLowerCase()!==name.toLowerCase()});
-    a.unshift({name:name,at:Date.now(),eq:eqCopy(eqState),lim:eqLimiter,hr:eqHeadroom,x:Object.assign({},eqX),lite:eqLite,vm:typeof vmOn!=='undefined'&&vmOn,auto:eqAutoLevel,before:eqBeforeAuto?eqCopy(eqBeforeAuto):null});
+    a.unshift({name:name,at:Date.now(),eq:eqCopy(eqState),lim:eqLimiter,hr:eqHeadroom,x:Object.assign({},eqX),vm:vmOn,auto:eqAutoLevel,before:eqBeforeAuto?eqCopy(eqBeforeAuto):null});
     presetsPut(a);closePresetUi();try{el('eqSaveName').blur()}catch(e){}eqStatus('Saved preset “'+name+'”.')}
   el('eqSaveOk').addEventListener('click',doSave);
   el('eqSaveName').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();doSave()}});
   el('eqPresetBtn').addEventListener('click',function(){var box=el('eqPresetList'),open=box.hidden;closePresetUi();if(!open)return;
-    var a=presetsGet();box.innerHTML='';
-    if(!a.length){box.innerHTML='<p class="eq-preset-empty">No presets yet. Set the sound, then tap 💾 Save.</p>'}
-    a.forEach(function(p){var row=document.createElement('div');row.className='eq-preset-row';
-      var go=document.createElement('button');go.type='button';go.className='eq-preset-go';
-      var d=new Date(p.at);go.innerHTML='<b></b><small></small>';go.firstChild.textContent=p.name;go.lastChild.textContent=d.toLocaleDateString()+' '+d.toTimeString().slice(0,5);
+    var a=presetsGet();box.innerHTML=a.length?'':'<p class="st">No presets yet. Set the sound, then tap Save.</p>';
+    a.forEach(function(p){var row=document.createElement('div');row.className='pr';
+      var go=document.createElement('button');go.type='button';go.className='go';var d=new Date(p.at);go.innerHTML='<b></b><small></small>';go.firstChild.textContent=p.name;go.lastChild.textContent=d.toLocaleDateString()+' '+d.toTimeString().slice(0,5);
       go.addEventListener('click',function(){applyPreset(p)});
-      var del=document.createElement('button');del.type='button';del.className='eq-preset-del';del.textContent='🗑';del.setAttribute('aria-label','Delete '+p.name);
-      del.addEventListener('click',function(){if(del.dataset.sure!=='1'){del.dataset.sure='1';del.textContent='Delete?';setTimeout(function(){del.dataset.sure='';del.textContent='🗑'},2500);return}
-        presetsPut(presetsGet().filter(function(q){return q.name!==p.name}));row.remove();if(!box.querySelector('.eq-preset-row'))closePresetUi()});
+      var del=document.createElement('button');del.type='button';del.className='del';del.textContent='Delete';
+      del.addEventListener('click',function(){if(del.dataset.sure!=='1'){del.dataset.sure='1';del.textContent='Sure?';setTimeout(function(){del.dataset.sure='';del.textContent='Delete'},2500);return}
+        presetsPut(presetsGet().filter(function(q){return q.name!==p.name}));row.remove();if(!box.querySelector('.pr'))closePresetUi()});
       row.appendChild(go);row.appendChild(del);box.appendChild(row)});
     box.hidden=false;el('eqPresetBtn').setAttribute('aria-pressed','true')});
-  function applyPreset(p){
-    eqState=eqCopy(p.eq||{});eqLimiter=p.lim!==false;eqHeadroom=p.hr!==false;eqXSet(p.x);eqLite=!!p.lite;eqAutoLevel=[0,1,2].indexOf(p.auto)>=0?p.auto:0;eqBeforeAuto=eqAutoLevel&&p.before?eqCopy(p.before):null;eqConvMemo=null;
-    if(window.__vmSet)window.__vmSet(!!p.vm);
-    closePresetUi();if(A)A.topo='';eqRefreshUi();eqChanged();eqStatus('Preset “'+p.name+'” applied.')}
-  // bass frequency: 30..300 Hz on a musical (logarithmic) scale
-  function bassHzOf(v){var hz=30*Math.pow(10,v/100);return Math.round(hz<100?hz:hz/5)*(hz<100?1:5)}
-  el('eqBassHz').addEventListener('input',function(){eqState.bassHz=bassHzOf(+el('eqBassHz').value);if(eqState.bassLoHz>eqState.bassHz/1.15)eqState.bassLoHz=30;eqRefreshUi();eqChanged()});
-  el('eqBassLo').addEventListener('input',function(){var v=+el('eqBassLo').value;eqState.bassLoHz=v<=0?30:bassHzOf(v);eqRefreshUi();eqChanged()});
-  // two handles on one slider: the boost covers only the range between them (left end = no lower edge)
-  function bassDualPaint(){var lo=+el('eqBassLo').value,hi=+el('eqBassHz').value,f=el('bassDualFill'),tw=16,w=el('bassDual').clientWidth||300,px=function(v){return tw/2+v/100*(w-tw)};
-    f.style.left=px(lo)+'px';f.style.width=Math.max(0,px(hi)-px(lo))+'px'}
-  (function(){var box=el('bassDual'),lo=el('eqBassLo'),hi=el('eqBassHz'),drag=null;lo.__thumbOnly=hi.__thumbOnly=true;
-    function vAt(x){var r=box.getBoundingClientRect(),tw=16,p=(x-r.left-tw/2)/Math.max(1,r.width-tw);return Math.round(Math.max(0,Math.min(1,p))*100)}
-    function thumbX(inp){var r=box.getBoundingClientRect(),tw=16;return r.left+tw/2+(+inp.value)/100*(r.width-tw)}
-    box.addEventListener('pointerdown',function(e){var dl=Math.abs(e.clientX-thumbX(lo)),dh=Math.abs(e.clientX-thumbX(hi));if(Math.min(dl,dh)>30)return;
-      e.preventDefault();e.stopPropagation();drag={id:e.pointerId,inp:(dl<dh||(dl===dh&&e.clientX<thumbX(lo)))?lo:hi};try{box.setPointerCapture(e.pointerId)}catch(_){}});
-    box.addEventListener('pointermove',function(e){if(!drag||e.pointerId!==drag.id)return;e.preventDefault();var v=vAt(e.clientX);
-      if(drag.inp===lo)v=Math.min(v,+hi.value-6);else v=Math.max(v,+lo.value+6,6);
-      if(v!==+drag.inp.value){drag.inp.value=v;drag.inp.dispatchEvent(new Event('input',{bubbles:true}))}});
-    function end(e){if(drag&&e.pointerId===drag.id){drag=null;try{box.releasePointerCapture(e.pointerId)}catch(_){}}}
-    box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
-    window.addEventListener('resize',bassDualPaint);try{new ResizeObserver(bassDualPaint).observe(box)}catch(_){}})();
-  ADJ.forEach(function(p){var node=el(p[0]);if(node)node.addEventListener('input',function(){eqState[p[1]]=+node.value;if(CINEMA_KEYS.indexOf(p[1])>=0)eqState.mode='custom';eqRefreshUi();eqChanged()})});
-  document.querySelectorAll('#cinemaModes [data-mode]').forEach(function(b){b.addEventListener('click',function(){var m=b.getAttribute('data-mode'),p=CINEMA[m];if(!p)return;CINEMA_KEYS.forEach(function(k){eqState[k]=p[k]});eqState.mode=m;eqRefreshUi();eqChanged();if(m!=='off')eqStatus('Cinema sound: '+b.textContent+'. Best with headphones; the sliders below show what it set.')})});
+  function applyPreset(p){eqState=eqCopy(p.eq||{});eqLimiter=p.lim!==false;eqHeadroom=p.hr!==false;eqXSet(p.x);eqAutoLevel=[0,1,2].indexOf(p.auto)>=0?p.auto:0;eqBeforeAuto=eqAutoLevel&&p.before?eqCopy(p.before):null;
+    if(typeof vmOn!=='undefined'&&p.vm!=null&&!!p.vm!==vmOn)el('audioEqVm').click();closePresetUi();eqRefreshUi();eqChanged();eqStatus('Preset “'+p.name+'” applied.')}
 
-  // ---- Auto enhancer: OFF -> ON (graphic EQ + tone & repair) -> FULL (also studio effects and cinema) -> OFF.
-  // It listens for about 3 seconds and measures: a 32-band spectrum against a well-balanced reference curve,
-  // the treble cut-off of compressed files, stereo/mono, loudness and dynamic range, noise floor, hum and rumble.
+  // ---- Auto enhancer: OFF -> ON (equalizer) -> FULL (also studio effects and surround) -> OFF.
+  // It listens for about 3 seconds: a 32-band spectrum against a well-balanced curve, the treble cut-off
+  // of compressed files, stereo/mono, loudness and dynamic range, and the noise floor.
   var autoCache=null;
   function autoKey(){var it=list[current]||{};return (it.key||'')+'|'+(activeMedia&&activeMedia.src||'')}
   function autoListen(cb){
-    var btn=el('audioEqAuto');eqAnalysing=true;if(A)A.topo='';btn.disabled=true;eqStatus('Listening to the sound… keep playback running (3 s).');
+    var btn=el('audioEqAuto');eqAnalysing=true;btn.disabled=true;eqStatus('Listening to the sound… keep playback running (3 s).');
     var start=performance.now();
-    function done(d){eqAnalysing=false;btn.disabled=false;try{if(NATIVE)NP.analyse(false)}catch(e){}cb(d)}
-    if(NATIVE){
-      try{NP.analyse(true)}catch(e){}
-      var poll=function(){
-        if(!eqAnalysing)return;var t=performance.now()-start,r={};try{r=JSON.parse(NP.analysisResult())}catch(e){}
-        if(t<3000||((r.frames||0)<20&&t<7000)){setTimeout(poll,250);return}
-        done(r);
-      };setTimeout(poll,250);return;
-    }
-    var an=A?A.analyser:null,bins=an?an.frequencyBinCount:0,fd=new Float32Array(Math.max(1,bins)),td=new Float32Array(an?an.fftSize:1),hz=an?A.c.sampleRate/an.fftSize:1;
-    var d={frames:0,rmsAcc:0,humOn:0,humOff:0,sub:0,b32:[],peak:0,minBlk:0,maxBlk:0,pow:0};for(var q=0;q<32;q++)d.b32.push(0);
-    function pw(i){i=Math.max(1,Math.min(bins-1,i));var x=fd[i];return isFinite(x)?Math.pow(10,x/10):0}
-    function sample(now){
-      if(!eqAnalysing)return;
-      an.getFloatFrequencyData(fd);an.getFloatTimeDomainData(td);
-      if(!activeMedia.paused&&isFinite(fd[20])&&fd[20]>-190){
-        var r=0,pk=0;for(var i=0;i<td.length;i++){r+=td[i]*td[i];pk=Math.max(pk,Math.abs(td[i]))}r=Math.sqrt(r/td.length);
-        if(r>2e-4){d.frames++;d.rmsAcc+=r;d.pow+=r*r;d.peak=Math.max(d.peak,pk);d.minBlk=d.minBlk?Math.min(d.minBlk,r):r;d.maxBlk=Math.max(d.maxBlk,r);
-          for(var b=0;b<32;b++){var f0=30*Math.pow(16000/30,b/32),f1=30*Math.pow(16000/30,(b+1)/32),sum=0,i0=Math.max(1,Math.floor(f0/hz)),i1=Math.min(bins-1,Math.max(i0,Math.ceil(f1/hz)-1));for(var k=i0;k<=i1;k++)sum+=pw(k);d.b32[b]+=sum}
-          d.humOn+=pw(Math.round(50/hz))+pw(Math.round(100/hz));d.humOff+=(pw(Math.round(38/hz))+pw(Math.round(70/hz))+pw(Math.round(85/hz))+pw(Math.round(125/hz)))/2;
-          var si=0;for(var q2=1;q2<=Math.round(30/hz);q2++)si+=pw(q2);d.sub+=si;
-        }
-      }
-      var t=now-start;if(t<3000||(d.frames<20&&t<7000)){requestAnimationFrame(sample);return}
-      done(d);
-    }
-    requestAnimationFrame(sample);
+    function done(d){eqAnalysing=false;btn.disabled=false;try{NP.analyse(false)}catch(e){}cb(d)}
+    try{NP.analyse(true)}catch(e){}
+    (function poll(){if(!eqAnalysing)return;var t=performance.now()-start,r={};try{r=JSON.parse(NP.analysisResult())}catch(e){}
+      if(t<3000||((r.frames||0)<20&&t<7000)){setTimeout(poll,250);return}done(r)})();
   }
-  function autoDesign(d,level,base){
-    var s=eqCopy(base),n=d.frames,notes=[];
-    var fc=[],dens=[];for(var b=0;b<32;b++){fc.push(30*Math.pow(16000/30,(b+0.5)/32));dens.push(10*Math.log10((d.b32[b]||0)/n+1e-20))}
+  function autoDesign(d,level,basis){
+    var s=eqCopy(basis),n=d.frames,notes=[];
+    var fc=[],dens=[];for(var b=0;b<32;b++){fc.push(30*Math.pow(16000/30,(b+0.5)/32));dens.push(10*Math.log10(((d.b32&&d.b32[b])||0)/n+1e-20))}
     var refB=[];for(b=0;b<32;b++)if(fc[b]>=250&&fc[b]<=2500)refB.push(dens[b]);var ref=refB.reduce(function(x,y){return x+y},0)/refB.length;
     var TP=[[30,2],[80,2],[160,1],[400,0],[1000,0],[2400,-1],[4600,-3],[7100,-6],[10500,-10],[16000,-15]];
     function lerp(P,f){if(f<=P[0][0])return P[0][1];for(var i=1;i<P.length;i++)if(f<=P[i][0]){var t=Math.log(f/P[i-1][0])/Math.log(P[i][0]/P[i-1][0]);return P[i-1][1]+(P[i][1]-P[i-1][1])*t}return P[P.length-1][1]}
@@ -2737,50 +2471,26 @@ html.light .lock-grip{border-color:#1b1838}
     var devPts=fc.map(function(f,i){return [f,sm[i]]});
     function devAt(f){return lerp(devPts,f)}
     function meanDev(f0,f1){var t=0,c=0;fc.forEach(function(f,i){if(f>=f0&&f<=f1){t+=sm[i];c++}});return c?t/c:0}
-    // treble cut-off (compressed files): highest band still within 30 dB of the mid level
     var cutoff=16000;for(b=31;b>=20;b--){if(dens[b]>ref-30&&dens[b-1]>ref-30){cutoff=Math.min(16000,30*Math.pow(16000/30,(b+1)/32));break}if(b===20)cutoff=fc[20]}
     var it=list[current]||{},nm=String(it.name||(files[index]&&files[index].name)||'').toLowerCase(),ext=(nm.match(/\.([a-z0-9]+)$/)||['',''])[1];
-    var sz=+(it.size||(files[index]&&files[index].size)||0),du=duration&&duration()||0,kbps=sz&&du>10?Math.round(sz*8/du/1000):0;
-    var lossy=/^(mp3|m4a|aac|ogg|oga|opus|webm|wma|mp4|3gp)$/.test(ext);
-    var tape=/cassette|tape|\bcas\b|vinyl|\blp\b|record/.test(nm);
+    var lossy=/^(mp3|m4a|aac|ogg|oga|opus|webm|wma|mp4|3gp)$/.test(ext),tape=/cassette|tape|\bcas\b|vinyl|\blp\b|record/.test(nm);
     var corr=d.ll>0&&d.rr>0?d.lr/Math.sqrt(d.ll*d.rr):0.6,mono=corr>0.97;
     var rmsDb=20*Math.log10((d.rmsAcc||0)/n+1e-9),dyn=d.minBlk>0?20*Math.log10(d.maxBlk/d.minBlk):10;
     var floorDb=d.minBlk>0&&d.pow>0?20*Math.log10(d.minBlk)-10*Math.log10(d.pow/n):-30;
     var lowDev=meanDev(45,90),hfEx=cutoff>9000?meanDev(8000,Math.min(13000,cutoff)):0,pres=meanDev(2800,6000),dull=meanDev(6000,Math.min(10000,cutoff));
-    // ---- graphic EQ (both levels): half of the deviation, no boost where the file has nothing (above the cut-off)
-    var F=s.eqMode===20?EQ_F20:EQ_F10,key=s.eqMode===20?'b20':'b10';
-    s[key]=F.map(function(f){var dv=devAt(f);if(f<40||dv<-18)return 0;var g=-dv*0.5;if(s.eqMode===20&&f<=220)g*=0.8;
-      g=Math.max(-6,Math.min(f>=5000?4:6,g));if(f>cutoff*0.9)g=Math.min(g,0);return Math.round(g)});
-    if(s.eqMode===20)s.b10=s.b10.map(function(){return 0});else s.b20=s.b20.map(function(){return 0});
-    s.bands=[0,0,0,0,0,0,0,0];
-    // ---- tone & repair
-    s.bass=0;s.bassHz=100;
-    if(lowDev<-4&&meanDev(45,90)>-18){s.bass=Math.max(2,Math.min(6,Math.round(-lowDev*0.4)));s.bassHz=meanDev(40,60)<meanDev(80,120)-2?80:100;
-      s[key]=s[key].map(function(g,i){return F[i]<=110&&g>0?0:g});notes.push('thin bass lifted')}
-    s.clarity=0;
-    s.virtual=mono?0:(audioMode?15:30);
-    var humRatio=10*Math.log10((d.humOn+1e-20)/(d.humOff+1e-20));s.hum=humRatio>9?60:(humRatio>5?30:0);if(s.hum)notes.push('hum removed');
-    s.rumble=10*Math.log10(d.sub/n+1e-20)-dens[2]>-4?35:10;
-    s.hiss=hfEx>4||(tape&&hfEx>1)?30:(floorDb>-14&&hfEx>2?20:8);
-    s.click=tape?20:8;s.tube=0;s.warmth=50;
+    s.b20=EQ_F20.map(function(f){var dv=devAt(f);if(f<40||dv<-18)return 0;var g=-dv*0.5;if(f<=220)g*=0.8;g=Math.max(-6,Math.min(f>=5000?4:6,g));if(f>cutoff*0.9)g=Math.min(g,0);return Math.round(g)});
     if(level===2){
-      // ---- studio effects
-      s.tapenr=tape?(hfEx>3?55:35):(hfEx>6&&floorDb>-16?25:0);if(s.tapenr){s.hiss=8;notes.push('tape hiss cleaned')}
+      s.tapenr=tape?(hfEx>3?55:35):(hfEx>6&&floorDb>-16?25:0);if(s.tapenr)notes.push('tape hiss cleaned');
       s.bdec=tape&&devAt(10000)>4?40:0;
-      s.hfr=lossy&&cutoff<15500?(cutoff<11000?85:cutoff<13500?70:50):(lossy&&kbps&&kbps<=160?40:0);if(s.hfr)notes.push(cutoff<15500?'treble restored above '+(cutoff/1000).toFixed(1)+' kHz':'treble restored for low bit rate');
+      s.hfr=lossy&&cutoff<15500?(cutoff<11000?85:cutoff<13500?70:50):0;if(s.hfr)notes.push('treble restored above '+(cutoff/1000).toFixed(1)+' kHz');
       s.bbe=pres<-3?35:15;
-      s.mach3=lowDev<-6?40:(lowDev<-2?20:0);if(s.mach3)s.bass=Math.round(s.bass/2);
+      s.mach3=lowDev<-6?40:(lowDev<-2?20:0);
       s.exciter=dull<-5&&cutoff>=12000?25:(s.hfr?15:0);
-      s.xfeed=audioMode&&!mono?(corr<0.4?50:corr<0.7?25:0):0;if(s.xfeed)notes.push('wide stereo eased for headphones');
-      // ---- cinema
-      s.width=mono||corr<0.4?100:(audioMode?115:125);
-      s.dialog=audioMode?0:35;
-      s.bassx=s.mach3?0:10;
-      s.level=audioMode?(dyn>20?25:10):(dyn>18?40:25);if(rmsDb<-28)s.level+=10;
-      s.mode='custom';
+      s.xfeed=!mono?(corr<0.4?50:corr<0.7?25:0):0;if(s.xfeed)notes.push('wide stereo eased for earphones');
+      s.width=mono||corr<0.4?100:115;s.virtual=mono?0:15;s.dialog=0;s.bassx=s.mach3?0:10;
+      s.level=dyn>20?25:10;if(rmsDb<-28)s.level+=10;s.mode='custom';
     }
-    var desc=(s.eqMode===20?'20':'10')+'-band EQ balanced'+(mono?', mono recording':'')+(lossy&&kbps?', '+kbps+' kbps '+ext.toUpperCase():'');
-    return {s:s,text:desc+(notes.length?' · '+notes.join(', '):'')};
+    return {s:s,text:'20-band EQ balanced'+(mono?', mono recording':'')+(lossy?', '+ext.toUpperCase():'')+(notes.length?' · '+notes.join(', '):'')};
   }
   el('audioEqAuto').addEventListener('click',function(){
     if(eqAnalysing)return;
@@ -2788,29 +2498,23 @@ html.light .lock-grip{border-color:#1b1838}
     if(!activeMedia||!activeMedia.src){eqStatus('Choose a music or video file first.');return}
     var next=eqAutoLevel+1,k=autoKey();
     function use(d){
-      if(!d||(d.frames||0)<10){if(eqAutoLevel===0){eqBeforeAuto=null}eqRefreshUi();eqApply();eqStatus('No sound was heard (silent part or paused). Try again while music or speech is playing.');return}
-      autoCache={k:k,d:d,at:Date.now()};
-      var r=autoDesign(d,next,eqBeforeAuto);eqState=r.s;eqAutoLevel=next;if(A)A.topo='';eqRefreshUi();eqApply();
-      eqStatus('Auto enhancer '+(next===2?'FULL (EQ, tone, studio effects and cinema)':'ON (EQ and tone & repair)')+': '+r.text+'. Tap again for '+(next===1?'FULL':'OFF')+'.');
-    }
+      if(!d||(d.frames||0)<10){eqRefreshUi();eqApply();eqStatus('No sound was heard (silent part or paused). Try again while music or speech is playing.');return}
+      autoCache={k:k,d:d,at:Date.now()};var r=autoDesign(d,next,eqBeforeAuto);eqState=r.s;eqAutoLevel=next;eqRefreshUi();eqApply();
+      eqStatus('Auto enhancer '+(next===2?'FULL (equalizer, studio effects and surround)':'ON (equalizer)')+': '+r.text+'. Tap again for '+(next===1?'FULL':'OFF')+'.')}
     if(eqAutoLevel===0)eqBeforeAuto=eqCopy(eqState);
     if(autoCache&&autoCache.k===k&&Date.now()-autoCache.at<15*60000){use(autoCache.d);return}
     if(activeMedia.paused){eqStatus('Start playback first, then tap Auto enhancer.');return}
-    if(!eqEngage())return;
     autoListen(use);
   });
-  // Saved settings come back on the next start; they are applied once playback begins.
-  [video,audioMedia].forEach(function(m){m.addEventListener('play',function(){if(A){eqResume();if(m===activeMedia)eqRouteMedia(m)}else if(!eqIsNeutral()&&m===activeMedia){if(eqEngage())eqApply()}})});
-  eqLoad();
-  // one time: the 20 bands became softer; refit saved 20-band settings so they keep the same sound
-  (function(){try{if(localStorage.getItem('mmEq20Soft')==='1')return;
-    function refit(o){if(o&&Array.isArray(o.b20)&&o.b20.some(function(v){return v}))o.b20=eqConvert(o.b20,true,eqCurve(o.b20,true,true))}
-    refit(eqState);refit(eqBeforeAuto);
-    var ps=presetsGet();ps.forEach(function(p){refit(p.eq);refit(p.before)});if(ps.length)presetsPut(ps);
-    localStorage.setItem('mmEq20Soft','1')}catch(e){}})();
-  eqRefreshUi();if(NATIVE)eqApply();
-  if(!eqIsNeutral())eqStatus(NATIVE?'Your saved sound settings are on.':'Your saved sound settings are applied when playback starts.');
-  try{window.__mmFxTest={build:eqBuildChain,loadWorklet:eqLoadWorklet,apply:eqApplyTo,neutral:eqNeutral,copy:eqCopy,cinema:CINEMA,freqs:EQ_FREQS}}catch(e){}
+
+  function eqOpen(){eqPage.classList.add('open');eqPage.setAttribute('aria-hidden','false');layer.classList.add('eq-page-open');eqRefreshUi();setTimeout(eqRefreshUi,60);showControls()}
+  function eqClose(){eqPage.classList.remove('open');eqPage.setAttribute('aria-hidden','true');layer.classList.remove('eq-page-open');closePresetUi();showControls()}
+  function eqIsOpen(){return eqPage.classList.contains('open')}
+  el('videoEqOpen').addEventListener('click',function(e){e.stopPropagation();eqOpen()});
+  el('audioEqBack').addEventListener('click',eqClose);
+  window.addEventListener('resize',function(){if(eqIsOpen())eqRefreshUi()});
+  eqLoad();eqRefreshUi();if(NATIVE)eqApply();
+  if(!eqIsNeutral())eqStatus('Your saved sound settings are on.');
 
   // ---------------- Slim button row and saved-result buttons ----------------
   el('miniReset').addEventListener('click',function(){el('videoFit').click()});

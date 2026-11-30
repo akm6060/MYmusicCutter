@@ -4,7 +4,7 @@ OUT=/tmp/uitest; mkdir -p $OUT
 python3 -m http.server 8000 --directory /tmp </dev/null >/dev/null 2>&1 &
 HTTP_PID=$!
 sleep 45
-adb install -r -g app/build/outputs/apk/debug/app-debug.apk
+adb uninstall com.mymusic.cutter >/dev/null 2>&1; adb install -r -g app/build/outputs/apk/release/app-release.apk
 adb push /tmp/t.mp4 /sdcard/Download/t.mp4
 adb push /tmp/cassette.aac /sdcard/Download/cassette.aac
 adb push /tmp/album.mp3 /sdcard/Download/album.mp3
