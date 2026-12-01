@@ -1640,6 +1640,8 @@ html.light .lock-grip{border-color:#1b1838}
 #audioEqPage .afs{color:var(--mu);font-size:11px;margin:6px 2px 0;min-height:14px}
 #audioEqPage .ao{grid-template-columns:repeat(3,1fr)!important}
 #audioEqPage .ao button{border-style:dashed}
+#audioEqPage #eqExtras{grid-template-columns:repeat(6,1fr)!important}
+#audioEqPage #eqExtras button{font-size:10.5px;padding:3px 2px}
 </style>
 
 <button type="button" class="video-launch" id="videoLaunch" aria-label="Add audio or video folder" title="Add audio or video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H10l2 2h6.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M12 10v6M9 13h6"/></svg></button>
@@ -1784,7 +1786,7 @@ html.light .lock-grip{border-color:#1b1838}
       <button id="audioEqLimiter" type="button">Limiter: ON</button><button id="audioEqHeadroom" type="button">Auto headroom: ON</button><button id="audioEqVm" type="button">Equal volume: OFF</button>
     </div>
     <div class="xs ao" id="autoOpts"><button type="button" id="aoRetune">Re-tune every song</button><button type="button" id="aoSpeech">Speech aware</button><button type="button" id="aoAll">Use all controls</button></div>
-    <div class="xs" id="eqExtras"><button type="button" data-x="loud">Loudness</button><button type="button" data-x="spk">Spk bass</button><button type="button" data-x="deess">De-ess</button><button type="button" data-x="m2s">Mono→St</button><button type="button" data-x="tpeak">True peak</button></div>
+    <div class="xs" id="eqExtras"><button type="button" data-x="loud">Loudness</button><button type="button" data-x="mega">Mega bass</button><button type="button" data-x="spk">Spk bass</button><button type="button" data-x="deess">De-ess</button><button type="button" data-x="m2s">Mono→St</button><button type="button" data-x="tpeak">True peak</button></div>
     <p class="st" id="audioEqStatus">Sound stays untouched until you change something.</p>
     <div class="lvl" id="lvl"><div class="bar"><b id="lvFill"></b><s id="lvLim"></s><em></em></div><div class="tx"><span id="lvHead">Headroom —</span><span id="lvLimTx"></span></div></div>
 
@@ -2331,15 +2333,15 @@ html.light .lock-grip{border-color:#1b1838}
   function eqCopy(s){var o=eqNeutral();if(!s)return o;if(s.eqMode!=null&&s.eqMode!==20){var z=s.eqMode===10&&Array.isArray(s.b10)&&s.b10.length===10?eqSpread(s.b10,EQ_F10):(Array.isArray(s.bands)&&s.bands.length===8?eqSpread(s.bands,EQ_F8):null);s=Object.assign({},s);if(z)s.b20=z}FX_KEYS.forEach(function(k){var v=+s[k];if(s[k]!=null&&isFinite(v))o[k]=v});if(typeof s.mode==='string')o.mode=s.mode;
     if(Array.isArray(s.b20)&&s.b20.length===20)o.b20=s.b20.map(function(v){v=+v;return isFinite(v)?Math.max(-20,Math.min(20,Math.round(v))):0});
     o.preamp=Math.max(-20,Math.min(20,o.preamp||0));return o}
-  var eqState=eqNeutral(),eqLimiter=true,eqHeadroom=true,eqX={loud:false,spk:false,deess:false,m2s:false,tpeak:false},eqAutoLevel=0,eqBeforeAuto=null,eqAnalysing=false;
+  var eqState=eqNeutral(),eqLimiter=true,eqHeadroom=true,eqX={loud:false,mega:false,spk:false,deess:false,m2s:false,tpeak:false},eqAutoLevel=0,eqBeforeAuto=null,eqAnalysing=false;
   function stateNeutral(s){return s.b20.every(function(v){return v===0})&&!s.preamp&&!s.virtual&&!s.dialog&&s.width===100&&!s.bassx&&!s.level&&!s.tapenr&&!s.bdec&&!s.bbe&&!s.hfr&&!s.mach3&&!s.viva&&!s.exciter&&!s.xfeed}
   function eqIsNeutral(){return stateNeutral(eqState)}
   function eqStatus(t){var e=el('audioEqStatus');if(e)e.textContent=t}
   var EQ_STORE='mmCutterSound_v2',eqSaveTimer=0;
-  function eqXSet(x){['loud','spk','deess','m2s','tpeak'].forEach(function(k){eqX[k]=!!(x&&x[k])})}
+  function eqXSet(x){['loud','mega','spk','deess','m2s','tpeak'].forEach(function(k){eqX[k]=!!(x&&x[k])})}
   var xVol=1,xOut='ear';
-  function eqXPayload(){var d=eqX.loud?Math.max(0,Math.min(1,(0.7-xVol)/0.6)):0;return {loudB:+(9*d).toFixed(1),loudT:+(4*d).toFixed(1),spk:eqX.spk&&xOut==='speaker',deess:eqX.deess,m2s:eqX.m2s,tpeak:eqX.tpeak}}
-  function eqXActive(x){return x.loudB>0||x.spk||x.deess||x.m2s}
+  function eqXPayload(){var d=eqX.loud?Math.max(0,Math.min(1,(0.7-xVol)/0.6)):0;return {loudB:+(9*d).toFixed(1),loudT:+(4*d).toFixed(1),mega:!!eqX.mega,spk:eqX.spk&&xOut==='speaker',deess:eqX.deess,m2s:eqX.m2s,tpeak:eqX.tpeak}}
+  function eqXActive(x){return x.mega||x.loudB>0||x.spk||x.deess||x.m2s}
   function eqSave(){clearTimeout(eqSaveTimer);eqSaveTimer=setTimeout(function(){ls(EQ_STORE,JSON.stringify({s:eqState,lim:eqLimiter,hr:eqHeadroom,x:eqX,auto:eqAutoLevel,before:eqBeforeAuto}))},250)}
   function eqLoad(){try{var o=JSON.parse(ls(EQ_STORE)||'null');if(!o||typeof o!=='object')return;eqState=eqCopy(o.s);eqLimiter=o.lim!==false;eqHeadroom=o.hr!==false;eqXSet(o.x);eqAutoLevel=[0,1,2].indexOf(o.auto)>=0?o.auto:0;eqBeforeAuto=o.before?eqCopy(o.before):null}catch(e){}}
   function afxV(){return typeof afx!=='undefined'&&afx?afx.vs:0}
@@ -2426,6 +2428,7 @@ html.light .lock-grip{border-color:#1b1838}
   el('audioEqLimiter').addEventListener('click',function(){eqLimiter=!eqLimiter;eqRefreshUi();eqApply();eqStatus(eqLimiter?'Limiter on: loud peaks cannot distort.':'Limiter off.')});
   el('audioEqHeadroom').addEventListener('click',function(){eqHeadroom=!eqHeadroom;eqRefreshUi();eqApply();eqStatus(eqHeadroom?'Auto headroom on: Preamp lowers itself by as much as your settings raise the peaks, so the limiter does not pump.':'Auto headroom off: Preamp is yours to set.')});
   var X_HELP={loud:['Loudness on: at low phone volume, bass and treble are lifted so quiet listening still sounds full.','Loudness off.'],
+  mega:['Mega bass on: a strong, warm deep-bass lift around 60 Hz like Sony Walkmans (about +9 dB); the limiter keeps it clean.','Mega bass off.'],
     spk:['Speaker bass on: on the phone speaker, deep bass it cannot play is turned into overtones you can hear. Earphones are not affected.','Speaker bass off.'],
     deess:['De-ess on: harsh “s” and “sh” sounds are softened.','De-ess off.'],
     m2s:['Mono→Stereo on: mono recordings get a gentle width. True stereo files are left alone.','Mono→Stereo off.'],
