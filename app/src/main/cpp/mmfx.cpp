@@ -409,10 +409,12 @@ struct Engine {
             }
         }
     }
+    std::vector<float> *blkLog = nullptr;   // set only in the whole-file analyser: level of every block
     void analyseBlock() {
         double r = 0;
         for (int i = 0; i < FFTN; i++) r += (double)an[i] * an[i];
         r = std::sqrt(r / FFTN);
+        if (blkLog) blkLog->push_back((float)r);
         if (r <= 2e-4) { anLL = anRR = anLR = anPk = 0; return; }
         for (int i = 0; i < FFTN; i++) { re[i] = an[i] * win[i]; im[i] = 0; }
         fft();
@@ -449,6 +451,19 @@ struct Engine {
             res[50] = std::max(res[50], (float)r);
             res[51] += (float)(r * r);
             resM.unlock();
+        }
+    }
+
+    // whole-file analysis: the same measurements as while playing, fed straight from the decoder
+    void anaFeed(const uint8_t *in, int frames, bool isFloat) {
+        const int16_t *i16 = reinterpret_cast<const int16_t *>(in);
+        const float *f32 = reinterpret_cast<const float *>(in);
+        for (int fi = 0; fi < frames; fi++) {
+            auto smp = [&](int c) -> float { int idx = fi * inCh + c; return isFloat ? f32[idx] : i16[idx] * (1.f / 32768.f); };
+            float l, r;
+            if (inCh == 1) { l = r = smp(0); } else { l = smp(0); r = smp(1); }
+            an[anPos++] = (l + r) * 0.5f; anLL += l * l; anRR += r * r; anLR += l * r; anPk = std::max(anPk, (double)std::max(std::fabs(l), std::fabs(r)));
+            if (anPos >= FFTN) { analyseBlock(); anPos = 0; }
         }
     }
 
@@ -1015,6 +1030,54 @@ JNIEXPORT jfloatArray JNICALL Java_com_mymusic_cutter_FxNative_analysisResult(JN
     jfloatArray a = env->NewFloatArray(52);
     env->SetFloatArrayRegion(a, 0, 52, out);
     return a;
+}
+
+struct FileAna { Engine e; std::vector<float> blk; };
+
+JNIEXPORT jlong JNICALL Java_com_mymusic_cutter_FxNative_fileAnaBegin(JNIEnv *, jclass, jint sr, jint ch) {
+    auto *a = new FileAna();
+    a->e.configure(sr, std::max(1, (int)ch));
+    a->e.blkLog = &a->blk;
+    std::fill(a->e.res, a->e.res + 52, 0.f);
+    return (jlong)(intptr_t)a;
+}
+
+JNIEXPORT void JNICALL Java_com_mymusic_cutter_FxNative_fileAnaFeed(JNIEnv *env, jclass, jlong h, jobject in, jint offset, jint frames, jboolean isFloat) {
+    auto *a = (FileAna *)(intptr_t)h;
+    auto *ip = static_cast<uint8_t *>(env->GetDirectBufferAddress(in));
+    if (!a || !ip || frames <= 0) return;
+    a->e.anaFeed(ip + offset, frames, isFloat == JNI_TRUE);
+}
+
+/** 52 values as analysisResult, then: 52 pauses (share of blocks far below the typical level),
+ *  53 level jumps (share of neighbouring blocks differing by more than 6 dB: syllables), 54 seconds measured. */
+JNIEXPORT jfloatArray JNICALL Java_com_mymusic_cutter_FxNative_fileAnaEnd(JNIEnv *env, jclass, jlong h) {
+    auto *a = (FileAna *)(intptr_t)h;
+    float out[56] = {0};
+    if (a) {
+        std::memcpy(out, a->e.res, 52 * sizeof(float));
+        auto &b = a->blk;
+        if (b.size() > 20) {
+            std::vector<float> loud;
+            for (float x : b) if (x > 2e-4f) loud.push_back(x);
+            if (loud.size() > 10) {
+                std::vector<float> srt = loud; std::nth_element(srt.begin(), srt.begin() + srt.size() / 2, srt.end());
+                float med = srt[srt.size() / 2];
+                int pauses = 0, jumps = 0;
+                for (size_t i = 0; i < b.size(); i++) {
+                    if (b[i] < med * 0.18f) pauses++;
+                    if (i > 0) { float x = std::max(b[i], 1e-5f), y = std::max(b[i - 1], 1e-5f); if (std::fabs(20 * std::log10(x / y)) > 6) jumps++; }
+                }
+                out[52] = (float)pauses / b.size();
+                out[53] = (float)jumps / (b.size() - 1);
+            }
+        }
+        out[54] = (float)(b.size() * (double)FFTN / a->e.sr);
+        delete a;
+    }
+    jfloatArray r = env->NewFloatArray(56);
+    env->SetFloatArrayRegion(r, 0, 56, out);
+    return r;
 }
 
 JNIEXPORT jfloatArray JNICALL Java_com_mymusic_cutter_FxNative_meter(JNIEnv *env, jclass) {
