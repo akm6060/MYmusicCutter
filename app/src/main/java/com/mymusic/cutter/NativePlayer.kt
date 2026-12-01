@@ -716,7 +716,7 @@ class NativePlayer(
     @JavascriptInterface
     fun setSound(json: String) {
         val o = try { JSONObject(json) } catch (_: Exception) { return }
-        val p = FloatArray(67)
+        val p = FloatArray(68)
         val bands = o.optJSONArray("bands")
         for (i in 0 until 8) p[i] = (bands?.optDouble(i, 0.0) ?: 0.0).toFloat()
         val keys = arrayOf("bass", "clarity", "virtual", "hiss", "click", "hum", "rumble", "tube")
@@ -757,6 +757,7 @@ class NativePlayer(
         p[64] = o.optDouble("cbass", 0.0).toFloat().coerceIn(0f, 100f)   // classic bass boost
         p[65] = o.optDouble("viva", 0.0).toFloat().coerceIn(0f, 100f)   // ViVA 3D
         p[66] = if (o.optBoolean("mega", false)) 1f else 0f   // Mega bass
+        p[67] = o.optDouble("wowfix", 0.0).toFloat().coerceIn(0f, 100f)   // wow & flutter fix
         FxNative.setParams(p)
     }
 

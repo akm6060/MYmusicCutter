@@ -20,7 +20,8 @@
 
 namespace {
 
-constexpr int NPARAM = 67;   // 66 Mega bass (0/1, faded)
+constexpr int NPARAM = 68;   // 67 wow & flutter fix (0-100)
+// (earlier:) NPARAM was 67;   // 66 Mega bass (0/1, faded)
 // (earlier:) NPARAM was 66;   // 65 ViVA 3D stereo (0-100)
 // (earlier:) NPARAM was 65;   // 63 classic virtualizer strength (0-100), 64 classic bass boost strength (0-100)
 // (earlier:) NPARAM was 63;   // 57/58 loudness shelves (dB), 59 speaker-safe bass, 60 de-esser, 61 mono->stereo, 62 true-peak limiter;   // 56: lower edge of the bass boost range (Hz, 30 = no lower edge)
@@ -123,6 +124,127 @@ struct Delay {
     void clear() { std::fill(b.begin(), b.end(), 0.f); }
 };
 
+// ---- Wow & flutter fix
+// Tape decks that ran unevenly make every note of a recording waver together (wow: slow, 0.3-6 Hz;
+// flutter: faster). This follows the playing speed from the music itself: every 512 samples a
+// 4096-point spectrum is taken, the exact frequency of each clear partial (instruments and voice) is
+// found from its phase, and the median change of all partials from the previous frame gives how
+// much the whole sound sped up or slowed down. Slow musical changes are ignored (only movements
+// faster than about 0.1 Hz count), and the sound is read back from a short buffer at a speed that
+// cancels the waver. Single notes moving on their own (a singer's vibrato, a slide) do not move the
+// median, so they are left alone. Delay: about 70 ms.
+struct WowFix {
+    static constexpr int N = 4096, H = 512, NB = N / 2;
+    double sr = 48000;
+    std::vector<float> in, win, re, im, prevPh, prevF, buf;
+    std::vector<uint8_t> prevPk;
+    int inPos = 0, hopCount = 0, haveFrames = 0;
+    uint32_t bw = 0, bmask = 0;
+    double readOff = 0, cents = 0, centsLp = 0, rate = 1, rateTarget = 1, rateStep = 0;
+    std::vector<float> scratch;
+    void init(double rate_) {
+        sr = rate_; in.assign(N, 0.f); win.resize(N); re.assign(N, 0.f); im.assign(N, 0.f);
+        prevPh.assign(NB, 0.f); prevF.assign(NB, 0.f); prevPk.assign(NB, 0);
+        for (int i = 0; i < N; i++) win[i] = 0.5f - 0.5f * (float)std::cos(2 * M_PI * i / N);
+        uint32_t n = 1; while (n < (uint32_t)(N * 2 + 8)) n <<= 1; buf.assign(n * 2, 0.f); bmask = n - 1;
+        reset();
+    }
+    void reset() {
+        std::fill(in.begin(), in.end(), 0.f); std::fill(buf.begin(), buf.end(), 0.f);
+        std::fill(prevPk.begin(), prevPk.end(), 0); inPos = 0; hopCount = 0; haveFrames = 0; bw = 0;
+        readOff = 0; cents = 0; centsLp = 0; rate = 1; rateTarget = 1; rateStep = 0; hn = 0;
+    }
+    static float princarg(float p) { p = std::fmod(p + (float)M_PI, (float)(2 * M_PI)); if (p < 0) p += (float)(2 * M_PI); return p - (float)M_PI; }
+    void fft() {
+        for (int i = 1, j = 0; i < N; i++) { int bit = N >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { std::swap(re[i], re[j]); std::swap(im[i], im[j]); } }
+        for (int len = 2; len <= N; len <<= 1) {
+            double ang = -2 * M_PI / len; float wr = (float)std::cos(ang), wi = (float)std::sin(ang);
+            for (int i = 0; i < N; i += len) { float cr = 1, ci = 0;
+                for (int j = 0; j < len / 2; j++) { int a = i + j, b = i + j + len / 2;
+                    float xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
+                    re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+                    float t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } }
+    }
+    // one analysis frame: how many cents the whole sound moved since the last frame
+    void analyse() {
+        for (int i = 0; i < N; i++) { re[i] = in[(inPos + i) % N] * win[i]; im[i] = 0; }
+        fft();
+        const double binHz = sr / N;
+        const int k0 = std::max(2, (int)(250 / binHz)), k1 = std::min(NB - 2, (int)(6000 / binHz));
+        float mx = 1e-12f;
+        scratch.resize(NB);
+        for (int k = k0 - 1; k <= k1 + 1; k++) { scratch[k] = re[k] * re[k] + im[k] * im[k]; mx = std::max(mx, scratch[k]); }
+        std::vector<float> d; d.reserve(64);
+        std::vector<float> curF(NB, 0.f); std::vector<uint8_t> curPk(NB, 0);
+        for (int k = k0; k <= k1; k++) {
+            float ph = std::atan2(im[k], re[k]);
+            float exp_ = (float)(2 * M_PI * k * H / N);
+            float dev = princarg(ph - prevPh[k] - exp_);
+            prevPh[k] = ph;
+            float p = scratch[k];
+            if (!(p > scratch[k - 1] && p >= scratch[k + 1] && p > mx * 1e-3f)) continue;   // clear peaks only (-30 dB)
+            float f = (float)((k + dev * N / (2 * M_PI * H)) * binHz);
+            curF[k] = f; curPk[k] = 1;
+            // the same partial one frame earlier (same bin or a neighbour)
+            for (int q = -1; q <= 1; q++) {
+                int kk = k + q;
+                if (prevPk[kk] && prevF[kk] > 0 && f > 0) { float c = 1200.f * std::log2(f / prevF[kk]); if (std::fabs(c) < 40) d.push_back(c); break; }
+            }
+        }
+        prevF.swap(curF); prevPk.swap(curPk);
+        haveFrames++;
+        double step = 0;
+        if (d.size() >= 3 && haveFrames > 2) { std::nth_element(d.begin(), d.begin() + d.size() / 2, d.end()); step = d[d.size() / 2]; }
+        // speed deviation in cents: accumulated steps, slowly pulled back to 0 (ignores drifts slower than ~0.1 Hz)
+        const double hopRate = sr / H, leak = std::exp(-2 * M_PI * 0.1 / hopRate), lp = 1 - std::exp(-2 * M_PI * 12.0 / hopRate);
+        cents = cents * leak + step;
+        cents = std::max(-60.0, std::min(60.0, cents));
+        centsLp += (cents - centsLp) * lp;
+    }
+    // speed history: one value per hop, smoothed over 3 hops centred on its own time, so the
+    // correction lines up exactly with the sound it was measured on
+    static constexpr int HN = 64;
+    double hist[HN] = {0}, histT[HN] = {0}, sm[HN] = {0}; int hn = 0;
+    static constexpr int D = N / 2 + H / 2 + 2 * H;   // read delay (samples): ~69 ms at 48 kHz
+    double centsAt(double t) {
+        // newest smoothed value belongs to hop hn-2
+        int newest = hn - 2;
+        if (newest < 1) return 0;
+        int lo = std::max(1, newest - HN + 3);
+        if (t >= histT[newest % HN]) return sm[newest % HN];
+        for (int m = newest; m > lo; m--) {
+            double t1 = histT[m % HN], t0 = histT[(m - 1) % HN];
+            if (t >= t0) { double u = (t - t0) / std::max(1.0, t1 - t0); return sm[(m - 1) % HN] + (sm[m % HN] - sm[(m - 1) % HN]) * u; }
+        }
+        return sm[lo % HN];
+    }
+    // strength 0..1
+    void process(float *L, float *R, int n, float strength) {
+        for (int j = 0; j < n; j++) {
+            buf[(bw & bmask) * 2] = L[j]; buf[(bw & bmask) * 2 + 1] = R[j]; bw++;
+            in[inPos] = 0.5f * (L[j] + R[j]); inPos = (inPos + 1) % N;
+            if (++hopCount >= H) {
+                hopCount = 0; analyse();
+                hist[hn % HN] = cents; histT[hn % HN] = (double)bw - N / 2 - H / 2;
+                if (hn >= 2) { int m = hn - 1; sm[m % HN] = (hist[(m - 1) % HN] + 2 * hist[m % HN] + hist[(m + 1) % HN]) / 4; }
+                hn++;
+            }
+            double pos = (double)bw - 1 - D + readOff;   // fractional read position
+            double c = centsAt(pos) * strength;
+            readOff += std::pow(2.0, -c / 1200.0) - 1;
+            readOff = std::max(-(double)N * 0.3, std::min((double)N * 0.3, readOff));
+            double fl = std::floor(pos); float t = (float)(pos - fl); uint32_t i1 = (uint32_t)(int64_t)fl;
+            auto at = [&](uint32_t i, int ch) { return buf[(i & bmask) * 2 + ch]; };
+            for (int ch = 0; ch < 2; ch++) {   // Catmull-Rom between the 4 nearest samples
+                float y0 = at(i1 - 1, ch), y1 = at(i1, ch), y2 = at(i1 + 1, ch), y3 = at(i1 + 2, ch);
+                float v = y1 + 0.5f * t * (y2 - y0 + t * (2 * y0 - 5 * y1 + 4 * y2 - y3 + t * (3 * (y1 - y2) + y3 - y0)));
+                if (ch == 0) L[j] = v; else R[j] = v;
+            }
+        }
+    }
+};
+
+
 struct Comb {
     std::vector<float> b; int i = 0; float store = 0;
     void init(int n) { b.assign(std::max(1, n), 0.f); i = 0; store = 0; }
@@ -206,6 +328,7 @@ struct Engine {
     // early-reflection room fed from both channels, a gentle treble lift, and level compensation
     Biquad cvSideHp, cvRevLp, cvTreb; Delay cvDL, cvDR; Allpass cvApL, cvApR; double cvK = 0;
     int cvT1 = 0, cvT2 = 0, cvT3 = 0, cvT4 = 0;
+    WowFix wow; bool wowOn = false;
     // Mega bass (Sony style): about +9 dB around 60 Hz, broad and warm, with a high-pass at 25 Hz so
     // the boost does not go into inaudible rumble
     Biquad mbPk, mbHp; float mbDesigned = -1;
@@ -244,6 +367,7 @@ struct Engine {
         cvSideHp.highpass(sr, 150, -3.01); cvRevLp.lowpass(sr, 5000, -3.01);
         vvHp.highpass(sr, 200, -3.01); vvLp.lowpass(sr, 7000, -3.01); vvXlp.lowpass(sr, 3000, -3.01);
         vvT = std::max(1, (int)std::lround(0.00025 * sr)); vvD.init(vvT + 8);
+        wow.init(sr); wowOn = false;
         levAtt = std::exp(-1.0 / (0.008 * sr)); levRel = std::exp(-1.0 / (0.3 * sr)); levEnv = 0;
         L = std::max(16, (int)std::lround(sr * 0.005));
         lb0.assign(LN, 0.f); lb1.assign(LN, 0.f); req.assign(LN, 1.f); dq.assign(LN, 0.0); lh = lt = lw = 0; lg = 1;
@@ -288,6 +412,7 @@ struct Engine {
                          &m3Lp1, &m3Lp2, &m3Hp1, &m3Hp2, &m3Sub, &xfLp, &exHp, &exHp2, &exLp, &exOut, &exOut2,
                          &loudLo, &loudHi, &spHp1, &spHp2, &svLp1, &svLp2, &svHp1, &svHp2, &svTop, &dsHp, &p2sHp, &p2sLp};
         for (auto *b : all) b->reset();
+        wow.reset();
         p2sD.clear(); dsHi = dsAll = 0; dsG = 1; for (auto &h : tpH) for (auto &q : h) q = 0;
         for (auto &b : bands) b.reset();
         for (auto &b : eqx) b.reset();
@@ -597,6 +722,9 @@ struct Engine {
     }
 
     void processBlock(float *Lb, float *Rb, int n, bool limOn) {
+        // wow & flutter fix comes first: it steadies the speed before anything else listens to the sound
+        if (S[67] > 0.01f) { if (!wowOn) { wow.reset(); wowOn = true; } wow.process(Lb, Rb, n, S[67] / 100.f); }
+        else wowOn = false;
         float *ch[2] = {Lb, Rb};
         double pkIn = 0;
         for (int j = 0; j < n; j++) pkIn = std::max(pkIn, (double)std::max(std::fabs(Lb[j]), std::fabs(Rb[j])));

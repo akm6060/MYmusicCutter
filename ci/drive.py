@@ -105,7 +105,7 @@ adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "file:///s
 time.sleep(8)
 say("aac", js(STATE))
 # new studio effects on during playback: sound must keep running
-say("fx on", js("(()=>{[['tapenr',80],['bdec',50],['hfr',80],['bbe',60],['mach3',70],['viva',60],['exciter',50],['xfeed',60]].forEach(function(a){var e=document.querySelector('#audioEqPage input[data-k=\"'+a[0]+'\"]');e.value=a[1];e.dispatchEvent(new Event('input',{bubbles:true}))});var b=document.getElementById('cxPlay');if(b.textContent.indexOf('▶')>=0)b.click();return b.textContent})()"))
+say("fx on", js("(()=>{[['tapenr',80],['bdec',50],['hfr',80],['bbe',60],['mach3',70],['viva',60],['wowfix',80],['exciter',50],['xfeed',60]].forEach(function(a){var e=document.querySelector('#audioEqPage input[data-k=\"'+a[0]+'\"]');e.value=a[1];e.dispatchEvent(new Event('input',{bubbles:true}))});var b=document.getElementById('cxPlay');if(b.textContent.indexOf('▶')>=0)b.click();return b.textContent})()"))
 time.sleep(2); p1 = js("document.getElementById('cutterPos').textContent"); time.sleep(3); p2 = js("document.getElementById('cutterPos').textContent")
 say("fx playing", p1, "->", p2, js("document.getElementById('videoTitle').textContent"))
 say("equal volume", js("document.getElementById('audioEqVm').click();document.getElementById('audioEqVm').textContent"))
