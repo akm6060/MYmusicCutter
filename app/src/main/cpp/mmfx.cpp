@@ -20,7 +20,8 @@
 
 namespace {
 
-constexpr int NPARAM = 63;   // 57/58 loudness shelves (dB), 59 speaker-safe bass, 60 de-esser, 61 mono->stereo, 62 true-peak limiter;   // 56: lower edge of the bass boost range (Hz, 30 = no lower edge)
+constexpr int NPARAM = 65;   // 63 classic virtualizer strength (0-100), 64 classic bass boost strength (0-100)
+// (earlier:) NPARAM was 63;   // 57/58 loudness shelves (dB), 59 speaker-safe bass, 60 de-esser, 61 mono->stereo, 62 true-peak limiter;   // 56: lower edge of the bass boost range (Hz, 30 = no lower edge)
 // 0..7 bands, 8 bass, 9 clarity, 10 virtual, 11 hiss, 12 click, 13 hum, 14 rumble, 15 tube,
 // 16 warmth, 17 dialog, 18 width, 19 bassx, 20 level, 21 limiter on, 22 neutral,
 // 23 tape NR, 24 B-decode, 25 clarity HD, 26 wide 3D, 27 MP3 enhance, 28 Mach3 bass,
@@ -195,6 +196,14 @@ struct Engine {
     // virtualizer
     Delay vxL, vxR, vxSide; Biquad vxShadow, vxRear; Comb cbL[4], cbR[4]; Allpass apL[2], apR[2];
     int itd = 13, sideD = 720;
+    // classic Android effects (modelled on the AOSP bundle that phones like the Redmi 2 used)
+    // bass boost: 2nd-order high-pass protecting the speaker, a band-pass at 90 Hz (Q 1.4) added on top
+    // with up to +15 dB, and an automatic gain control that keeps the boosted bass from clipping
+    Biquad cbHp, cbBp; double cbAgc = 1, cbAgcA = 0, cbAgcR = 0, cbG = 0;
+    // virtualizer (headphone "concert sound"): stereo enhancer (side lifted above 150 Hz), a small
+    // early-reflection room fed from both channels, a gentle treble lift, and level compensation
+    Biquad cvSideHp, cvRevLp, cvTreb; Delay cvDL, cvDR; Allpass cvApL, cvApR; double cvK = 0;
+    int cvT1 = 0, cvT2 = 0, cvT3 = 0, cvT4 = 0;
     // leveler
     double levEnv = 0, levAtt = 0, levRel = 0;
     // limiter (port of the web worklet)
@@ -219,6 +228,11 @@ struct Engine {
         double sc = sr / 44100.0;
         for (int i = 0; i < 4; i++) { cbL[i].init((int)(cl[i] * sc)); cbR[i].init((int)((cl[i] + 23) * sc)); }
         for (int i = 0; i < 2; i++) { apL[i].init((int)(al[i] * sc)); apR[i].init((int)((al[i] + 23) * sc)); }
+        cbAgcA = 1 - std::exp(-1.0 / (0.015 * sr)); cbAgcR = 1 - std::exp(-1.0 / (1.2 * sr)); cbAgc = 1;
+        cvT1 = (int)std::lround(0.0074 * sr); cvT2 = (int)std::lround(0.0113 * sr); cvT3 = (int)std::lround(0.0157 * sr); cvT4 = (int)std::lround(0.0191 * sr);
+        cvDL.init(cvT4 + 8); cvDR.init(cvT4 + 8);
+        cvApL.init((int)std::lround(0.0051 * sr)); cvApR.init((int)std::lround(0.0067 * sr));
+        cvSideHp.highpass(sr, 150, -3.01); cvRevLp.lowpass(sr, 5000, -3.01);
         levAtt = std::exp(-1.0 / (0.008 * sr)); levRel = std::exp(-1.0 / (0.3 * sr)); levEnv = 0;
         L = std::max(16, (int)std::lround(sr * 0.005));
         lb0.assign(LN, 0.f); lb1.assign(LN, 0.f); req.assign(LN, 1.f); dq.assign(LN, 0.0); lh = lt = lw = 0; lg = 1;
@@ -282,6 +296,8 @@ struct Engine {
     }
 
     void design() {
+        if (S[64] > 0.01f) { cbHp.highpass(sr, 55, -3.01); cbBp.peaking(sr, 90, 1.0, 0); cbBpDesign(); }
+        if (S[63] > 0.01f) cvTreb.highshelf(sr, 3000, 3.0 * S[63] / 100.0);
         rumble.highpass(sr, 20 + S[14] * 1.25, 0.707);
         hum.peaking(sr, 50, 5, -0.24 * S[13]);
         bass.lowshelf(sr, S[34] > 1 ? S[34] : 100, S[8]);
@@ -476,7 +492,7 @@ struct Engine {
                 if (P55 != P[55]) { P55 = P[55]; if (P55 < 0.5f) hrTarget = 1; }
                 for (int i = 0; i < NPARAM; i++) {
                     if (i == 21 || i == 22 || i == 33 || i == 55) continue;
-                    if (i >= 59) { S[i] = P[i]; continue; }   // on/off switches
+                    if (i >= 59 && i <= 62) { S[i] = P[i]; continue; }   // on/off switches
                     S[i] += (P[i] - S[i]) * smoothK;
                     if (std::fabs(S[i] - P[i]) < 1e-3f) S[i] = P[i];
                     if (std::fabs(S[i] - C[i]) > 1e-3f) changed = true;
@@ -491,6 +507,12 @@ struct Engine {
         }
     }
 
+    // band-pass (constant 0 dB peak gain) at 90 Hz, Q 1, used by the classic bass boost
+    void cbBpDesign() {
+        double w = 2 * M_PI * 90 / sr, cs = std::cos(w), al = std::sin(w) / (2 * 1.4);
+        cbBp.norm(al, 0, -al, 1 + al, -2 * cs, 1 - al);
+        cbG = std::pow(10.0, 15.0 * S[64] / 100.0 / 20.0) - 1;   // strength 100 % = +15 dB, like Android's 1000
+    }
     void hfFft() {
         int n = HFN;
         for (int i = 1, j = 0; i < n; i++) {
@@ -804,6 +826,40 @@ struct Engine {
                 for (int i = 0; i < 2; i++) { ol = apL[i].run(ol); orr = apR[i].run(orr); }
                 float wl = fl * 1.05f + rs * 1.5f + ol * 1.1f, wr = fr * 1.05f - rs * 1.5f + orr * 1.1f;
                 Lb[j] = l * dry + wl * wet; Rb[j] = r * dry + wr * wet;
+            }
+        }
+        // classic bass boost (Android style)
+        if (S[64] > 0.01f) {
+            for (int j = 0; j < n; j++) {
+                float l = cbHp.run(Lb[j], 0), r = cbHp.run(Rb[j], 1);
+                float bl = cbBp.run(l, 0), br = cbBp.run(r, 1);
+                double g = cbG * cbAgc;
+                float ol = l + (float)(g * bl), orr = r + (float)(g * br);
+                // AGC: when the boosted bass would pass 0.9 the boost is turned down quickly, then let back slowly
+                double pk = std::max(std::fabs(ol), std::fabs(orr));
+                if (pk > 0.9 && cbG > 0) {
+                    double bpk = std::max(std::fabs(bl), std::fabs(br)) + 1e-9;
+                    double want = std::max(0.0, std::min(1.0, (0.9 - std::max(std::fabs(l), std::fabs(r))) / (cbG * bpk)));
+                    if (want < cbAgc) cbAgc += (want - cbAgc) * cbAgcA * 20;
+                } else cbAgc += (1 - cbAgc) * cbAgcR;
+                cbAgc = std::max(0.0, std::min(1.0, cbAgc));
+                Lb[j] = ol; Rb[j] = orr;
+            }
+        }
+        // classic virtualizer (Android "concert sound" style): wider stereo, a small room around the head
+        if (S[63] > 0.01f) {
+            const float k = S[63] / 100.f, sideG = 1.8f * k, rev = 0.32f * k, comp = (float)dbToGain(-2.5 * k);
+            for (int j = 0; j < n; j++) {
+                float l = Lb[j], r = Rb[j];
+                float m = 0.5f * (l + r), sd = 0.5f * (l - r);
+                sd += cvSideHp.run(sd, 0) * sideG;
+                cvDL.push(l); cvDR.push(r);
+                // early reflections: own side and the other side at different small delays, diffused and darkened
+                float el = 0.55f * cvDR.tap(cvT1) + 0.40f * cvDL.tap(cvT3) - 0.30f * cvDR.tap(cvT4);
+                float er = 0.55f * cvDL.tap(cvT2) + 0.40f * cvDR.tap(cvT4) - 0.30f * cvDL.tap(cvT3);
+                el = cvRevLp.run(cvApL.run(el), 0); er = cvRevLp.run(cvApR.run(er), 1);
+                float ol = (m + sd) + rev * el, orr = (m - sd) + rev * er;
+                Lb[j] = cvTreb.run(ol, 0) * comp; Rb[j] = cvTreb.run(orr, 1) * comp;
             }
         }
         // speaker-safe bass: the deep bass a phone speaker cannot play is turned into its overtones (2x, 4x the note,

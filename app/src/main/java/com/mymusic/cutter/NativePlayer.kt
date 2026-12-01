@@ -304,12 +304,6 @@ class NativePlayer(
         }
     }
 
-    private lateinit var androidFx: AndroidFx
-
-    /** Android's own Virtualizer and Bass Boost (below the 20-band equalizer on the sound page). */
-    @JavascriptInterface
-    fun setAndroidFx(json: String): String = if (::androidFx.isInitialized) androidFx.set(json) else "{}"
-
     // Set up after the listener above exists (Kotlin runs initialisers top to bottom).
     init {
         val renderers = object : DefaultRenderersFactory(activity) {
@@ -360,7 +354,6 @@ class NativePlayer(
         textureView.visibility = View.INVISIBLE
         installEffects()
         player.addListener(listener)
-        androidFx = AndroidFx(player)
         textureView.outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
                 outline.setRoundRect(0, 0, view.width, view.height, cornerPx)
@@ -723,7 +716,7 @@ class NativePlayer(
     @JavascriptInterface
     fun setSound(json: String) {
         val o = try { JSONObject(json) } catch (_: Exception) { return }
-        val p = FloatArray(63)
+        val p = FloatArray(65)
         val bands = o.optJSONArray("bands")
         for (i in 0 until 8) p[i] = (bands?.optDouble(i, 0.0) ?: 0.0).toFloat()
         val keys = arrayOf("bass", "clarity", "virtual", "hiss", "click", "hum", "rumble", "tube")
@@ -760,6 +753,8 @@ class NativePlayer(
         p[60] = if (o.optBoolean("deess", false)) 1f else 0f
         p[61] = if (o.optBoolean("m2s", false)) 1f else 0f
         p[62] = if (o.optBoolean("tpeak", false)) 1f else 0f
+        p[63] = o.optDouble("cvirt", 0.0).toFloat().coerceIn(0f, 100f)   // classic virtualizer
+        p[64] = o.optDouble("cbass", 0.0).toFloat().coerceIn(0f, 100f)   // classic bass boost
         FxNative.setParams(p)
     }
 
@@ -954,7 +949,6 @@ class NativePlayer(
         released = true
         thumbJob = -1
         main.removeCallbacksAndMessages(null)
-        try { androidFx.release() } catch (_: Exception) {}
         try { player.release() } catch (_: Exception) {}
         worker.shutdown()
     }
