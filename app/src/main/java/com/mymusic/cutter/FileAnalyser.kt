@@ -10,7 +10,7 @@ import org.json.JSONObject
 
 /**
  * Measures a whole song for the Auto enhancer: the file is decoded in the background (it need not be
- * playing) and every part of it goes through the sound engine's analysis. Files longer than 12 minutes
+ * playing) and every part of it goes through the sound engine's analysis. Files longer than 6 minutes
  * are measured at 16 places spread over their length.
  */
 object FileAnalyser {
@@ -42,7 +42,7 @@ object FileAnalyser {
                 h = FxNative.fileAnaBegin(rate, chans)
                 var isFloat = false
                 // long files: 16 pieces of 30 s spread over the length
-                val pieces = if (durUs > 12L * 60 * 1000000) 16 else 1
+                val pieces = if (durUs > 6L * 60 * 1000000) 16 else 1
                 val pieceUs = 30L * 1000000
                 var piece = 0
                 var pieceEnd = if (pieces > 1) pieceUs else Long.MAX_VALUE
@@ -110,7 +110,7 @@ object FileAnalyser {
                 try { codec?.release() } catch (_: Throwable) {}
                 try { ex.release() } catch (_: Throwable) {}
             }
-            if (job == my) done(out)
+            done(if (job == my) out else null)
         }.start()
     }
 }

@@ -2481,6 +2481,7 @@ html.light .lock-grip{border-color:#1b1838}
     if(typeof vmOn!=='undefined'&&p.vm!=null&&!!p.vm!==vmOn)el('audioEqVm').click();closePresetUi();eqRefreshUi();eqChanged();eqStatus('Preset “'+p.name+'” applied.')}
 
   function autoSongKey(){return curKey()}
+  function autoNextSong(){var it=list[current+1];if(!(current>=0&&it&&it.key))return null;var u=/^blob:|^https?:/.test(it.key)?'':it.key;return u?{k:it.key,uri:u}:null}
   function autoSongUri(){var u=urls[index];return typeof u==='string'&&!/^blob:/.test(u)?u:''}
   function autoSongName(){var it=list[current]||{};return it.name||(files[index]&&files[index].name)||''}
   function autoIsVideo(){return activeMedia===video}
@@ -2582,6 +2583,7 @@ html.light .lock-grip{border-color:#1b1838}
     function finish(d){if(my!==autoJob)return;autoBusy=false;
       if(!d||(d.frames||0)<3){eqRefreshUi();eqApply();eqStatus('No sound could be measured in this file.');return}
       var r=autoDesign(d,level,eqBeforeAuto||eqCopy(eqState));eqState=r.s;eqAutoLevel=level;eqRefreshUi();eqApply();
+    if(autoOpt.retune){var nx=autoNextSong();if(nx&&!anaMap[nx.k])setTimeout(function(){if(my===autoJob)getAnalysis(nx.k,nx.uri,function(){})},1500)}
       eqStatus((why==='song'?'Re-tuned for this '+(autoIsVideo()?'file':'song')+' — ':'')+'Auto enhancer '+(level===2?'FULL':'ON')+(d.whole?' (whole '+(autoIsVideo()?'file':'song')+' measured)':' (3 s heard)')+': '+r.text+'.'+(why==='song'?'':' Tap again for '+(level===1?'FULL':'OFF')+'.'))}
     getAnalysis(k,uri,function(d){if(my!==autoJob)return;
       if(d){finish(d);return}

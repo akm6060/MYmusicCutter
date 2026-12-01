@@ -7,6 +7,14 @@ log = open(f"{OUT}/drive.txt", "w")
 def say(*a):
     s = " ".join(str(x) for x in a); print(s); log.write(s + "\n"); log.flush()
 def adb(*a, **k): return subprocess.run(["adb", *a], capture_output=True, text=True, timeout=k.get("timeout", 60)).stdout
+
+def wait_js(expr, secs):
+    t0 = time.time()
+    while time.time() - t0 < secs:
+        if js(expr) is True: return round(time.time() - t0, 1)
+        time.sleep(1)
+    return None
+
 def shot(name):
     with open(f"{OUT}/{name}.png", "wb") as f:
         f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=60).stdout)
@@ -106,10 +114,11 @@ say("classic fx", js("[['afVs',80],['afBs',70]].forEach(function(a){var e=docume
 for k in range(3):
     time.sleep(2); say("meter", js("MYmusicNativePlayer.limiterMeter()"), js("document.getElementById('lvFill').style.width+' '+document.getElementById('lvFill').className+' | '+document.getElementById('lvHead').textContent+' | '+document.getElementById('lvLimTx').textContent+' | preamp '+document.getElementById('eqPreampOut').textContent"), js("document.getElementById('cutterPos').textContent"))
 js("document.getElementById('cxEq').click();'ok'"); time.sleep(1.5); shot("sound_page")
-say("auto on", js("document.getElementById('audioEqAuto').click();'ok'")); time.sleep(6)
+say("auto on", js("document.getElementById('audioEqAuto').click();'ok'"))
+say("whole file measured in s", wait_js("/measured|heard/.test(document.getElementById('audioEqStatus').textContent)", 60))
 say("auto on status", js("document.getElementById('audioEqAuto').textContent+' | '+document.getElementById('audioEqStatus').textContent"))
 js("document.getElementById('aoAll').click();'ok'"); time.sleep(4)
-say("auto full", js("document.getElementById('audioEqAuto').click();'ok'")); time.sleep(4)
+say("auto full", js("document.getElementById('audioEqAuto').click();'ok'")); time.sleep(2)
 say("auto full status", js("document.getElementById('audioEqAuto').textContent+' | '+document.getElementById('audioEqStatus').textContent+' | measured: '+Object.keys(JSON.parse(localStorage.getItem('mmAutoAna_v1')||'{}')).length+' | sent: '+(function(){var a=JSON.parse(localStorage.getItem('mmCutterSound_v2')).s;return 'mode '+a.mode+' viva '+a.viva+' width '+a.width})()"))
 time.sleep(3); say("full playing", js("document.getElementById('cutterPos').textContent"))
 say("auto off", js("document.getElementById('audioEqAuto').click();document.getElementById('audioEqAuto').textContent"))
