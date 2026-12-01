@@ -88,12 +88,6 @@ class Player(private val activity: MainActivity, private val webView: WebView) {
         }
     }
 
-    private lateinit var androidFx: AndroidFx
-
-    /** Android's own Virtualizer and Bass Boost (below the 20-band equalizer on the sound page). */
-    @JavascriptInterface
-    fun setAndroidFx(json: String): String = if (::androidFx.isInitialized) androidFx.set(json) else "{}"
-
     init {
         // sound renderer only (no picture parts): keeps the app small
         val renderers = RenderersFactory { handler, _, audioListener, _, _ ->
@@ -109,7 +103,6 @@ class Player(private val activity: MainActivity, private val webView: WebView) {
         player.setHandleAudioBecomingNoisy(true)
         player.setWakeMode(C.WAKE_MODE_LOCAL)
         player.addListener(listener)
-        androidFx = AndroidFx(player)
     }
 
     private fun uriOf(s: String): Uri? = try {
@@ -167,7 +160,7 @@ class Player(private val activity: MainActivity, private val webView: WebView) {
     @JavascriptInterface
     fun setSound(json: String) {
         val o = try { JSONObject(json) } catch (_: Exception) { return }
-        val p = FloatArray(63)
+        val p = FloatArray(65)
         val bands = o.optJSONArray("bands")
         for (i in 0 until 8) p[i] = (bands?.optDouble(i, 0.0) ?: 0.0).toFloat()
         val keys = arrayOf("bass", "clarity", "virtual", "hiss", "click", "hum", "rumble", "tube")
@@ -203,6 +196,8 @@ class Player(private val activity: MainActivity, private val webView: WebView) {
         p[60] = if (o.optBoolean("deess", false)) 1f else 0f
         p[61] = if (o.optBoolean("m2s", false)) 1f else 0f
         p[62] = if (o.optBoolean("tpeak", false)) 1f else 0f
+        p[63] = o.optDouble("cvirt", 0.0).toFloat().coerceIn(0f, 100f)   // classic virtualizer
+        p[64] = o.optDouble("cbass", 0.0).toFloat().coerceIn(0f, 100f)   // classic bass boost
         FxNative.setParams(p)
     }
 
@@ -362,5 +357,5 @@ class Player(private val activity: MainActivity, private val webView: WebView) {
         }.start()
     }
 
-    fun release() { released = true; main.removeCallbacksAndMessages(null); try { androidFx.release() } catch (_: Exception) {}; try { player.release() } catch (_: Exception) {} }
+    fun release() { released = true; main.removeCallbacksAndMessages(null); try { player.release() } catch (_: Exception) {} }
 }

@@ -280,10 +280,10 @@ input[type=range]:disabled{opacity:.55}
     </div>
 
     <div class="card">
-      <div class="ch"><h4>Android sound<small>the phone's own effects</small></h4></div>
-      <div class="afh"><b>Virtualizer<small>phone's 3D sound; on most phones only with earphones</small></b><button class="sw" id="afV" type="button" aria-label="Virtualizer"></button></div>
+      <div class="ch"><h4>Classic sound<small>Android-style, built in</small></h4></div>
+      <div class="afh"><b>Virtualizer<small>wider 3D sound like old Android phones (Redmi 2); speaker and earphones</small></b><button class="sw" id="afV" type="button" aria-label="Virtualizer"></button></div>
       <div class="afl"><span>Strength</span><input type="range" id="afVs" min="0" max="100" step="5" value="50"><output id="afVsO">50%</output></div>
-      <div class="afh"><b>Bass booster<small>phone's own bass boost</small></b><button class="sw" id="afB" type="button" aria-label="Bass booster"></button></div>
+      <div class="afh"><b>Bass booster<small>deep 90 Hz bass like old Android phones; up to +15 dB, never clips</small></b><button class="sw" id="afB" type="button" aria-label="Bass booster"></button></div>
       <div class="afl"><span>Strength</span><input type="range" id="afBs" min="0" max="100" step="5" value="50"><output id="afBsO">50%</output></div>
       <p class="afs" id="afSt"></p>
     </div>
@@ -557,8 +557,10 @@ function eqXPayload(){var d=eqX.loud?Math.max(0,Math.min(1,(0.7-xVol)/0.6)):0;re
 function eqXActive(x){return x.loudB>0||x.spk||x.deess||x.m2s}
 function eqSave(){clearTimeout(eqSaveTimer);eqSaveTimer=setTimeout(function(){ls(EQ_STORE,JSON.stringify({s:eqState,lim:eqLimiter,hr:eqHeadroom,x:eqX,auto:eqAutoLevel,before:eqBeforeAuto}))},250)}
 function eqLoad(){try{var o=JSON.parse(ls(EQ_STORE)||'null');if(!o||typeof o!=='object')return;eqState=eqCopy(o.s);eqLimiter=o.lim!==false;eqHeadroom=o.hr!==false;eqXSet(o.x);eqAutoLevel=[0,1,2].indexOf(o.auto)>=0?o.auto:0;eqBeforeAuto=o.before?eqCopy(o.before):null}catch(e){}}
-function eqApply(){var vg=vmOn?vmGain:0,xp=eqXPayload();
-  try{if(AS)AS.setSound(JSON.stringify(Object.assign({},eqState,xp,{bass:0,clarity:0,hiss:0,click:0,hum:0,rumble:0,eqMode:20,limiter:eqLimiter,headroom:eqHeadroom,vmGain:vg,neutral:eqIsNeutral()&&!vg&&!eqXActive(xp)})))}catch(e){}eqSave()}
+function afxV(){return typeof afx!=='undefined'&&afx&&afx.v?afx.vs:0}
+  function afxB(){return typeof afx!=='undefined'&&afx&&afx.b?afx.bs:0}
+  function eqApply(){var vg=vmOn?vmGain:0,xp=eqXPayload();
+  try{if(AS)AS.setSound(JSON.stringify(Object.assign({},eqState,xp,{bass:0,clarity:0,hiss:0,click:0,hum:0,rumble:0,eqMode:20,limiter:eqLimiter,headroom:eqHeadroom,vmGain:vg,cvirt:afxV(),cbass:afxB(),neutral:eqIsNeutral()&&!vg&&!eqXActive(xp)&&!afxV()&&!afxB()})))}catch(e){}eqSave()}
 function eqChanged(){eqApply();eqStatus(eqIsNeutral()?'All settings neutral: sound is untouched.':'Settings applied.')}
 
 // generic handle-only slider: only dragging the knob changes the value (fires the input's own events)
@@ -596,17 +598,15 @@ document.querySelectorAll('input[data-b]').forEach(function(inp){var i=+inp.getA
 function tieUi(){var b=el('eqTie');b.textContent=eqTie?'Tied':'Free';b.setAttribute('aria-pressed',eqTie?'true':'false')}
 el('eqTie').addEventListener('click',function(){eqTie=!eqTie;ls('asEqTie',eqTie?'1':'0');tieUi();eqStatus(eqTie?'Tied: moving a band also moves its neighbours, less and less the farther they are.':'Free: each band moves on its own. Double-tap a knob to set it to 0.')});
 
-  // ---- Android's own Virtualizer and Bass booster (work after the app's sound engine)
-  var AFX_KEY='mmAndroidFx',afx={v:false,vs:50,b:false,bs:50};
+  // ---- classic Android-style Virtualizer and Bass booster, built into the app's sound engine
+  var AFX_KEY='mmClassicFx',afx={v:false,vs:50,b:false,bs:50};
   try{var _a=JSON.parse(ls(AFX_KEY)||'null');if(_a)afx={v:!!_a.v,vs:+_a.vs||0,b:!!_a.b,bs:+_a.bs||0}}catch(e){}
   var afxRes={};
   function afxUi(){
     el('afV').setAttribute('aria-pressed',afx.v?'true':'false');el('afB').setAttribute('aria-pressed',afx.b?'true':'false');
     [['afVs','vs'],['afBs','bs']].forEach(function(p){var i=el(p[0]);i.value=afx[p[1]];hsPaint(i);el(p[0]+'O').textContent=afx[p[1]]+'%'});
-    var t=[];function tx(n,st){if(st==='none')t.push(n+' is not available on this phone');else if(st==='busy')t.push(n+' is held by another sound app (close it, or switch its effects off)')}
-    tx('Virtualizer',afxRes.virt);tx('Bass booster',afxRes.bass);
-    el('afSt').textContent=t.length?t.join('. ')+'.':(afx.v||afx.b?'Android effects on.':'')}
-  function afxSend(){ls(AFX_KEY,JSON.stringify(afx));try{if(AS)afxRes=JSON.parse(AS.setAndroidFx(JSON.stringify(afx)))||{}}catch(e){afxRes={}}afxUi()}
+    el('afSt').textContent=afx.v||afx.b?(afx.v&&afx.b?'Virtualizer and bass booster on.':afx.v?'Virtualizer on.':'Bass booster on.')+' Built into the app, so they work on every phone, on speaker and earphones.':''}
+  function afxSend(){ls(AFX_KEY,JSON.stringify(afx));eqApply();afxUi()}
   hsMake(el('afVs'),false,null);hsMake(el('afBs'),false,null);
   el('afV').addEventListener('click',function(){afx.v=!afx.v;afxSend()});
   el('afB').addEventListener('click',function(){afx.b=!afx.b;afxSend()});
