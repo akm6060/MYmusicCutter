@@ -160,7 +160,7 @@ class Player(private val activity: MainActivity, private val webView: WebView) {
     @JavascriptInterface
     fun setSound(json: String) {
         val o = try { JSONObject(json) } catch (_: Exception) { return }
-        val p = FloatArray(68)
+        val p = FloatArray(69)
         val bands = o.optJSONArray("bands")
         for (i in 0 until 8) p[i] = (bands?.optDouble(i, 0.0) ?: 0.0).toFloat()
         val keys = arrayOf("bass", "clarity", "virtual", "hiss", "click", "hum", "rumble", "tube")
@@ -201,6 +201,7 @@ class Player(private val activity: MainActivity, private val webView: WebView) {
         p[65] = o.optDouble("viva", 0.0).toFloat().coerceIn(0f, 100f)   // ViVA 3D
         p[66] = if (o.optBoolean("mega", false)) 1f else 0f   // Mega bass
         p[67] = o.optDouble("wowfix", 0.0).toFloat().coerceIn(0f, 100f)   // wow & flutter fix
+        p[68] = o.optDouble("deswirl", 0.0).toFloat().coerceIn(0f, 100f)   // de-swirl
         FxNative.setParams(p)
     }
 
