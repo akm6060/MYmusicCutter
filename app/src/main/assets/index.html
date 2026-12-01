@@ -200,6 +200,14 @@ input[type=range]:disabled{opacity:.55}
   .np{width:46%;margin-right:5px;align-self:flex-start}
   .pl{flex:1;margin-left:5px;height:calc(100% - 52px)}
 }
+.afl{display:grid;grid-template-columns:40% 1fr 38px;align-items:center;gap:0 6px;padding:3px 0}
+.afl span{font-size:12.5px;font-weight:600}
+.afl span small{display:block;color:var(--dim);font-size:9.5px;font-weight:400;line-height:1.2;margin-top:1px}
+.afl output{text-align:right;color:var(--or);font:700 11px ui-monospace,monospace}
+.afh{display:flex;align-items:center;gap:10px;padding:6px 0 0}
+.afh b{flex:1;font-size:13px}
+.afh small{display:block;font-weight:400;color:var(--dim);font-size:10px}
+.afs{color:var(--mu);font-size:11px;margin:6px 2px 0;min-height:14px}
 </style>
 </head>
 <body>
@@ -269,6 +277,15 @@ input[type=range]:disabled{opacity:.55}
       <div class="pls" id="eqPresetList" hidden></div>
       <div class="pre" id="preRow"><span>Preamp</span><input id="eqPreamp" type="range" min="-20" max="20" step="1" value="0"><output id="eqPreampOut">0 dB</output></div>
       <div class="bands" id="bands"></div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><h4>Android sound<small>the phone's own effects</small></h4></div>
+      <div class="afh"><b>Virtualizer<small>phone's 3D sound; on most phones only with earphones</small></b><button class="sw" id="afV" type="button" aria-label="Virtualizer"></button></div>
+      <div class="afl"><span>Strength</span><input type="range" id="afVs" min="0" max="100" step="5" value="50"><output id="afVsO">50%</output></div>
+      <div class="afh"><b>Bass booster<small>phone's own bass boost</small></b><button class="sw" id="afB" type="button" aria-label="Bass booster"></button></div>
+      <div class="afl"><span>Strength</span><input type="range" id="afBs" min="0" max="100" step="5" value="50"><output id="afBsO">50%</output></div>
+      <p class="afs" id="afSt"></p>
     </div>
 
     <div class="card">
@@ -578,6 +595,25 @@ document.querySelectorAll('input[data-b]').forEach(function(inp){var i=+inp.getA
   inp.addEventListener('input',function(){setBand(i,+inp.value)})});
 function tieUi(){var b=el('eqTie');b.textContent=eqTie?'Tied':'Free';b.setAttribute('aria-pressed',eqTie?'true':'false')}
 el('eqTie').addEventListener('click',function(){eqTie=!eqTie;ls('asEqTie',eqTie?'1':'0');tieUi();eqStatus(eqTie?'Tied: moving a band also moves its neighbours, less and less the farther they are.':'Free: each band moves on its own. Double-tap a knob to set it to 0.')});
+
+  // ---- Android's own Virtualizer and Bass booster (work after the app's sound engine)
+  var AFX_KEY='mmAndroidFx',afx={v:false,vs:50,b:false,bs:50};
+  try{var _a=JSON.parse(ls(AFX_KEY)||'null');if(_a)afx={v:!!_a.v,vs:+_a.vs||0,b:!!_a.b,bs:+_a.bs||0}}catch(e){}
+  var afxRes={};
+  function afxUi(){
+    el('afV').setAttribute('aria-pressed',afx.v?'true':'false');el('afB').setAttribute('aria-pressed',afx.b?'true':'false');
+    [['afVs','vs'],['afBs','bs']].forEach(function(p){var i=el(p[0]);i.value=afx[p[1]];hsPaint(i);el(p[0]+'O').textContent=afx[p[1]]+'%'});
+    var t=[];function tx(n,st){if(st==='none')t.push(n+' is not available on this phone');else if(st==='busy')t.push(n+' is held by another sound app (close it, or switch its effects off)')}
+    tx('Virtualizer',afxRes.virt);tx('Bass booster',afxRes.bass);
+    el('afSt').textContent=t.length?t.join('. ')+'.':(afx.v||afx.b?'Android effects on.':'')}
+  function afxSend(){ls(AFX_KEY,JSON.stringify(afx));try{if(AS)afxRes=JSON.parse(AS.setAndroidFx(JSON.stringify(afx)))||{}}catch(e){afxRes={}}afxUi()}
+  hsMake(el('afVs'),false,null);hsMake(el('afBs'),false,null);
+  el('afV').addEventListener('click',function(){afx.v=!afx.v;afxSend()});
+  el('afB').addEventListener('click',function(){afx.b=!afx.b;afxSend()});
+  el('afVs').addEventListener('input',function(){afx.vs=+el('afVs').value;el('afVsO').textContent=afx.vs+'%'});
+  el('afVs').addEventListener('change',afxSend);
+  el('afBs').addEventListener('input',function(){afx.bs=+el('afBs').value;el('afBsO').textContent=afx.bs+'%'});
+  el('afBs').addEventListener('change',afxSend);
 tieUi();
 
 // sliders
@@ -595,6 +631,7 @@ el('eqPreamp').addEventListener('input',function(){eqState.preamp=+el('eqPreamp'
 
 function eqRefreshUi(){
   for(var i=0;i<20;i++)bandPaint(i);
+  if(typeof afxUi==='function'&&el('afVs').__hs)afxUi();
   var pr=el('eqPreamp');pr.value=eqState.preamp;pr.disabled=eqHeadroom;rFill(pr);el('preRow').classList.toggle('auto',eqHeadroom);
   el('eqPreampOut').textContent=(eqState.preamp>0?'+':'')+eqState.preamp+' dB';
   document.querySelectorAll('.sl input').forEach(function(inp){var k=inp.getAttribute('data-k');inp.value=eqState[k];rFill(inp);el('o_'+k).textContent=eqState[k]+'%'});
@@ -605,7 +642,7 @@ function eqRefreshUi(){
   var ab2=el('eqAuto');ab2.textContent='✦ Auto enhancer: '+['OFF','ON','FULL'][eqAutoLevel];ab2.classList.toggle('on',eqAutoLevel===1);ab2.classList.toggle('full',eqAutoLevel===2);
   el('optDnd').setAttribute('aria-pressed',dndOn?'true':'false');el('optBanner').setAttribute('aria-pressed',bannerOn?'true':'false');
 }
-el('eqReset').addEventListener('click',function(){eqState=eqNeutral();eqAutoLevel=0;eqBeforeAuto=null;eqRefreshUi();eqApply();eqStatus('Reset to neutral: sound is untouched.')});
+el('eqReset').addEventListener('click',function(){eqState=eqNeutral();eqAutoLevel=0;eqBeforeAuto=null;afx.v=false;afx.b=false;afxSend();eqRefreshUi();eqApply();eqStatus('Reset to neutral: sound is untouched.')});
 el('eqLimiter').addEventListener('click',function(){eqLimiter=!eqLimiter;eqRefreshUi();eqApply();eqStatus(eqLimiter?'Limiter on: loud peaks cannot distort.':'Limiter off.')});
 el('eqHeadroom').addEventListener('click',function(){eqHeadroom=!eqHeadroom;eqRefreshUi();eqApply();eqStatus(eqHeadroom?'Auto headroom on: Preamp lowers itself by as much as your settings raise the peaks, so the limiter does not pump.':'Auto headroom off: Preamp is yours to set.')});
 var X_HELP={loud:['Loudness on: at low phone volume, bass and treble are lifted so quiet listening still sounds full.','Loudness off.'],
@@ -647,7 +684,7 @@ el('eqSaveBtn').addEventListener('click',function(){var open=el('eqSaveBox').hid
 el('eqSaveNo').addEventListener('click',closePresetUi);
 function doSave(){var name=el('eqSaveName').value.trim();if(!name){el('eqSaveName').focus();return}
   var a=presetsGet().filter(function(p){return p.name.toLowerCase()!==name.toLowerCase()});
-  a.unshift({name:name,at:Date.now(),eq:eqCopy(eqState),lim:eqLimiter,hr:eqHeadroom,x:Object.assign({},eqX),vm:vmOn,auto:eqAutoLevel,before:eqBeforeAuto?eqCopy(eqBeforeAuto):null});
+  a.unshift({name:name,at:Date.now(),eq:eqCopy(eqState),lim:eqLimiter,hr:eqHeadroom,x:Object.assign({},eqX),afx:Object.assign({},afx),vm:vmOn,auto:eqAutoLevel,before:eqBeforeAuto?eqCopy(eqBeforeAuto):null});
   presetsPut(a);closePresetUi();try{el('eqSaveName').blur()}catch(e){}eqStatus('Saved preset “'+name+'”.')}
 el('eqSaveOk').addEventListener('click',doSave);
 el('eqSaveName').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();doSave()}});
@@ -661,7 +698,7 @@ el('eqPresetBtn').addEventListener('click',function(){var box=el('eqPresetList')
       presetsPut(presetsGet().filter(function(q){return q.name!==p.name}));row.remove();if(!box.querySelector('.pr'))closePresetUi()});
     row.appendChild(go);row.appendChild(del);box.appendChild(row)});
   box.hidden=false;el('eqPresetBtn').setAttribute('aria-pressed','true')});
-function applyPreset(p){eqState=eqCopy(p.eq||{});eqLimiter=p.lim!==false;eqHeadroom=p.hr!==false;eqXSet(p.x);eqAutoLevel=[0,1,2].indexOf(p.auto)>=0?p.auto:0;eqBeforeAuto=eqAutoLevel&&p.before?eqCopy(p.before):null;
+function applyPreset(p){eqState=eqCopy(p.eq||{});eqLimiter=p.lim!==false;eqHeadroom=p.hr!==false;eqXSet(p.x);eqAutoLevel=[0,1,2].indexOf(p.auto)>=0?p.auto:0;eqBeforeAuto=eqAutoLevel&&p.before?eqCopy(p.before):null;if(p.afx){afx={v:!!p.afx.v,vs:+p.afx.vs||0,b:!!p.afx.b,bs:+p.afx.bs||0};afxSend()}
   vmSet(!!p.vm);closePresetUi();eqRefreshUi();eqChanged();eqStatus('Preset “'+p.name+'” applied.')}
 
 // ---- Auto enhancer: OFF -> ON (equalizer) -> FULL (also studio effects and surround) -> OFF.
@@ -754,7 +791,7 @@ window.__asBack=function(){if(el('snd').classList.contains('open')){if(!el('eqSa
 window.addEventListener('resize',function(){eqRefreshUi()});
 
 // ---- start
-eqLoad();repUi();render();showCur();paint();eqRefreshUi();eqApply();
+eqLoad();repUi();render();showCur();paint();eqRefreshUi();eqApply();setTimeout(afxSend,300);
 if(cur>=0){var sp=+ls('asPos')||0;pos=sp;dur=(list[cur]&&list[cur].d)||0;paint();scrollToCur()}
 if(!eqIsNeutral())eqStatus('Your saved sound settings are on.');
 })();

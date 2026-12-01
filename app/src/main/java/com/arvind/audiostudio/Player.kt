@@ -88,6 +88,12 @@ class Player(private val activity: MainActivity, private val webView: WebView) {
         }
     }
 
+    private lateinit var androidFx: AndroidFx
+
+    /** Android's own Virtualizer and Bass Boost (below the 20-band equalizer on the sound page). */
+    @JavascriptInterface
+    fun setAndroidFx(json: String): String = if (::androidFx.isInitialized) androidFx.set(json) else "{}"
+
     init {
         // sound renderer only (no picture parts): keeps the app small
         val renderers = RenderersFactory { handler, _, audioListener, _, _ ->
@@ -103,6 +109,7 @@ class Player(private val activity: MainActivity, private val webView: WebView) {
         player.setHandleAudioBecomingNoisy(true)
         player.setWakeMode(C.WAKE_MODE_LOCAL)
         player.addListener(listener)
+        androidFx = AndroidFx(player)
     }
 
     private fun uriOf(s: String): Uri? = try {
@@ -355,5 +362,5 @@ class Player(private val activity: MainActivity, private val webView: WebView) {
         }.start()
     }
 
-    fun release() { released = true; main.removeCallbacksAndMessages(null); try { player.release() } catch (_: Exception) {} }
+    fun release() { released = true; main.removeCallbacksAndMessages(null); try { androidFx.release() } catch (_: Exception) {}; try { player.release() } catch (_: Exception) {} }
 }
