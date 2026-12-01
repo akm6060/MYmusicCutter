@@ -2482,7 +2482,7 @@ html.light .lock-grip{border-color:#1b1838}
 
   function autoSongKey(){return curKey()}
   function autoNextSong(){var it=list[current+1];if(!(current>=0&&it&&it.key))return null;var u=/^blob:|^https?:/.test(it.key)?'':it.key;return u?{k:it.key,uri:u}:null}
-  function autoSongUri(){var u=urls[index];return typeof u==='string'&&!/^blob:/.test(u)?u:''}
+  function autoSongUri(){var f=files[index],u=(f&&f.__uri)||((current>=0&&list[current])?list[current].key:'')||'';return typeof u==='string'&&!/^blob:|^https?:/.test(u)?u:''}
   function autoSongName(){var it=list[current]||{};return it.name||(files[index]&&files[index].name)||''}
   function autoIsVideo(){return activeMedia===video}
   function autoHasMedia(){return !!(activeMedia&&activeMedia.src)}
@@ -2519,7 +2519,7 @@ html.light .lock-grip{border-color:#1b1838}
     var mid=((a[2]||0)+(a[3]||0)+(a[4]||0))/tot,low=((a[0]||0)+(a[1]||0))/tot,sc=0;
     if(mid>0.6)sc++;if(low<0.22)sc++;
     if(d.whole){if(d.pauses>0.08)sc++;if(d.jumps>0.12)sc++;return sc>=3}
-    return sc>=2&&mid>0.7;
+    return false;   // 3 s are too little to tell speech from music
   }
   function autoDesign(d,level,basis){
     var s=eqCopy(basis),n=d.frames,notes=[];
