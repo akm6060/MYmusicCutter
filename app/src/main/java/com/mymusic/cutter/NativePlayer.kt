@@ -304,6 +304,12 @@ class NativePlayer(
         }
     }
 
+    private lateinit var androidFx: AndroidFx
+
+    /** Android's own Virtualizer and Bass Boost (below the 20-band equalizer on the sound page). */
+    @JavascriptInterface
+    fun setAndroidFx(json: String): String = if (::androidFx.isInitialized) androidFx.set(json) else "{}"
+
     // Set up after the listener above exists (Kotlin runs initialisers top to bottom).
     init {
         val renderers = object : DefaultRenderersFactory(activity) {
@@ -354,6 +360,7 @@ class NativePlayer(
         textureView.visibility = View.INVISIBLE
         installEffects()
         player.addListener(listener)
+        androidFx = AndroidFx(player)
         textureView.outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
                 outline.setRoundRect(0, 0, view.width, view.height, cornerPx)
@@ -947,6 +954,7 @@ class NativePlayer(
         released = true
         thumbJob = -1
         main.removeCallbacksAndMessages(null)
+        try { androidFx.release() } catch (_: Exception) {}
         try { player.release() } catch (_: Exception) {}
         worker.shutdown()
     }

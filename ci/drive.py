@@ -102,6 +102,7 @@ time.sleep(2); p1 = js("document.getElementById('cutterPos').textContent"); time
 say("fx playing", p1, "->", p2, js("document.getElementById('videoTitle').textContent"))
 say("equal volume", js("document.getElementById('audioEqVm').click();document.getElementById('audioEqVm').textContent"))
 say("heavy bass", js("(()=>{[0,1,2,3].forEach(function(i){var e=document.querySelector('#audioEqPage input[data-b=\"'+i+'\"]');e.value=14;e.dispatchEvent(new Event('input',{bubbles:true}))});return document.getElementById('bo3').textContent})()"))
+say("android fx", js("document.getElementById('afV').click();document.getElementById('afB').click();document.getElementById('afSt').textContent+' | '+MYmusicNativePlayer.setAndroidFx(JSON.stringify({v:true,vs:80,b:true,bs:70}))"))
 for k in range(3):
     time.sleep(2); say("meter", js("MYmusicNativePlayer.limiterMeter()"), js("document.getElementById('lvFill').style.width+' '+document.getElementById('lvFill').className+' | '+document.getElementById('lvHead').textContent+' | '+document.getElementById('lvLimTx').textContent+' | preamp '+document.getElementById('eqPreampOut').textContent"), js("document.getElementById('cutterPos').textContent"))
 js("document.getElementById('cxEq').click();'ok'"); time.sleep(1.5); shot("sound_page")
