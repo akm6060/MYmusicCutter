@@ -20,7 +20,8 @@
 
 namespace {
 
-constexpr int NPARAM = 68;   // 67 wow & flutter fix (0-100)
+constexpr int NPARAM = 69;   // 68 de-swirl (0-100)
+// (earlier:) NPARAM was 68;   // 67 wow & flutter fix (0-100)
 // (earlier:) NPARAM was 67;   // 66 Mega bass (0/1, faded)
 // (earlier:) NPARAM was 66;   // 65 ViVA 3D stereo (0-100)
 // (earlier:) NPARAM was 65;   // 63 classic virtualizer strength (0-100), 64 classic bass boost strength (0-100)
@@ -122,6 +123,94 @@ struct Delay {
     inline void push(float x) { b[w & mask] = x; w++; }
     inline float tap(int d) const { return b[(w - 1 - d) & mask]; }
     void clear() { std::fill(b.begin(), b.end(), 0.f); }
+};
+
+// ---- De-swirl
+// Low-bit-rate MP3 / AAC keep switching small parts of the treble on and off from one moment to the
+// next; the ear hears that flicker as a watery "swirl" or tinkling "birdies". This takes 512-point
+// spectra every 128 samples and, above 2.5 kHz only, bridges the sudden drop-outs: when a steady tone
+// suddenly vanishes (more than 10 dB within 3 ms) it is carried on and let down over about 80 ms, so
+// the on-off flicker becomes a steady tone. Rising sounds, drum hits and natural decays are followed
+// exactly, so they stay crisp. Below 2.5 kHz the
+// sound is rebuilt exactly. Delay: about 11 ms.
+struct DeSwirl {
+    static constexpr int N = 512, H = 128, NB = N / 2 + 1;
+    double sr = 48000; int k0 = 53; float rel = 0.86f;
+    std::vector<float> win, inL, inR, outL, outR, re, im;
+    std::vector<float> env[2], phPrev[2], ph2[2], m1[2], m2[2]; std::vector<uint8_t> hole[2], stc[2];
+    int inPos = 0, hop = 0; uint32_t oW = 0, omask = 0;
+    void init(double rate) {
+        sr = rate; k0 = std::max(1, (int)std::lround(2500.0 / (sr / N)));
+        rel = (float)std::exp(-(double)H / sr / 0.080);
+        win.resize(N); for (int i = 0; i < N; i++) win[i] = (float)std::sqrt(0.5 - 0.5 * std::cos(2 * M_PI * i / N));
+        inL.assign(N, 0.f); inR.assign(N, 0.f); re.assign(N, 0.f); im.assign(N, 0.f);
+        uint32_t n = 1; while (n < (uint32_t)(N * 4)) n <<= 1; outL.assign(n, 0.f); outR.assign(n, 0.f); omask = n - 1;
+        for (int c = 0; c < 2; c++) { env[c].assign(NB, 0.f); phPrev[c].assign(NB, 0.f); ph2[c].assign(NB, 0.f); m1[c].assign(NB, 0.f); m2[c].assign(NB, 0.f); hole[c].assign(NB, 0); stc[c].assign(NB, 0); }
+        reset();
+    }
+    void reset() {
+        std::fill(inL.begin(), inL.end(), 0.f); std::fill(inR.begin(), inR.end(), 0.f);
+        std::fill(outL.begin(), outL.end(), 0.f); std::fill(outR.begin(), outR.end(), 0.f);
+        for (int c = 0; c < 2; c++) { std::fill(env[c].begin(), env[c].end(), 0.f); std::fill(phPrev[c].begin(), phPrev[c].end(), 0.f); std::fill(m1[c].begin(), m1[c].end(), 0.f); std::fill(m2[c].begin(), m2[c].end(), 0.f); std::fill(hole[c].begin(), hole[c].end(), 0); std::fill(stc[c].begin(), stc[c].end(), 0); std::fill(ph2[c].begin(), ph2[c].end(), 0.f); }
+        inPos = 0; hop = 0; oW = 0;
+    }
+    void fft(bool inv) {
+        for (int i = 1, j = 0; i < N; i++) { int bit = N >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { std::swap(re[i], re[j]); std::swap(im[i], im[j]); } }
+        for (int len = 2; len <= N; len <<= 1) {
+            double ang = (inv ? 2 : -2) * M_PI / len; float wr = (float)std::cos(ang), wi = (float)std::sin(ang);
+            for (int i = 0; i < N; i += len) { float cr = 1, ci = 0;
+                for (int j = 0; j < len / 2; j++) { int a = i + j, b = i + j + len / 2;
+                    float xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
+                    re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+                    float t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } }
+    }
+    void frame(float strength) {
+        for (int c = 0; c < 2; c++) {
+            const std::vector<float> &x = c ? inR : inL;
+            for (int i = 0; i < N; i++) { re[i] = x[(inPos + i) % N] * win[i]; im[i] = 0; }
+            fft(false);
+            for (int k = k0; k < NB; k++) {
+                const float cur = std::sqrt(re[k] * re[k] + im[k] * im[k]);
+                float &e = env[c][k]; uint8_t &h = hole[c][k], &st = stc[c][k];
+                float &dph = ph2[c][k];                      // measured phase step per hop: the tone's real frequency
+                const float p1 = m1[c][k];
+                float ph = std::atan2(im[k], re[k]);
+                if (h) {
+                    e *= rel;
+                    if (cur >= e * 0.7f || e < 1e-6f) { h = 0; st = 0; }   // the tone is back (or bridged long enough)
+                } else {
+                    const bool steadyNow = p1 > 1e-6f && cur > p1 * 0.6f && cur < p1 * 1.6f;
+                    if (st >= 2 && cur < p1 * 0.5f) { h = 1; e = p1 * rel; }        // a steady tone dropping away
+                    else { st = steadyNow ? (uint8_t)std::min(10, st + 1) : 0; if (cur > 1e-7f && p1 > 1e-7f) { float d = ph - phPrev[c][k]; d -= (float)(2 * M_PI) * std::floor((d + (float)M_PI) / (float)(2 * M_PI)); dph = d; } }
+                }
+                if (h) {   // bridge the gap: the tone carries on at its own frequency, slowly fading
+                    ph = phPrev[c][k] + dph;
+                    const float want = std::max(cur, e);
+                    const float tr = re[k], ti = im[k];
+                    re[k] = tr * (1 - strength) + want * std::cos(ph) * strength;
+                    im[k] = ti * (1 - strength) + want * std::sin(ph) * strength;
+                    m1[c][k] = std::max(cur, e);
+                } else m1[c][k] = cur;
+                phPrev[c][k] = ph;
+            }
+            for (int k = 1; k < NB - 1; k++) { re[N - k] = re[k]; im[N - k] = -im[k]; }
+            im[0] = 0; im[N / 2] = 0;
+            fft(true);
+            std::vector<float> &o = c ? outR : outL;
+            // sqrt-Hann in and out at 75 % overlap add up to 2, hence the 0.5
+            const uint32_t start = oW + 1;
+            for (int i = 0; i < N; i++) o[(start + i) & omask] += re[i] / N * win[i] * 0.5f;
+        }
+    }
+    void process(float *L, float *R, int n, float strength) {
+        for (int j = 0; j < n; j++) {
+            inL[inPos] = L[j]; inR[inPos] = R[j]; inPos = (inPos + 1) % N;
+            if (++hop >= H) { hop = 0; frame(strength); }
+            L[j] = outL[oW & omask]; R[j] = outR[oW & omask];   // output lags the input by N samples
+            outL[oW & omask] = 0; outR[oW & omask] = 0;
+            oW++;
+        }
+    }
 };
 
 // ---- Wow & flutter fix
@@ -329,6 +418,7 @@ struct Engine {
     Biquad cvSideHp, cvRevLp, cvTreb; Delay cvDL, cvDR; Allpass cvApL, cvApR; double cvK = 0;
     int cvT1 = 0, cvT2 = 0, cvT3 = 0, cvT4 = 0;
     WowFix wow; bool wowOn = false;
+    DeSwirl dsw; bool dswOn = false;
     // Mega bass (Sony style): about +9 dB around 60 Hz, broad and warm, with a high-pass at 25 Hz so
     // the boost does not go into inaudible rumble
     Biquad mbPk, mbHp; float mbDesigned = -1;
@@ -371,7 +461,7 @@ struct Engine {
         cvSideHp.highpass(sr, 150, -3.01); cvRevLp.lowpass(sr, 5000, -3.01);
         vvHp.highpass(sr, 200, -3.01); vvLp.lowpass(sr, 7000, -3.01); vvXlp.lowpass(sr, 3000, -3.01);
         vvT = std::max(1, (int)std::lround(0.00025 * sr)); vvD.init(vvT + 8);
-        wow.init(sr); wowOn = false;
+        wow.init(sr); wowOn = false; dsw.init(sr); dswOn = false;
         levAtt = std::exp(-1.0 / (0.008 * sr)); levRel = std::exp(-1.0 / (0.3 * sr)); levEnv = 0;
         lvSc.highpass(sr, 150, -3.01);
         lvMsA = 1 - std::exp(-1.0 / (0.040 * sr));                                   // loudness: 40 ms average
@@ -423,7 +513,7 @@ struct Engine {
                          &m3Lp1, &m3Lp2, &m3Hp1, &m3Hp2, &m3Sub, &xfLp, &exHp, &exHp2, &exLp, &exOut, &exOut2,
                          &loudLo, &loudHi, &spHp1, &spHp2, &svLp1, &svLp2, &svHp1, &svHp2, &svTop, &dsHp, &p2sHp, &p2sLp};
         for (auto *b : all) b->reset();
-        wow.reset();
+        wow.reset(); dsw.reset();
         p2sD.clear(); dsHi = dsAll = 0; dsG = 1; for (auto &h : tpH) for (auto &q : h) q = 0;
         for (auto &b : bands) b.reset();
         for (auto &b : eqx) b.reset();
@@ -736,6 +826,9 @@ struct Engine {
         // wow & flutter fix comes first: it steadies the speed before anything else listens to the sound
         if (S[67] > 0.01f) { if (!wowOn) { wow.reset(); wowOn = true; } wow.process(Lb, Rb, n, S[67] / 100.f); }
         else wowOn = false;
+        // de-swirl next, before MP3 enhance rebuilds the top treble on the calmer sound
+        if (S[68] > 0.01f) { if (!dswOn) { dsw.reset(); dswOn = true; } dsw.process(Lb, Rb, n, S[68] / 100.f); }
+        else dswOn = false;
         float *ch[2] = {Lb, Rb};
         double pkIn = 0;
         for (int j = 0; j < n; j++) pkIn = std::max(pkIn, (double)std::max(std::fabs(Lb[j]), std::fabs(Rb[j])));
