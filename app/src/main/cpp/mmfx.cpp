@@ -20,7 +20,8 @@
 
 namespace {
 
-constexpr int NPARAM = 65;   // 63 classic virtualizer strength (0-100), 64 classic bass boost strength (0-100)
+constexpr int NPARAM = 66;   // 65 ViVA 3D stereo (0-100)
+// (earlier:) NPARAM was 65;   // 63 classic virtualizer strength (0-100), 64 classic bass boost strength (0-100)
 // (earlier:) NPARAM was 63;   // 57/58 loudness shelves (dB), 59 speaker-safe bass, 60 de-esser, 61 mono->stereo, 62 true-peak limiter;   // 56: lower edge of the bass boost range (Hz, 30 = no lower edge)
 // 0..7 bands, 8 bass, 9 clarity, 10 virtual, 11 hiss, 12 click, 13 hum, 14 rumble, 15 tube,
 // 16 warmth, 17 dialog, 18 width, 19 bassx, 20 level, 21 limiter on, 22 neutral,
@@ -204,6 +205,10 @@ struct Engine {
     // early-reflection room fed from both channels, a gentle treble lift, and level compensation
     Biquad cvSideHp, cvRevLp, cvTreb; Delay cvDL, cvDR; Allpass cvApL, cvApR; double cvK = 0;
     int cvT1 = 0, cvT2 = 0, cvT3 = 0, cvT4 = 0;
+    // ViVA 3D (BBE-style stereo expansion): the side signal lifted in the 200 Hz - 7 kHz range, plus a
+    // little negative crosstalk (a fraction of a millisecond late) that throws the sound past the speakers;
+    // centred sound (voice) is not touched, mono recordings pass unchanged
+    Biquad vvHp, vvLp, vvXlp; Delay vvD; int vvT = 0;
     // leveler
     double levEnv = 0, levAtt = 0, levRel = 0;
     // limiter (port of the web worklet)
@@ -233,6 +238,8 @@ struct Engine {
         cvDL.init(cvT4 + 8); cvDR.init(cvT4 + 8);
         cvApL.init((int)std::lround(0.0051 * sr)); cvApR.init((int)std::lround(0.0067 * sr));
         cvSideHp.highpass(sr, 150, -3.01); cvRevLp.lowpass(sr, 5000, -3.01);
+        vvHp.highpass(sr, 200, -3.01); vvLp.lowpass(sr, 7000, -3.01); vvXlp.lowpass(sr, 3000, -3.01);
+        vvT = std::max(1, (int)std::lround(0.00025 * sr)); vvD.init(vvT + 8);
         levAtt = std::exp(-1.0 / (0.008 * sr)); levRel = std::exp(-1.0 / (0.3 * sr)); levEnv = 0;
         L = std::max(16, (int)std::lround(sr * 0.005));
         lb0.assign(LN, 0.f); lb1.assign(LN, 0.f); req.assign(LN, 1.f); dq.assign(LN, 0.0); lh = lt = lw = 0; lg = 1;
@@ -826,6 +833,17 @@ struct Engine {
                 for (int i = 0; i < 2; i++) { ol = apL[i].run(ol); orr = apR[i].run(orr); }
                 float wl = fl * 1.05f + rs * 1.5f + ol * 1.1f, wr = fr * 1.05f - rs * 1.5f + orr * 1.1f;
                 Lb[j] = l * dry + wl * wet; Rb[j] = r * dry + wr * wet;
+            }
+        }
+        // ViVA 3D
+        if (S[65] > 0.01f) {
+            const float k = S[65] / 100.f, lift = 1.6f * k, xt = 0.5f * k, comp = (float)dbToGain(-1.5 * k);
+            for (int j = 0; j < n; j++) {
+                float m = 0.5f * (Lb[j] + Rb[j]), sd = 0.5f * (Lb[j] - Rb[j]);
+                sd += vvLp.run(vvHp.run(sd, 0), 0) * lift;
+                vvD.push(sd);
+                sd += xt * vvXlp.run(vvD.tap(vvT), 0);
+                Lb[j] = m + sd * comp; Rb[j] = m - sd * comp;
             }
         }
         // classic bass boost (Android style)
