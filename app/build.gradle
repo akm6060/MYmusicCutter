@@ -11,8 +11,8 @@ android {
         applicationId "com.arvind.audiostudio"
         minSdk 23
         targetSdk 35
-        versionCode 5
-        versionName "2.3"
+        versionCode 6
+        versionName "2.4"
         ndk {
             abiFilters "arm64-v8a", "armeabi-v7a"   // every phone; x86 is only for the test emulator (see below)
         }
