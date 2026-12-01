@@ -3484,7 +3484,7 @@ html.light .lock-grip{border-color:#1b1838}
   [video,audioMedia].forEach(function(m){m.addEventListener('loadedmetadata',function(){if(m===activeMedia){setTimeout(vmForCurrent,200);if(typeof autoOnSong==='function')setTimeout(autoOnSong,300)}})});
   vmUi();
 
-  // ---- resume: long files (3 min and more) continue where they were left; the last file opens again at start
+  // ---- resume: when the app starts, the last file opens again and (if 3 min or longer) continues where it was left
   var resumeOn=true,POS_KEY='mmPos_v1',posMap={},posSaveAt=0,resumeHold=false;
   try{resumeOn=localStorage.getItem('mmResumeOn')!=='0';posMap=JSON.parse(localStorage.getItem(POS_KEY)||'{}')||{}}catch(e){}
   function resumeUi(){var o=document.querySelector('#mlSort option[value="opt-resume"]');if(o)o.textContent=(resumeOn?'✓ ':'')+'Resume last file & position'}
@@ -3499,13 +3499,15 @@ html.light .lock-grip{border-color:#1b1838}
     m.addEventListener('timeupdate',function(){if(m===activeMedia)posSave(false)});
     m.addEventListener('pause',function(){if(m===activeMedia)posSave(true)});
     m.addEventListener('loadedmetadata',function(){if(m!==activeMedia)return;var k=curKey();try{localStorage.setItem('mmLastKey',k)}catch(e){}
-      if(!resumeOn)return;var r=posMap[k],d=duration();
+      // a file chosen from the list or opened always starts at the beginning; only the last file,
+      // opened again by itself when the app starts, continues where it was left
+      if(!resumeOn||!resumeHold)return;var r=posMap[k],d=duration();
       if(r&&d>=180&&r.t>5&&r.t<d-15)setTimeout(function(){if(curKey()!==k)return;try{activeMedia.currentTime=r.t}catch(e){}note('Resumed at '+fmt(r.t)+' (where you left off).')},300);
     });
   });
   document.addEventListener('visibilitychange',function(){if(document.hidden)posSave(true)});
   el('mlSort').addEventListener('change',function(){if(el('mlSort').value!=='opt-resume')return;el('mlSort').value='';resumeOn=!resumeOn;try{localStorage.setItem('mmResumeOn',resumeOn?'1':'0')}catch(e){}resumeUi();
-    note(resumeOn?'Resume on: long files continue where you left off, and the last file opens again when the app starts.':'Resume off: files start from the beginning.')});
+    note(resumeOn?'Resume on: when the app starts, the last file opens again where you left it. Files you choose always start from the beginning.':'Resume off: the app starts empty, and every file starts from the beginning.')});
   resumeUi();
   // at start: open the last file again (paused) if nothing else was opened
   setTimeout(function(){

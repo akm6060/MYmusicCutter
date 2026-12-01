@@ -122,6 +122,7 @@ say("auto full", js("document.getElementById('audioEqAuto').click();'ok'")); tim
 say("auto full status", js("document.getElementById('audioEqAuto').textContent+' | '+document.getElementById('audioEqStatus').textContent+' | measured: '+Object.keys(JSON.parse(localStorage.getItem('mmAutoAna_v1')||'{}')).length+' | sent: '+(function(){var a=JSON.parse(localStorage.getItem('mmCutterSound_v2')).s;return 'mode '+a.mode+' viva '+a.viva+' width '+a.width})()"))
 time.sleep(3); say("full playing", js("document.getElementById('cutterPos').textContent"))
 say("auto off", js("document.getElementById('audioEqAuto').click();document.getElementById('audioEqAuto').textContent"))
+say("resume rule", js("(function(){var k=curKey?curKey():'';return 'resumeHold='+resumeHold+' saved='+JSON.stringify(posMap[k]||null)})()"))
 shot("sound_page2"); js("document.getElementById('audioEqBack').click();'ok'")
 time.sleep(12); say("eq status", js("document.getElementById('audioEqStatus').textContent"), js("document.getElementById('cutterPos').textContent"))
 say("songs", js("document.getElementById('findSongs').click();document.getElementById('spFind').click();'ok'"))
