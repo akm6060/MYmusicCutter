@@ -699,6 +699,7 @@ function applyPreset(p){eqState=eqCopy(p.eq||{});eqLimiter=p.lim!==false;eqHeadr
   vmSet(!!p.vm);closePresetUi();eqRefreshUi();eqChanged();eqStatus('Preset “'+p.name+'” applied.')}
 
 function autoSongKey(){var it=list[cur];return it?it.path:''}
+function autoNextSong(){var j=cur+1;if(j>=list.length)j=repeat==='all'?0:-1;var it=list[j];return it&&j!==cur?{k:it.path,uri:it.path}:null}
 function autoSongUri(){var it=list[cur];return it?it.path:''}
 function autoSongName(){var it=list[cur];return it?it.name:''}
 function autoIsVideo(){return false}
@@ -800,6 +801,7 @@ function autoRun(level,why){
   function finish(d){if(my!==autoJob)return;autoBusy=false;
     if(!d||(d.frames||0)<3){eqRefreshUi();eqApply();eqStatus('No sound could be measured in this file.');return}
     var r=autoDesign(d,level,eqBeforeAuto||eqCopy(eqState));eqState=r.s;eqAutoLevel=level;eqRefreshUi();eqApply();
+    if(autoOpt.retune){var nx=autoNextSong();if(nx&&!anaMap[nx.k])setTimeout(function(){if(my===autoJob)getAnalysis(nx.k,nx.uri,function(){})},1500)}
     eqStatus((why==='song'?'Re-tuned for this '+(autoIsVideo()?'file':'song')+' — ':'')+'Auto enhancer '+(level===2?'FULL':'ON')+(d.whole?' (whole '+(autoIsVideo()?'file':'song')+' measured)':' (3 s heard)')+': '+r.text+'.'+(why==='song'?'':' Tap again for '+(level===1?'FULL':'OFF')+'.'))}
   getAnalysis(k,uri,function(d){if(my!==autoJob)return;
     if(d){finish(d);return}

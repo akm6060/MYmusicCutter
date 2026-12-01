@@ -39,6 +39,13 @@ def js(expr):
             res = r.get("result", {})
             if "exceptionDetails" in res: return "EXC " + str(res["exceptionDetails"].get("exception", {}).get("description", ""))[:200]
             return res.get("result", {}).get("value")
+
+def wait_js(expr, secs):
+    t0 = time.time()
+    while time.time() - t0 < secs:
+        if js(expr) is True: return round(time.time() - t0, 1)
+        time.sleep(1)
+    return None
 pos = lambda: js("document.getElementById('tCur').textContent")
 state = lambda: js("document.body.classList.contains('playing')?'playing':'paused'")
 
@@ -69,10 +76,11 @@ say("toggles", js("[...document.querySelectorAll('.tg button')].map(b=>b.textCon
 say("band 100 Hz +8", js("(function(){var e=document.querySelector('input[data-b=\"3\"]');e.value=8;e.dispatchEvent(new Event('input',{bubbles:true}));return document.getElementById('bo3').textContent})()"))
 js("document.querySelector('#modes [data-mode=\"music\"]').click();'ok'")
 say("classic fx", js("[['afVs',80],['afBs',70]].forEach(function(a){var e=document.getElementById(a[0]);e.value=a[1];e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change'))});document.getElementById('afVsO').textContent+' '+document.getElementById('afBsO').textContent+' | '+localStorage.getItem('mmClassicFx')"))
-say("auto enhancer", js("document.getElementById('eqAuto').click();'ok'")); time.sleep(6)
+say("auto enhancer", js("document.getElementById('eqAuto').click();'ok'"))
+say("whole song measured in s", wait_js("/measured/.test(document.getElementById('eqStatus').textContent)", 60))
 say("auto", js("document.getElementById('eqAuto').textContent+' | '+document.getElementById('eqStatus').textContent"))
 js("document.getElementById('aoAll').click();'ok'"); time.sleep(1)
-js("document.getElementById('eqAuto').click();'ok'"); time.sleep(4)
+js("document.getElementById('eqAuto').click();'ok'"); time.sleep(2)
 say("auto full", js("document.getElementById('eqAuto').textContent+' | '+document.getElementById('eqStatus').textContent+' | measured: '+Object.keys(JSON.parse(localStorage.getItem('mmAutoAna_v1')||'{}')).length"))
 js("document.getElementById('eqVm').click();'ok'"); time.sleep(8)
 say("equal volume", js("document.getElementById('eqVm').textContent"), "| map:", js("localStorage.getItem('asVmGain_v1')"))
@@ -82,7 +90,7 @@ js("document.getElementById('sndBack').click();'ok'"); time.sleep(1)
 # repeat one + next
 js("document.getElementById('btnRepeat').click();'ok'"); say("repeat", js("document.getElementById('btnRepeat').getAttribute('aria-label')"))
 js("document.getElementById('btnNext').click();'ok'"); time.sleep(3); say("next ->", js("document.getElementById('npTitle').textContent"), state())
-time.sleep(4); say("retune on next song", js("document.getElementById('eqStatus').textContent"))
+say("retune on next song, s", wait_js("/Re-tuned/.test(document.getElementById('eqStatus').textContent)", 60), js("document.getElementById('eqStatus').textContent"))
 # background: home key, sound must keep going; notification present
 adb("shell", "input", "keyevent", "3"); time.sleep(2); a = pos(); time.sleep(4); b = pos()
 say("background", a, "->", b, "| notification:", "pkg=" + PKG in adb("shell", "dumpsys", "notification"))
