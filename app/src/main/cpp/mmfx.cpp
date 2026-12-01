@@ -338,6 +338,10 @@ struct Engine {
     Biquad vvHp, vvLp, vvXlp; Delay vvD; int vvT = 0;
     // leveler
     double levEnv = 0, levAtt = 0, levRel = 0;
+    // anti-pumping leveler: bass-free side chain, average (not peak) loudness, dual-speed recovery,
+    // gentle squeeze of loud parts and a gated lift of soft parts
+    Biquad lvSc; double lvMs = 0, lvMsA = 0, lvFast = 0, lvSlow = 0, lvUp = 0, lvGain = 0;
+    double lvFA = 0, lvFR = 0, lvSA = 0, lvSR = 0, lvUA = 0, lvGS = 0;
     // limiter (port of the web worklet)
     int L = 240; static constexpr int LN = 8192;
     std::vector<float> lb0, lb1, req; std::vector<double> dq; uint64_t lh = 0, lt = 0, lw = 0; double lg = 1, lRel = 0, lAtt = 0;
@@ -369,6 +373,13 @@ struct Engine {
         vvT = std::max(1, (int)std::lround(0.00025 * sr)); vvD.init(vvT + 8);
         wow.init(sr); wowOn = false;
         levAtt = std::exp(-1.0 / (0.008 * sr)); levRel = std::exp(-1.0 / (0.3 * sr)); levEnv = 0;
+        lvSc.highpass(sr, 150, -3.01);
+        lvMsA = 1 - std::exp(-1.0 / (0.040 * sr));                                   // loudness: 40 ms average
+        lvFA = 1 - std::exp(-1.0 / (0.030 * sr)); lvFR = 1 - std::exp(-1.0 / (0.25 * sr));   // quick part
+        lvSA = 1 - std::exp(-1.0 / (0.40 * sr)); lvSR = 1 - std::exp(-1.0 / (2.5 * sr));    // slow part
+        lvUA = 1 - std::exp(-1.0 / (1.2 * sr));                                       // lift of soft parts
+        lvGS = 1 - std::exp(-1.0 / (0.010 * sr));                                     // final de-zipper
+        lvMs = lvFast = lvSlow = lvUp = lvGain = 0;
         L = std::max(16, (int)std::lround(sr * 0.005));
         lb0.assign(LN, 0.f); lb1.assign(LN, 0.f); req.assign(LN, 1.f); dq.assign(LN, 0.0); lh = lt = lw = 0; lg = 1;
         lRel = std::exp(-1.0 / (0.08 * sr)); lAtt = std::exp(-4.0 / L); lHoldN = (int)(0.03 * sr); lActK = std::exp(-1.0 / sr);
@@ -423,7 +434,7 @@ struct Engine {
         for (auto &a : apL) std::fill(a.b.begin(), a.b.end(), 0.f);
         for (auto &a : apR) std::fill(a.b.begin(), a.b.end(), 0.f);
         std::fill(lb0.begin(), lb0.end(), 0.f); std::fill(lb1.begin(), lb1.end(), 0.f); std::fill(req.begin(), req.end(), 1.f);
-        lh = lt = lw = 0; lg = 1; lHold = 0; lAct = 0; levEnv = 0; tPrev[0] = tPrev[1] = 0; anPos = 0;
+        lh = lt = lw = 0; lg = 1; lHold = 0; lAct = 0; levEnv = 0; lvSc.reset(); lvMs = lvFast = lvSlow = lvUp = lvGain = 0; tPrev[0] = tPrev[1] = 0; anPos = 0;
         nrEnv = 0; nrFloor = 1e-3; nrG = 1; nrBlk = 0; nrN = 0; bdEnv = 0; bdG = 1; bbEnv = bbSlow = 0; bbG = 0; bbDesigned = -99;
         for (int c = 0; c < 2; c++) { if (!bbDL[c].b.empty()) bbDL[c].clear(); hfEnvS[c] = hfEnvG[c] = hfK[c] = 0; }
         m3Env = 0; m3G = 1;
@@ -1054,17 +1065,30 @@ struct Engine {
             const float g = (float)dbToGain(S[29]);
             for (int j = 0; j < n; j++) { Lb[j] *= g; Rb[j] *= g; }
         }
-        // volume leveler
+        // volume leveler (Audio compressor): evens out loud and soft parts without pumping.
+        // It decides from the sound above 150 Hz (bass drums do not push the song down), follows the
+        // average loudness over 40 ms instead of single peaks, recovers in two speeds (quick after a short
+        // burst, slow over 2.5 s after a long loud part) and lifts soft parts gently but never near-silence.
         if (S[20] > 0.01f) {
-            const double thr = -8 - S[20] * 0.24, ratio = 1.5 + S[20] * 0.045, knee = 10;
-            auto curve = [&](double over) { if (over <= -knee / 2) return 0.0; if (over >= knee / 2) return over * (1 / ratio - 1); return (1 / ratio - 1) * (over + knee / 2) * (over + knee / 2) / (2 * knee); };
-            const double makeup = S[20] / 100.0 * 8 - 0.6 * curve(-thr);
+            const double k = S[20] / 100.0, T = -20.0, R = 1 + 3.5 * k, maxUp = 16 * k, makeup = 4 * k;
             for (int j = 0; j < n; j++) {
-                double pk = std::max(std::fabs(Lb[j]), std::fabs(Rb[j]));
-                levEnv = pk > levEnv ? levAtt * levEnv + (1 - levAtt) * pk : levRel * levEnv + (1 - levRel) * pk;
-                double gr = curve(20 * std::log10(levEnv + 1e-9) - thr);
-                float g = (float)dbToGain(gr + makeup);
-                Lb[j] *= g; Rb[j] *= g;
+                double sc = lvSc.run(0.5f * (Lb[j] + Rb[j]), 0);
+                lvMs += (sc * sc - lvMs) * lvMsA;
+                double L = 10 * std::log10(lvMs + 1e-12) + 3;                 // average level, dBFS (sine-equivalent)
+                double over = L - T;
+                // soft knee 8 dB around the target
+                double want = over <= -4 ? 0 : over >= 4 ? over * (1 - 1 / R) : (1 - 1 / R) * (over + 4) * (over + 4) / 16;
+                lvFast += (want - lvFast) * (want > lvFast ? lvFA : lvFR);
+                lvSlow += (want - lvSlow) * (want > lvSlow ? lvSA : lvSR);
+                double red = std::max(lvSlow, 0.6 * lvFast + 0.4 * lvSlow);
+                // lift for soft parts: only between -55 and -20 dB, faded in above -55 so hiss and silence stay down
+                double up = 0;
+                if (L < T && L > -55) { up = std::min(maxUp, (T - L) * (1 - 1 / R) * 0.85); if (L < -45) up *= (L + 55) / 10; }
+                lvUp += (up - lvUp) * (up < lvUp ? lvFA : lvUA);   // lift comes slowly, goes at once when it gets loud
+                double g = -red + lvUp + makeup;
+                lvGain += (g - lvGain) * lvGS;
+                float gl = (float)dbToGain(lvGain);
+                Lb[j] *= gl; Rb[j] *= gl;
             }
         }
         gHrDb.store(P55 > 0.5f ? (float)(20 * std::log10(hrTarget + 1e-9)) : 0.f, std::memory_order_relaxed);
