@@ -737,7 +737,7 @@ function autoIsSpeech(d){
   var mid=((a[2]||0)+(a[3]||0)+(a[4]||0))/tot,low=((a[0]||0)+(a[1]||0))/tot,sc=0;
   if(mid>0.6)sc++;if(low<0.22)sc++;
   if(d.whole){if(d.pauses>0.08)sc++;if(d.jumps>0.12)sc++;return sc>=3}
-  return sc>=2&&mid>0.7;
+  return false;   // 3 s are too little to tell speech from music
 }
 function autoDesign(d,level,basis){
   var s=eqCopy(basis),n=d.frames,notes=[];
