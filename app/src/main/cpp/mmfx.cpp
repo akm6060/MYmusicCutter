@@ -20,7 +20,8 @@
 
 namespace {
 
-constexpr int NPARAM = 66;   // 65 ViVA 3D stereo (0-100)
+constexpr int NPARAM = 67;   // 66 Mega bass (0/1, faded)
+// (earlier:) NPARAM was 66;   // 65 ViVA 3D stereo (0-100)
 // (earlier:) NPARAM was 65;   // 63 classic virtualizer strength (0-100), 64 classic bass boost strength (0-100)
 // (earlier:) NPARAM was 63;   // 57/58 loudness shelves (dB), 59 speaker-safe bass, 60 de-esser, 61 mono->stereo, 62 true-peak limiter;   // 56: lower edge of the bass boost range (Hz, 30 = no lower edge)
 // 0..7 bands, 8 bass, 9 clarity, 10 virtual, 11 hiss, 12 click, 13 hum, 14 rumble, 15 tube,
@@ -205,6 +206,9 @@ struct Engine {
     // early-reflection room fed from both channels, a gentle treble lift, and level compensation
     Biquad cvSideHp, cvRevLp, cvTreb; Delay cvDL, cvDR; Allpass cvApL, cvApR; double cvK = 0;
     int cvT1 = 0, cvT2 = 0, cvT3 = 0, cvT4 = 0;
+    // Mega bass (Sony style): about +9 dB around 60 Hz, broad and warm, with a high-pass at 25 Hz so
+    // the boost does not go into inaudible rumble
+    Biquad mbPk, mbHp; float mbDesigned = -1;
     // ViVA 3D (BBE-style stereo expansion): the side signal lifted in the 200 Hz - 7 kHz range, plus a
     // little negative crosstalk (a fraction of a millisecond late) that throws the sound past the speakers;
     // centred sound (voice) is not touched, mono recordings pass unchanged
@@ -849,6 +853,11 @@ struct Engine {
                 float wl = fl * 1.05f + rs * 1.5f + ol * 1.1f, wr = fr * 1.05f - rs * 1.5f + orr * 1.1f;
                 Lb[j] = l * dry + wl * wet; Rb[j] = r * dry + wr * wet;
             }
+        }
+        // Mega bass
+        if (S[66] > 0.01f) {
+            if (std::fabs(S[66] - mbDesigned) > 0.02f) { mbPk.peaking(sr, 60, 0.8, 9.0 * S[66]); mbHp.highpass(sr, 25, -3.01); mbDesigned = S[66]; }
+            for (int j = 0; j < n; j++) { Lb[j] = mbPk.run(mbHp.run(Lb[j], 0), 0); Rb[j] = mbPk.run(mbHp.run(Rb[j], 1), 1); }
         }
         // ViVA 3D
         if (S[65] > 0.01f) {
