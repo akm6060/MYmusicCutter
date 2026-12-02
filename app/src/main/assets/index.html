@@ -2562,23 +2562,32 @@ html.light .lock-grip{border-color:#1b1838}
       s.mach3=speech?0:(lowDev<-6?40:(lowDev<-2?20:0));
       s.exciter=speech?0:(dull<-5&&cutoff>=12000?25:(s.hfr?15:0));
       s.xfeed=!speech&&!mono?(corr<0.4?50:corr<0.7?25:0):0;if(s.xfeed)notes.push('wide stereo eased for earphones');
-      if(speech){s.width=100;s.virtual=0;s.dialog=60;s.bassx=0;s.level=45;s.mode='voice'}
-      else{s.width=mono||corr<0.4?100:115;s.virtual=mono?0:15;s.dialog=0;s.bassx=s.mach3?0:10;s.level=dyn>20?25:10;if(rmsDb<-28)s.level+=10;s.mode='custom'}
+      // Surround (Atmos-style), each setting worked out from this song's measurements
+      var out='ear';try{if(NATIVE)out=NP.outputKind()}catch(e){}
+      var ear=out==='ear',r5=function(v){return Math.round(v/5)*5},cl=function(v,a,b){return Math.max(a,Math.min(b,v))};
+      var voiceDev=meanDev(1000,4000);   // how far the voice band sits below a balanced sound
+      var dlg=speech?cl(45-voiceDev*6,35,75):video?cl(20-voiceDev*5,10,50):(voiceDev<-2?cl(-voiceDev*5,0,25):0);
+      var wid=mono||speech?100:corr>0.9?140:corr>0.8?130:corr>0.65?120:corr>0.45?110:corr>0.3?100:90;   // narrow stereo is widened, very wide is narrowed
+      if(!ear&&!mono&&!speech)wid=Math.min(150,wid+10);   // phone speakers sit close together
+      var bx=speech?0:lowDev<-8?45:lowDev<-5?35:lowDev<-2?25:lowDev<1?10:0;if(!ear&&!speech)bx=Math.min(60,bx+10);if(s.mach3)bx=bx*0.5;if(video&&!speech)bx=Math.max(bx,20);
+      var lv=dyn>28?50:dyn>22?40:dyn>16?28:dyn>10?15:5;if(rmsDb<-28)lv+=10;if(speech)lv=Math.max(lv,35);if(video)lv+=10;if(!ear)lv+=5;lv=Math.min(80,lv);   // compressor from the loud-soft range
+      var vt=speech?0:ear?(mono?25:corr>0.85?30:corr>0.6?22:12):(mono?10:8);if(video&&!speech)vt+=ear?20:5;   // 3D surround
+      s.dialog=r5(dlg);s.width=r5(wid);s.bassx=r5(bx);s.level=r5(lv);s.virtual=r5(vt);s.mode='custom';
+      notes.push('surround: voice '+s.dialog+', width '+s.width+', bass '+s.bassx+', compressor '+s.level+', 3D '+s.virtual+(ear?'':' (speaker)'));
       s.viva=0;
       if(autoOpt.all){
-        // every control: surround (Atmos-style), ViVA, classic virtualizer and bass, and the extras
-        var out='ear';try{if(NATIVE)out=NP.outputKind()}catch(e){}
+        // every control: also ViVA 3D, the classic Virtualizer and Bass booster, and the extras
         xOut=out;
         eqLimiter=true;eqHeadroom=true;
         eqX.tpeak=true;eqX.loud=true;eqX.deess=speech||sib>3;eqX.m2s=!speech&&mono;eqX.spk=!speech&&out==='speaker';
-        if(speech){s.viva=0;afx.vs=0;afx.bs=0;s.mode='voice'}
-        else if(video){s.dialog=35;s.width=130;s.bassx=s.mach3?0:30;s.level=Math.max(s.level,35);s.virtual=out==='ear'?45:20;s.mode='movie';s.viva=mono?0:20;
-          afx.vs=out==='ear'?25:0;afx.bs=out==='ear'?(lowDev<-4?40:25):0;notes.push('movie surround')}
-        else{s.width=mono?100:(corr<0.4?100:125);s.virtual=out==='ear'?(mono?25:20):10;s.mode='music';
-          s.viva=mono?0:(corr<0.5?10:corr>0.9?30:20);
-          afx.vs=out==='ear'?(mono?35:20):0;afx.bs=out==='ear'?(lowDev<-6?45:lowDev<-2?30:15):0;notes.push('music surround')}
-        if(mono)notes.push('mono made stereo');
-        if(out==='speaker')notes.push('tuned for the phone speaker');
+        if(speech){afx.vs=0;afx.bs=0}
+        else{
+          s.viva=mono?0:r5(corr>0.9?30:corr>0.7?22:corr>0.5?15:corr>0.35?8:0)+(video?5:0);
+          afx.vs=ear?r5(mono?35:corr>0.85?25:corr>0.6?18:10)+(video?10:0):0;
+          afx.bs=ear?r5(lowDev<-8?45:lowDev<-5?35:lowDev<-2?25:12):0;if(s.mach3)afx.bs=r5(afx.bs*0.5);
+        }
+        if(mono&&!speech)notes.push('mono made stereo');
+        if(!speech)notes.push('ViVA '+s.viva+', classic 3D '+afx.vs+', classic bass '+afx.bs);
         try{ls(AFX_KEY,JSON.stringify(afx))}catch(e){}
       }
     }
