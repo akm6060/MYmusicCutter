@@ -117,7 +117,7 @@ js("document.getElementById('cxEq').click();'ok'"); time.sleep(1.5); shot("sound
 say("auto on", js("document.getElementById('audioEqAuto').click();'ok'"))
 say("whole file measured in s", wait_js("/measured|heard/.test(document.getElementById('audioEqStatus').textContent)", 60))
 say("auto on status", js("document.getElementById('audioEqAuto').textContent+' | '+document.getElementById('audioEqStatus').textContent"))
-js("document.getElementById('aoAll').click();'ok'"); time.sleep(4)
+js("document.getElementById('audioEqAuto').click();'ok'"); time.sleep(4)
 say("auto full", js("document.getElementById('audioEqAuto').click();'ok'")); time.sleep(2)
 say("auto full status", js("document.getElementById('audioEqAuto').textContent+' | '+document.getElementById('audioEqStatus').textContent+' | measured: '+Object.keys(JSON.parse(localStorage.getItem('mmAutoAna_v1')||'{}')).length+' | sent: '+(function(){var a=JSON.parse(localStorage.getItem('mmCutterSound_v2')).s;return 'mode '+a.mode+' viva '+a.viva+' width '+a.width})()"))
 time.sleep(3); say("full playing", js("document.getElementById('cutterPos').textContent"))
