@@ -2571,6 +2571,10 @@ html.light .lock-grip{border-color:#1b1838}
     var out='ear';try{if(NATIVE)out=NP.outputKind()}catch(e){}
     var ear=out==='ear',r5=function(v){return Math.round(v/5)*5},cl=function(v,a,b){return Math.max(a,Math.min(b,v))};
     eqLimiter=true;eqHeadroom=true;
+// locked sliders: their present values are taken as given, and the rest is designed around them
+var LK=function(k){return !!locks['k:'+k]},LKv=function(k){return +eqState[k]||0};
+var lockAf={vs:locks['af:vs']?afx.vs:null,bs:locks['af:bs']?afx.bs:null};
+var fixLocked=function(keys){keys.forEach(function(k){if(LK(k))s[k]=LKv(k)})};
     // ---- level 1: studio effects first, each pushed as far as the measured fault needs
     s.tapenr=tape?(hfEx>3?60:40):(hfEx>6&&floorDb>-16?30:hfEx>4&&floorDb>-20?15:0);if(s.tapenr)notes.push('tape hiss cleaned');
     s.bdec=tape&&devAt(10000)>4?40:0;
@@ -2582,6 +2586,14 @@ html.light .lock-grip{border-color:#1b1838}
     s.xfeed=!speech&&!mono&&ear?(corr<0.35?55:corr<0.55?35:corr<0.7?15:0):0;if(s.xfeed)notes.push('wide stereo eased for earphones');
     s.viva=speech||mono?0:r5(corr>0.9?35:corr>0.75?25:corr>0.55?15:corr>0.4?5:0)+(video?5:0);
     eqX.deess=speech||sib>3;eqX.m2s=!speech&&mono;eqX.tpeak=true;
+fixLocked(['tapenr','bdec','hfr','deswirl','bbe','mach3','exciter','xfeed','viva','wowfix']);
+if(lockAf.bs!=null&&!LK('mach3'))s.mach3=r5(s.mach3*Math.max(0,1-lockAf.bs/60));
+var lkLow=0,lkHigh=0;EQ_F20.forEach(function(f,i){if(!locks['b'+i])return;var v=+eqState.b20[i]||0;if(f<=160)lkLow=Math.max(lkLow,v);if(f>=4000)lkHigh=Math.max(lkHigh,v)});
+if(lkLow>0&&!LK('mach3'))s.mach3=r5(s.mach3*Math.max(0,1-lkLow/10));   // a locked EQ bass boost already gives part of the bass
+if(lkHigh>0){if(!LK('bbe'))s.bbe=r5(s.bbe*Math.max(0.3,1-lkHigh/10));if(!LK('exciter'))s.exciter=r5(s.exciter*Math.max(0,1-lkHigh/8))}   // ...and treble              // classic bass already locked in
+if(LK('dialog')&&LKv('dialog')>=40&&!LK('bbe'))s.bbe=r5(s.bbe*0.7);                          // voice already lifted by the locked dialogue slider
+if(LK('width')&&LKv('width')>=130&&!LK('viva'))s.viva=r5(s.viva*0.5);                        // locked wide stereo: less ViVA
+if(LK('virtual')&&LKv('virtual')>=30&&!LK('xfeed'))s.xfeed=r5(s.xfeed*0.6);
     if(mono&&!speech)notes.push('mono made stereo');
     notes.push('studio: clarity '+s.bbe+', Mach3 '+s.mach3+', ViVA '+s.viva+(s.exciter?', exciter '+s.exciter:'')+(s.deswirl?', de-swirl '+s.deswirl:''));
     // ---- level 2: + Atmos-style surround, each slider from the song
@@ -2593,6 +2605,12 @@ html.light .lock-grip{border-color:#1b1838}
       var lv=dyn>28?50:dyn>22?40:dyn>16?28:dyn>10?15:5;if(rmsDb<-28)lv+=10;if(speech)lv=Math.max(lv,35);if(video)lv+=10;if(!ear)lv+=5;lv=Math.min(80,lv);
       var vt=speech?0:ear?(mono?25:corr>0.85?30:corr>0.6?22:12):(mono?10:8);if(video&&!speech)vt+=ear?20:5;
       s.dialog=r5(dlg);s.width=r5(wid);s.bassx=r5(bx);s.level=r5(lv);s.virtual=r5(vt);s.mode='custom';
+  fixLocked(['dialog','width','bassx','level','virtual']);
+  if(lockAf.vs!=null&&!LK('virtual'))s.virtual=r5(Math.max(0,s.virtual-lockAf.vs/2));        // classic 3D already locked in
+  if(lockAf.bs!=null&&!LK('bassx'))s.bassx=r5(s.bassx*Math.max(0,1-lockAf.bs/60));
+  if(lkLow>0&&!LK('bassx'))s.bassx=r5(s.bassx*Math.max(0,1-lkLow/10));
+  if(LK('width')&&!LK('virtual')&&LKv('width')>=140)s.virtual=r5(s.virtual*0.7);
+  if(!LK('viva')&&s.width>=130&&s.viva>0&&LK('width'))s.viva=r5(s.viva*0.7);
       notes.push('Atmos: voice '+s.dialog+', width '+s.width+', bass '+s.bassx+', compressor '+s.level+', 3D '+s.virtual+(ear?'':' (speaker)'));
     }
     // ---- level 3: + equalizer (only what the effects did not correct), classic bass and virtualizer
@@ -2601,9 +2619,15 @@ html.light .lock-grip{border-color:#1b1838}
         if(f<=160&&(s.mach3||s.bassx)&&g>0)g*=0.4;            // bass already lifted by Mach3 / bass enhancer
         if(f>=4000&&(s.bbe||s.exciter||s.hfr)&&g>0)g*=0.5;    // treble already helped by Clarity / Exciter / MP3 enhance
         g=Math.max(-6,Math.min(f>=5000?4:6,g));if(f>cutoff*0.9)g=Math.min(g,0);if(speech&&f<=100)g=Math.min(g,-3);else if(speech&&f<250)g=Math.min(g,0);if(speech&&f>=5000)g=Math.min(g,2);return Math.round(g)});
+  (function(){var want=s.b20.slice();for(var i=0;i<20;i++)if(locks['b'+i])s.b20[i]=eqState.b20[i];
+    for(var j=0;j<20;j++){if(locks['b'+j])continue;var adj=0;
+      [-1,1].forEach(function(d){var i=j+d;if(i>=0&&i<20&&locks['b'+i])adj+=(s.b20[i]-want[i])*0.35});   // a locked neighbour already gives (or takes) part of this band
+      s.b20[j]=Math.max(-6,Math.min(6,Math.round(want[j]-adj)))}})();
       xOut=out;eqX.loud=true;eqX.spk=!speech&&out==='speaker';
       if(speech){afx.vs=0;afx.bs=0}
       else{afx.vs=ear?r5(mono?35:corr>0.85?25:corr>0.6?18:10)+(video?10:0):0;afx.bs=ear?r5(lowDev<-8?45:lowDev<-5?35:lowDev<-2?25:12):0;if(s.mach3)afx.bs=r5(afx.bs*0.5)}
+  if(lockAf.vs!=null)afx.vs=lockAf.vs;else if(s.virtual>=40)afx.vs=r5(afx.vs*0.6);   // locked surround 3D: less classic 3D
+  if(lockAf.bs!=null)afx.bs=lockAf.bs;else{var lowLift=(LK('bassx')?LKv('bassx'):0)+(LK('mach3')?LKv('mach3'):0);if(lowLift>=40)afx.bs=r5(afx.bs*0.5);if(lkLow>0)afx.bs=r5(afx.bs*Math.max(0,1-lkLow/10))}
       notes.push('EQ balanced'+(speech?'':', classic 3D '+afx.vs+', classic bass '+afx.bs));
     }
     return {s:s,speech:speech,text:(speech?'speech':'music')+(mono?', mono':'')+(lossy?', '+ext.toUpperCase():'')+(notes.length?' · '+notes.filter(function(x){return x!=='speech'}).join(' · '):'')};
