@@ -79,7 +79,7 @@ say("classic fx", js("[['afVs',80],['afBs',70]].forEach(function(a){var e=docume
 say("auto enhancer", js("document.getElementById('eqAuto').click();'ok'"))
 say("whole song measured in s", wait_js("/measured/.test(document.getElementById('eqStatus').textContent)", 60))
 say("auto", js("document.getElementById('eqAuto').textContent+' | '+document.getElementById('eqStatus').textContent"))
-js("document.getElementById('aoAll').click();'ok'"); time.sleep(1)
+js("document.getElementById('eqAuto').click();'ok'"); time.sleep(2)
 js("document.getElementById('eqAuto').click();'ok'"); time.sleep(2)
 say("auto full", js("document.getElementById('eqAuto').textContent+' | '+document.getElementById('eqStatus').textContent+' | measured: '+Object.keys(JSON.parse(localStorage.getItem('mmAutoAna_v1')||'{}')).length"))
 js("document.getElementById('eqVm').click();'ok'"); time.sleep(8)
