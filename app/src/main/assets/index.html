@@ -822,13 +822,13 @@ function songAfter(k,S){var a=songStarts[k]||[0];for(var i=0;i<a.length;i++)if(a
 function songPart(k,pos){var S=songAt(k,pos),N=songAfter(k,S);return {S:S,a:S,b:Math.min(S+ANA_SECS,N),N:N}}
 function partKey(k,p){return k+'|'+Math.round(p.a*1000)+'|'+(isFinite(p.b)?Math.round(p.b*1000):'end')}
 // one reading at a time: the file reader keeps only the newest job, so requests wait their turn
-var anaQ=[],anaCur=null;
-function anaNext(){if(anaCur||!anaQ.length)return;var j=anaQ.shift();if(segMap[j.sk]){anaNext();return}anaCur=j.sk;
+var anaQ=[],anaCur=null,anaCurLow=false;
+function anaNext(){if(anaCur||!anaQ.length)return;var j=anaQ.shift();if(segMap[j.sk]){anaNext();return}anaCur=j.sk;anaCurLow=!isFinite(j.b)&&j.a>0;
   try{AS.analyseRange(j.uri,j.sk,j.a*1000,isFinite(j.b)?j.b*1000:86400000)}catch(e){window.__asAna(j.sk,null)}}
 function getPart(k,uri,p,cb,urgent){var sk=partKey(k,p);if(segMap[sk]){cb(segMap[sk]);return}
   if(!(AS)||!uri||typeof AS.analyseRange!=='function'){cb(null);return}
   segFile[sk]=k;(anaWait[sk]=anaWait[sk]||[]).push(cb);if(anaWait[sk].length>1||anaCur===sk)return;
-  var j={sk:sk,uri:uri,a:p.a,b:p.b};anaQ=anaQ.filter(function(x){return x.sk!==sk});if(urgent)anaQ.unshift(j);else anaQ.push(j);if(anaQ.length>4)anaQ.length=4;anaNext()}
+  var j={sk:sk,uri:uri,a:p.a,b:p.b};anaQ=anaQ.filter(function(x){return x.sk!==sk});if(urgent){anaQ.unshift(j);if(anaCur&&anaCurLow)anaCur=null}else anaQ.push(j);if(anaQ.length>4)anaQ.length=4;anaNext()}
 window.__asAna=function(sk,d){var k=segFile[sk],ok=d&&d.frames>=3;
   if(d&&k!=null){if(d.songStart>=0)addStart(k,d.songStart/1000);if(d.splitAt>=0)addStart(k,d.splitAt/1000)}
   if(ok){segPut(sk,d);if(d.splitAt>=0){var q=sk.split('|'),t=Math.round(d.splitAt/100)/10;q[q.length-1]=String(Math.round(t*1000));segPut(q.join('|'),d)}}
