@@ -59,6 +59,7 @@ object FileAnalyser {
                 // silence watch, in 100 ms blocks
                 var blkSum = 0.0; var blkN = 0; var blkStartUs = -1L; var silentUs = 0L; var loudDb = -60.0
                 var soundFedUs = 0L; var splitAt = -1L; var songStart = -1L; var fedAny = false
+                var sBuf = ShortArray(0); var fBuf = FloatArray(0)
                 val info = MediaCodec.BufferInfo(); var inDone = false; var outDone = false
                 while (!outDone && job == my) {
                     while (!inDone) {
@@ -96,17 +97,22 @@ object FileAnalyser {
                                 if (!ranged) FxNative.fileAnaFeed(h, ob, info.offset, frames, isFloat)
                                 else {
                                     // walk the buffer in 100 ms blocks: find a new song, feed only this part's sound
-                                    val bb = ob.duplicate().order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                                    // copy the samples out in one go (reading them one by one is slow)
+                                    val ns = frames * chans
+                                    val bb = ob.duplicate().order(java.nio.ByteOrder.nativeOrder())
+                                    bb.limit(info.offset + frames * bpf); bb.position(info.offset)
+                                    if (isFloat) { if (fBuf.size < ns) fBuf = FloatArray(ns); bb.asFloatBuffer().get(fBuf, 0, ns) }
+                                    else { if (sBuf.size < ns) sBuf = ShortArray(ns); bb.asShortBuffer().get(sBuf, 0, ns) }
                                     val blk = maxOf(1, rate / 10); val usPerFrame = 1_000_000.0 / rate
                                     var feedFrom = -1; var stopAt = -1
                                     var f = 0
                                     while (f < frames) {
                                         val t = info.presentationTimeUs + (f * usPerFrame).toLong()
                                         if (blkStartUs < 0) blkStartUs = t
-                                        val o = info.offset + f * bpf
+                                        val o = f * chans
                                         var e = 0.0
                                         for (ch in 0 until chans) {
-                                            val v = if (isFloat) bb.getFloat(o + ch * 4).toDouble() else bb.getShort(o + ch * 2) / 32768.0
+                                            val v = if (isFloat) fBuf[o + ch].toDouble() else sBuf[o + ch] / 32768.0
                                             e += v * v
                                         }
                                         blkSum += e / chans; blkN++
