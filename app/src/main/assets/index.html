@@ -791,6 +791,7 @@ function autoSongKey(){var it=list[cur];return it?it.path:''}
 function autoPos(){return +pos||0}
 function autoNextSong(){var j=cur+1;if(j>=list.length)j=repeat==='all'?0:-1;var it=list[j];return it&&j!==cur?{k:it.path,uri:it.path}:null}
 function autoSongUri(){var it=list[cur];return it?it.path:''}
+window.__autoUri=autoSongUri;
 function autoSongName(){var it=list[cur];return it?it.name:''}
 function autoIsVideo(){return false}
 function autoHasMedia(){return loaded&&cur>=0}
