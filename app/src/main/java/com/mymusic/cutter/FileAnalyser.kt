@@ -12,6 +12,10 @@ import org.json.JSONObject
  * Measures a whole song for the Auto enhancer: the file is decoded in the background (it need not be
  * playing) and every part of it goes through the sound engine's analysis. Files longer than 6 minutes
  * are measured at 16 places spread over their length.
+ *
+ * A part (startMs..endMs) is read from 3 s before its start, so that a silence of more than 3 s can be
+ * seen: such a silence means a new song in the file. If the new song begins near the part's start, the
+ * measurement starts there (songStart); if it begins later, the measurement stops there (splitAt).
  */
 object FileAnalyser {
     @Volatile private var job = 0
@@ -50,7 +54,11 @@ object FileAnalyser {
                 var piece = 0
                 var pieceEnd = if (pieces > 1) pieceUs else Long.MAX_VALUE
                 if (pieces > 1) ex.seekTo(0, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
-                if (ranged) ex.seekTo(startMs * 1000, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+                val startUs = startMs * 1000
+                if (ranged) ex.seekTo(maxOf(0L, startUs - 3_000_000L), MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+                // silence watch, in 100 ms blocks
+                var blkSum = 0.0; var blkN = 0; var blkStartUs = -1L; var silentUs = 0L; var loudDb = -60.0
+                var soundFedUs = 0L; var splitAt = -1L; var songStart = -1L; var fedAny = false
                 val info = MediaCodec.BufferInfo(); var inDone = false; var outDone = false
                 while (!outDone && job == my) {
                     while (!inDone) {
@@ -83,10 +91,54 @@ object FileAnalyser {
                         } else if (oi >= 0) {
                             val ob = c.getOutputBuffer(oi)
                             if (ob != null && info.size > 0 && ob.isDirect) {
-                                val frames = info.size / ((if (isFloat) 4 else 2) * maxOf(1, chans))
-                                FxNative.fileAnaFeed(h, ob, info.offset, frames, isFloat)
+                                val bpf = (if (isFloat) 4 else 2) * maxOf(1, chans)
+                                val frames = info.size / bpf
+                                if (!ranged) FxNative.fileAnaFeed(h, ob, info.offset, frames, isFloat)
+                                else {
+                                    // walk the buffer in 100 ms blocks: find a new song, feed only this part's sound
+                                    val bb = ob.duplicate().order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                                    val blk = maxOf(1, rate / 10); val usPerFrame = 1_000_000.0 / rate
+                                    var feedFrom = -1; var stopAt = -1
+                                    var f = 0
+                                    while (f < frames) {
+                                        val t = info.presentationTimeUs + (f * usPerFrame).toLong()
+                                        if (blkStartUs < 0) blkStartUs = t
+                                        val o = info.offset + f * bpf
+                                        var e = 0.0
+                                        for (ch in 0 until chans) {
+                                            val v = if (isFloat) bb.getFloat(o + ch * 4).toDouble() else bb.getShort(o + ch * 2) / 32768.0
+                                            e += v * v
+                                        }
+                                        blkSum += e / chans; blkN++
+                                        if (t >= startUs && feedFrom < 0) feedFrom = f
+                                        if (blkN >= blk) {
+                                            val db = 10 * Math.log10(blkSum / blkN + 1e-12)
+                                            loudDb = if (db > loudDb) db else loudDb - 0.002
+                                            val silent = db < -50 || (db < -42 && db < loudDb - 32)
+                                            if (silent) silentUs += (blkN * usPerFrame).toLong()
+                                            else {
+                                                if (silentUs >= 3_000_000L) {   // sound after more than 3 s of silence: a new song
+                                                    if (blkStartUs >= startUs && soundFedUs >= 1_500_000L) { splitAt = blkStartUs; stopAt = f - blkN + 1; break }
+                                                    // the new song begins at (or just before) the part's start: measure from there
+                                                    songStart = blkStartUs; soundFedUs = 0L
+                                                    if (fedAny) { FxNative.fileAnaEnd(h); h = FxNative.fileAnaBegin(rate, chans); fedAny = false }
+                                                    feedFrom = maxOf(0, f - blkN + 1)
+                                                }
+                                                if (blkStartUs >= startUs) soundFedUs += (blkN * usPerFrame).toLong()
+                                                silentUs = 0L
+                                            }
+                                            blkSum = 0.0; blkN = 0; blkStartUs = -1L
+                                        }
+                                        f++
+                                    }
+                                    if (feedFrom >= 0) {
+                                        val end = if (stopAt >= 0) stopAt else frames
+                                        if (end > feedFrom) { FxNative.fileAnaFeed(h, ob, info.offset + feedFrom * bpf, end - feedFrom, isFloat); fedAny = true }
+                                    }
+                                }
                             }
                             c.releaseOutputBuffer(oi, false)
+                            if (splitAt >= 0) { outDone = true; break }   // the next song begins here: this part ends
                             if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) { outDone = true; break }
                         }
                         oi = c.dequeueOutputBuffer(info, 0)
@@ -104,7 +156,7 @@ object FileAnalyser {
                             .put("ll", r[45].toDouble()).put("rr", r[46].toDouble()).put("lr", r[47].toDouble())
                             .put("peak", r[48].toDouble()).put("minBlk", r[49].toDouble()).put("maxBlk", r[50].toDouble()).put("pow", r[51].toDouble())
                             .put("pauses", r[52].toDouble()).put("jumps", r[53].toDouble()).put("secs", r[54].toDouble())
-                            .put("whole", true)
+                            .put("whole", true).put("splitAt", if (splitAt >= 0) splitAt / 1000.0 else -1.0).put("songStart", if (songStart >= 0) songStart / 1000.0 else -1.0)
                             .toString()
                     }
                 }

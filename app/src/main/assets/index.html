@@ -2543,20 +2543,36 @@ html.light .lock-grip{border-color:var(--hlt,#1b1838)}
   // stereo / mono and width, loudness and loud-soft range, the noise floor, and speech (pauses, syllables).
   var autoCache=null;
   var AUTO_OPT_KEY='mmAutoOpts',autoOpt={retune:true,speech:true,all:false,seg:20};
-  try{var _o=JSON.parse(ls(AUTO_OPT_KEY)||'null');if(_o)autoOpt={retune:_o.retune!==false,speech:_o.speech!==false,all:!!_o.all,seg:[5,10,20,40].indexOf(_o.seg)>=0?_o.seg:20}}catch(e){}
+  try{var _o=JSON.parse(ls(AUTO_OPT_KEY)||'null');if(_o)autoOpt={retune:_o.retune!==false,speech:_o.speech!==false,all:!!_o.all,seg:[5,10,20,40,0].indexOf(_o.seg)>=0?_o.seg:20}}catch(e){}
   var ANA_KEY='mmAutoAna_v1',anaMap={};try{anaMap=JSON.parse(ls(ANA_KEY)||'{}')||{}}catch(e){anaMap={}}
   function r4(x){return typeof x==='number'?+x.toPrecision(4):x}
   function anaSave(k,d){var c={};Object.keys(d).forEach(function(q){var v=d[q];c[q]=Array.isArray(v)?v.map(r4):r4(v)});anaMap[k]=c;
     var ks=Object.keys(anaMap);while(ks.length>250){delete anaMap[ks.shift()]}try{ls(ANA_KEY,JSON.stringify(anaMap))}catch(e){}}
   var anaWait={};
-  var SEG=autoOpt.seg||20,segMap={},segKeys=[];
+  var SEG=autoOpt.seg===0?0:(autoOpt.seg||20),segMap={},segKeys=[],segFile={},songStarts={};
   function segPut(k,d){if(!segMap[k])segKeys.push(k);segMap[k]=d;while(segKeys.length>300)delete segMap[segKeys.shift()]}
-  // the part of the song from idx*20 s to (idx+1)*20 s, measured straight from the file ahead of playback
-  function getAnalysis(k,uri,cb,idx){var sk=k+'#'+SEG+'#'+(idx||0);if(segMap[sk]){cb(segMap[sk]);return}
+  // songs inside one file: a new song starts after more than 3 s of silence (found while the file is read ahead)
+  function addStart(k,t){var a=songStarts[k]||(songStarts[k]=[0]);t=Math.round(t*10)/10;if(a.some(function(x){return Math.abs(x-t)<1}))return;a.push(t);a.sort(function(x,y){return x-y})}
+  function songAt(k,pos){var a=songStarts[k]||[0],S=0;a.forEach(function(x){if(x<=pos+0.05)S=x});return S}
+  function songAfter(k,S){var a=songStarts[k]||[0];for(var i=0;i<a.length;i++)if(a[i]>S+0.5)return a[i];return Infinity}
+  // the part that holds playback position pos: SEG seconds from the start of its song (Full song: the whole song)
+  function partAt(k,pos){var S=songAt(k,pos),N=songAfter(k,S),idx=SEG?Math.max(0,Math.floor((pos-S)/SEG)):0,a=S+idx*SEG,b=SEG?Math.min(a+SEG,N):N;
+    return {S:S,idx:idx,a:a,b:b,N:N}}
+  function partAfter(k,p){if(p.b>=p.N)return isFinite(p.N)?{S:p.N,idx:0,a:p.N,b:SEG?Math.min(p.N+SEG,songAfter(k,p.N)):songAfter(k,p.N),N:songAfter(k,p.N)}:null;
+    return {S:p.S,idx:p.idx+1,a:p.b,b:Math.min(p.b+SEG,p.N),N:p.N}}
+  function partKey(k,p){return k+'|'+SEG+'|'+Math.round(p.a*1000)+'|'+(isFinite(p.b)?Math.round(p.b*1000):'end')}
+  // one measurement at a time: the file reader keeps only the newest job, so requests wait their turn
+  var anaQ=[],anaCur=null;
+  function anaNext(){if(anaCur||!anaQ.length)return;var j=anaQ.shift();if(segMap[j.sk]){anaNext();return}anaCur=j.sk;
+    try{NP.analyseRange(j.uri,j.sk,j.a*1000,isFinite(j.b)?j.b*1000:86400000)}catch(e){window.__asAna(j.sk,null)}}
+  function getPart(k,uri,p,cb,urgent){var sk=partKey(k,p);if(segMap[sk]){cb(segMap[sk]);return}
     if(!(NATIVE)||!uri||typeof NP.analyseRange!=='function'){cb(null);return}
-    (anaWait[sk]=anaWait[sk]||[]).push(cb);if(anaWait[sk].length>1)return;
-    try{NP.analyseRange(uri,sk,(idx||0)*SEG*1000,((idx||0)+1)*SEG*1000)}catch(e){var w=anaWait[sk];delete anaWait[sk];w.forEach(function(f){f(null)})}}
-  window.__asAna=function(k,d){var w=anaWait[k]||[];delete anaWait[k];var ok=d&&d.frames>=3;if(ok)segPut(k,d);w.forEach(function(f){f(ok?d:null)})};
+    segFile[sk]=k;(anaWait[sk]=anaWait[sk]||[]).push(cb);if(anaWait[sk].length>1||anaCur===sk)return;
+    var j={sk:sk,uri:uri,a:p.a,b:p.b};anaQ=anaQ.filter(function(x){return x.sk!==sk});if(urgent)anaQ.unshift(j);else anaQ.push(j);if(anaQ.length>4)anaQ.length=4;anaNext()}
+  window.__asAna=function(sk,d){var k=segFile[sk],ok=d&&d.frames>=3;
+    if(d&&k!=null){if(d.songStart>=0)addStart(k,d.songStart/1000);if(d.splitAt>=0)addStart(k,d.splitAt/1000)}
+    if(ok){segPut(sk,d);if(d.splitAt>=0){var q=sk.split('|'),t=Math.round(d.splitAt/100)/10;q[q.length-1]=String(Math.round(t*1000));segPut(q.join('|'),d)}}var w=anaWait[sk]||[];delete anaWait[sk];if(anaCur===sk)anaCur=null;
+    w.forEach(function(f){f(ok?d:null)});anaNext()};
   function autoKey(){return autoSongKey()}
   function autoListen(cb){
     var btn=el('audioEqAuto');eqAnalysing=true;btn.disabled=true;eqStatus('This file cannot be read ahead, so listening while it plays… (3 s)');
@@ -2660,41 +2676,56 @@ if(LK('virtual')&&LKv('virtual')>=30&&!LK('xfeed'))s.xfeed=r5(s.xfeed*0.6);
     }
     return {s:s,speech:speech,text:(speech?'speech':'music')+(mono?', mono':'')+(lossy?', '+ext.toUpperCase():'')+(notes.length?' · '+notes.filter(function(x){return x!=='speech'}).join(' · '):'')};
   }
-  function segW(){return {5:.3,10:.4,20:.5,40:.6}[SEG]||.5}
-var autoJob=0,autoBusy=false,autoSeg=-1,autoSegKey='',autoFails=0;
-  var BLEND_KEYS=['tapenr','bdec','hfr','deswirl','bbe','mach3','exciter','xfeed','viva','dialog','width','bassx','level','virtual'];
+  // what the sound is like, in a few numbers, to compare one part with the part the settings were made for
+  function autoFeat(d){var n=d.frames||1,fc=[],dens=[];for(var b=0;b<32;b++){fc.push(30*Math.pow(16000/30,(b+0.5)/32));dens.push(10*Math.log10(((d.b32&&d.b32[b])||0)/n+1e-20))}
+    var refB=[];for(b=0;b<32;b++)if(fc[b]>=250&&fc[b]<=2500)refB.push(dens[b]);var ref=refB.reduce(function(x,y){return x+y},0)/refB.length;
+    function band(f0,f1){var t=0,c=0;fc.forEach(function(f,i){if(f>=f0&&f<f1){t+=dens[i]-ref;c++}});return c?t/c:0}
+    var corr=d.ll>0&&d.rr>0?d.lr/Math.sqrt(d.ll*d.rr):0.6;
+    return {bands:[band(30,90),band(90,250),band(2500,5000),band(5000,9000),band(9000,16000)],
+      rms:20*Math.log10((d.rmsAcc||0)/n+1e-9),corr:corr,speech:autoIsSpeech(d)}}
+  var BAND_NAMES=['deep bass','bass','presence','treble','top treble'];
+  // a significant change: a band moved 3 dB or more, loudness 6 dB, stereo width clearly, or speech ↔ music
+  function autoChange(d0,d1){if(!d0)return 'first part';var a=autoFeat(d0),b=autoFeat(d1),why=[];
+    a.bands.forEach(function(v,i){var x=b.bands[i]-v;if(Math.abs(x)>=3)why.push(BAND_NAMES[i]+(x>0?' up ':' down ')+Math.abs(x).toFixed(0)+' dB')});
+    if(Math.abs(b.rms-a.rms)>=6)why.push(b.rms>a.rms?'louder':'softer');
+    if(Math.abs(b.corr-a.corr)>=0.15)why.push(b.corr>a.corr?'narrower stereo':'wider stereo');
+    if(autoOpt.speech&&a.speech!==b.speech)why.push(b.speech?'speech':'music');
+    return why.join(', ')}
+  var autoJob=0,autoBusy=false,autoPartA=-1,autoSongS=-1,autoSegKey='',autoBase=null;
+  function partText(p){return SEG?'part '+(p.idx+1)+' ('+fmtT(p.a)+'–'+fmtT(isFinite(p.b)?p.b:p.a+SEG)+')':'whole song ('+fmtT(p.S)+(isFinite(p.N)?'–'+fmtT(p.N):' to end')+')'}
   function autoRun(level,why){
     var k=autoSongKey(),uri=autoSongUri();if(!k){eqStatus('Choose a file first.');return}
-    var idx=Math.max(0,Math.floor(autoPos()/SEG)),my=++autoJob;autoBusy=true;
-    if(why!=='seg'&&!segMap[k+'#'+idx])eqStatus('Listening ahead (next '+SEG+' s)…');
+    var p=partAt(k,autoPos()),my=++autoJob;autoBusy=true;
+    if(why!=='seg'&&!segMap[partKey(k,p)])eqStatus(SEG?'Listening ahead (next '+SEG+' s)…':'Listening to the whole song (start to end)…');
     function finish(d,heard){if(my!==autoJob)return;autoBusy=false;
-      if(!d||(d.frames||0)<3){if(why!=='seg'){eqRefreshUi();eqApply();eqStatus('No sound could be measured here.')}return}
-      var keepAf=Object.assign({},afx),keepS=eqCopy(eqState),prevAf=Object.assign({},afx);
-      var r=autoDesign(d,level,eqBeforeAuto||eqCopy(eqState));
-      if(why==='seg'){   // within a song: move only part of the way, so changes are gradual
-        var wn=segW();BLEND_KEYS.forEach(function(q){r.s[q]=Math.round((keepS[q]||0)*(1-wn)+(r.s[q]||0)*wn)});
-        if(level>=3){r.s.b20=r.s.b20.map(function(v,i){return Math.round((keepS.b20[i]||0)*(1-wn)+v*wn)});afx.vs=Math.round(prevAf.vs*(1-wn)+afx.vs*wn);afx.bs=Math.round(prevAf.bs*(1-wn)+afx.bs*wn)}
-      }
-      lockKeep(r.s,keepS,keepAf);eqState=r.s;try{ls(AFX_KEY,JSON.stringify(afx))}catch(e){}eqAutoLevel=level;autoSeg=idx;autoSegKey=k;eqRefreshUi();eqApply();
-      var part='part '+(idx+1)+' ('+fmtT(idx*SEG)+'–'+fmtT((idx+1)*SEG)+')';
-      if(why==='seg'){if(typeof eqIsOpen==='function'?eqIsOpen():(typeof sndOpen==='function'&&sndOpen()))eqStatus('Following the song — '+part+': moving towards '+r.text+'.');}
-      else eqStatus((why==='song'?'New '+(autoIsVideo()?'file':'song')+' — ':'')+'Auto enhancer '+['','1 (studio effects)','2 (+ Atmos)','3 (+ EQ & bass)'][level]+(heard?' (3 s heard)':' — '+part+(autoOpt.retune?', then every '+SEG+' s ahead of playback':''))+': '+r.text+'.'+(Object.keys(locks).length?' Locked (green) sliders kept as you set them.':'')+(why==='song'?'':' Tap again for '+(level<3?'level '+(level+1):'OFF')+'.'));
-      if(autoOpt.retune)getAnalysis(k,uri,function(){},idx+1);   // measure the next 20 s now, while this part plays
+      if(!d||(d.frames||0)<3){autoPartA=p.a;if(why!=='seg'){eqRefreshUi();eqApply();eqStatus('No sound could be measured here.')}return}
+      var p2=partAt(k,autoPos());if(p2.S!==p.S){if(why==='seg'){autoPartA=-1;return}autoRun(level,why);return}   // the reading found that playback is in a later song of this file: measure that song
+      var change=why==='seg'?autoChange(autoBase,d):'';
+      autoPartA=p.a;autoSongS=p.S;autoSegKey=k;eqAutoLevel=level;
+      if(why==='seg'&&!change){if(typeof eqIsOpen==='function'?eqIsOpen():(typeof sndOpen==='function'&&sndOpen()))eqStatus('Following the song — '+partText(p)+': no big change, settings kept.');prefetch();return}
+      var keepAf=Object.assign({},afx),keepS=eqCopy(eqState);
+      var r=autoDesign(d,level,eqBeforeAuto||eqCopy(eqState));autoBase=d;
+      lockKeep(r.s,keepS,keepAf);eqState=r.s;try{ls(AFX_KEY,JSON.stringify(afx))}catch(e){}eqRefreshUi();eqApply();
+      if(why==='seg'){if(typeof eqIsOpen==='function'?eqIsOpen():(typeof sndOpen==='function'&&sndOpen()))eqStatus('Following the song — '+partText(p)+': sound changed ('+change+'), re-tuned: '+r.text+'.');}
+      else eqStatus((why==='song'?'New '+(autoIsVideo()?'file':'song')+' — ':'')+'Auto enhancer '+['','1 (studio effects)','2 (+ Atmos)','3 (+ EQ & bass)'][level]+(heard?' (3 s heard)':' — '+partText(p)+(autoOpt.retune&&SEG?', then checked every '+SEG+' s ahead of playback':''))+': '+r.text+'.'+(Object.keys(locks).length?' Locked (green) sliders kept as you set them.':'')+(why==='song'?'':' Tap again for '+(level<3?'level '+(level+1):'OFF')+'.'));
+      prefetch();
     }
-    getAnalysis(k,uri,function(d){if(my!==autoJob)return;
-      if(d){autoFails=0;finish(d,false);return}
-      if(why==='seg'){autoBusy=false;return}
+    function prefetch(){if(!autoOpt.retune)return;var q=partAfter(k,partAt(k,autoPos()));if(q)getPart(k,uri,q,function(){})}
+    getPart(k,uri,p,function(d){if(my!==autoJob)return;
+      if(d){finish(d,false);return}
+      if(why==='seg'){autoBusy=false;autoPartA=p.a;return}
       if(autoMediaPlaying())autoListen(function(d2){finish(d2&&d2.frames>=10?d2:null,true)});
-      else{autoBusy=false;eqStatus('This file cannot be read ahead. Start playback, then tap Auto enhancer.')}},idx)
+      else{autoBusy=false;eqStatus('This file cannot be read ahead. Start playback, then tap Auto enhancer.')}},true)
   }
   function fmtT(t){t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+('0'+t%60).slice(-2)}
-  // every second: when playback enters a new 20-second part, its settings are applied (it was measured ahead)
+  // every second: a new part → compare it with the part the settings were made for; a new song inside the file → tune afresh
   setInterval(function(){
     if(!(eqAutoLevel>0&&autoOpt.retune)||autoBusy||eqAnalysing||!autoMediaPlaying())return;
     var k=autoSongKey();if(!k||k!==autoSegKey)return;
-    var idx=Math.floor(autoPos()/SEG);
-    if(idx!==autoSeg)autoRun(eqAutoLevel,'seg');
-    else if(autoPos()-idx*SEG>Math.min(3,SEG*0.3))getAnalysis(k,autoSongUri(),function(){},idx+1);
+    var pos=autoPos(),p=partAt(k,pos);
+    if(p.S!==autoSongS){autoBase=null;autoRun(eqAutoLevel,'song');return}
+    if(p.a!==autoPartA){autoRun(eqAutoLevel,'seg');return}
+    if(pos-p.a>(SEG?Math.min(3,SEG*0.3):3)){var q=partAfter(k,p);if(q)getPart(k,autoSongUri(),q,function(){})}
   },1000);
   el('audioEqAuto').addEventListener('click',function(){
     if(eqAnalysing||autoBusy)return;
@@ -2704,13 +2735,13 @@ var autoJob=0,autoBusy=false,autoSeg=-1,autoSegKey='',autoFails=0;
     autoRun(eqAutoLevel+1,'tap');
   });
   // a new song started: re-tune when asked to
-  function autoOnSong(){autoSeg=-1;autoSegKey='';if(eqAutoLevel>0&&autoOpt.retune&&!eqAnalysing){autoBusy=false;autoRun(eqAutoLevel,'song')}}
-  function aoUi(){[['aoRetune','retune'],['aoSpeech','speech']].forEach(function(p){var b=el(p[0]);if(b)b.setAttribute('aria-pressed',autoOpt[p[1]]?'true':'false')});var sb=el('aoSeg');if(sb){sb.textContent='Every '+SEG+' s';sb.setAttribute('aria-pressed',autoOpt.retune?'true':'false')}}
-  var AO_HELP={retune:['Follow the song on: it listens ahead of playback (5–40 s pieces, see Every … s) all through the song and keeps adjusting, and starts afresh with each new song.','Follow the song off: the settings stay as tuned until you tap Auto enhancer again.'],
+  function autoOnSong(){autoPartA=-1;autoSongS=-1;autoSegKey='';autoBase=null;if(eqAutoLevel>0&&autoOpt.retune&&!eqAnalysing){autoBusy=false;autoRun(eqAutoLevel,'song')}}
+  function aoUi(){[['aoRetune','retune'],['aoSpeech','speech']].forEach(function(p){var b=el(p[0]);if(b)b.setAttribute('aria-pressed',autoOpt[p[1]]?'true':'false')});var sb=el('aoSeg');if(sb){sb.textContent=SEG?'Every '+SEG+' s':'Full song';sb.setAttribute('aria-pressed',autoOpt.retune?'true':'false')}}
+  var AO_HELP={retune:['Follow the song on: it reads the song ahead of playback in pieces (Every 5–40 s, or Full song), compares each piece with the sound the settings were made for and re-tunes only on a clear change; every new song (also a new song inside one file, after a silence of over 3 s) is tuned afresh.','Follow the song off: the settings stay as tuned until you tap Auto enhancer again.'],
     speech:['Speech aware on: talks, lectures and recordings of speech get voice clarity instead of music bass.','Speech aware off: everything is treated as music.'],
     all:['Use all controls on: FULL also sets Surround (Atmos-style), ViVA 3D, the classic Virtualizer and Bass booster, and the extras — for earphones or the phone speaker.','Use all controls off: FULL sets the equalizer, studio effects and a light surround only.']};
-  el('aoSeg').addEventListener('click',function(){var L=[5,10,20,40];SEG=L[(L.indexOf(SEG)+1)%L.length];autoOpt.seg=SEG;try{ls(AUTO_OPT_KEY,JSON.stringify(autoOpt))}catch(e){}autoSeg=-1;aoUi();
-  eqStatus('Auto enhancer listens '+SEG+' s ahead of playback and adjusts every '+SEG+' s'+(SEG===5?' (quick changes, may sound busy).':SEG===40?' (calm, steady sound).':SEG===20?' (balanced, recommended).':' (follows changes closely).')+(autoOpt.retune?'':' Turn on Follow the song to use it.'))});
+  el('aoSeg').addEventListener('click',function(){var L=[5,10,20,40,0];SEG=L[(L.indexOf(SEG)+1)%L.length];autoOpt.seg=SEG;try{ls(AUTO_OPT_KEY,JSON.stringify(autoOpt))}catch(e){}autoPartA=-1;autoSongS=-1;autoBase=null;aoUi();
+  eqStatus((SEG?'Auto enhancer reads '+SEG+' s ahead of playback, compares each '+SEG+' s with the sound the settings were made for, and re-tunes only when it has clearly changed.':'Auto enhancer measures each whole song (start to end; in a file holding many songs, a silence of over 3 s starts a new song) and tunes once per song.')+(autoOpt.retune?'':' Turn on Follow the song to use it.'))});
 [['aoRetune','retune'],['aoSpeech','speech']].forEach(function(p){el(p[0]).addEventListener('click',function(){autoOpt[p[1]]=!autoOpt[p[1]];try{ls(AUTO_OPT_KEY,JSON.stringify(autoOpt))}catch(e){}aoUi();eqStatus(AO_HELP[p[1]][autoOpt[p[1]]?0:1]);
     if(p[1]!=='retune'&&eqAutoLevel>0&&autoHasMedia())autoRun(eqAutoLevel,'opt')})});
   aoUi();
