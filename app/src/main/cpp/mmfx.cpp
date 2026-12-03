@@ -20,7 +20,8 @@
 
 namespace {
 
-constexpr int NPARAM = 69;   // 68 de-swirl (0-100)
+constexpr int NPARAM = 70;   // 69 True bass (0-100)
+// (earlier:) NPARAM was 69;   // 68 de-swirl (0-100)
 // (earlier:) NPARAM was 68;   // 67 wow & flutter fix (0-100)
 // (earlier:) NPARAM was 67;   // 66 Mega bass (0/1, faded)
 // (earlier:) NPARAM was 66;   // 65 ViVA 3D stereo (0-100)
@@ -417,6 +418,10 @@ struct Engine {
     // early-reflection room fed from both channels, a gentle treble lift, and level compensation
     Biquad cvSideHp, cvRevLp, cvTreb; Delay cvDL, cvDR; Allpass cvApL, cvApR; double cvK = 0;
     int cvT1 = 0, cvT2 = 0, cvT3 = 0, cvT4 = 0;
+    // True bass (SRS TruBass style): the low bass (40-120 Hz) is turned into its upper harmonics
+    // (100-320 Hz) which are mixed in, so the ear hears the deep note even on earphones and speakers
+    // that cannot play it, plus a small real lift at 60 Hz
+    Biquad tbHp, tbLp, tbHHp, tbHLp, tbLift; double tbDc = 0, tbDcA = 0; float tbDesigned = -1;
     WowFix wow; bool wowOn = false;
     DeSwirl dsw; bool dswOn = false;
     // Mega bass (Sony style): about +9 dB around 60 Hz, broad and warm, with a high-pass at 25 Hz so
@@ -461,7 +466,8 @@ struct Engine {
         cvSideHp.highpass(sr, 150, -3.01); cvRevLp.lowpass(sr, 5000, -3.01);
         vvHp.highpass(sr, 200, -3.01); vvLp.lowpass(sr, 7000, -3.01); vvXlp.lowpass(sr, 3000, -3.01);
         vvT = std::max(1, (int)std::lround(0.00025 * sr)); vvD.init(vvT + 8);
-        wow.init(sr); wowOn = false; dsw.init(sr); dswOn = false;
+        wow.init(sr); wowOn = false;
+        tbHp.highpass(sr, 35, -3.01); tbLp.lowpass(sr, 120, -3.01); tbHHp.highpass(sr, 90, -3.01); tbHLp.lowpass(sr, 320, -3.01); tbDcA = 1 - std::exp(-1.0 / (0.05 * sr)); tbDesigned = -1; dsw.init(sr); dswOn = false;
         levAtt = std::exp(-1.0 / (0.008 * sr)); levRel = std::exp(-1.0 / (0.3 * sr)); levEnv = 0;
         lvSc.highpass(sr, 150, -3.01);
         lvMsA = 1 - std::exp(-1.0 / (0.040 * sr));                                   // loudness: 40 ms average
@@ -1100,6 +1106,19 @@ struct Engine {
                 vvD.push(sd);
                 sd += xt * vvXlp.run(vvD.tap(vvT), 0);
                 Lb[j] = m + sd * comp; Rb[j] = m - sd * comp;
+            }
+        }
+        // True bass
+        if (S[69] > 0.01f) {
+            const float k = S[69] / 100.f;
+            if (std::fabs(S[69] - tbDesigned) > 0.5f) { tbLift.peaking(sr, 60, 0.9, 3.0 * k); tbDesigned = S[69]; }
+            const float g = 2.6f * k;
+            for (int j = 0; j < n; j++) {
+                float lo = tbLp.run(tbHp.run(0.5f * (Lb[j] + Rb[j]), 0), 0);
+                double r = std::fabs(lo);                  // full-wave: doubles the frequency (2nd, 4th... harmonics)
+                tbDc += (r - tbDc) * tbDcA;
+                float h = tbHLp.run(tbHHp.run((float)(r - tbDc), 0), 0);
+                Lb[j] = tbLift.run(Lb[j], 0) + g * h; Rb[j] = tbLift.run(Rb[j], 1) + g * h;
             }
         }
         // classic bass boost (Android style)

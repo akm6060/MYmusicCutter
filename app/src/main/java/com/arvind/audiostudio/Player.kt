@@ -160,7 +160,7 @@ class Player(private val activity: MainActivity, private val webView: WebView) {
     @JavascriptInterface
     fun setSound(json: String) {
         val o = try { JSONObject(json) } catch (_: Exception) { return }
-        val p = FloatArray(69)
+        val p = FloatArray(70)
         val bands = o.optJSONArray("bands")
         for (i in 0 until 8) p[i] = (bands?.optDouble(i, 0.0) ?: 0.0).toFloat()
         val keys = arrayOf("bass", "clarity", "virtual", "hiss", "click", "hum", "rumble", "tube")
@@ -202,6 +202,7 @@ class Player(private val activity: MainActivity, private val webView: WebView) {
         p[66] = if (o.optBoolean("mega", false)) 1f else 0f   // Mega bass
         p[67] = o.optDouble("wowfix", 0.0).toFloat().coerceIn(0f, 100f)   // wow & flutter fix
         p[68] = o.optDouble("deswirl", 0.0).toFloat().coerceIn(0f, 100f)   // de-swirl
+        p[69] = o.optDouble("trubass", 0.0).toFloat().coerceIn(0f, 100f)   // True bass
         FxNative.setParams(p)
     }
 
@@ -209,6 +210,14 @@ class Player(private val activity: MainActivity, private val webView: WebView) {
     fun analyse(on: Boolean) { FxNative.analyse(on) }
 
     /** Auto enhancer: measures the whole file in the background; answers window.__asAna(key, result|null). */
+    /** Auto enhancer: measures one part of the file (the next 20 s); answers window.__asAna(key, result|null). */
+    @JavascriptInterface
+    fun analyseRange(uri: String, key: String, startMs: Double, endMs: Double) {
+        com.mymusic.cutter.FileAnalyser.run(activity, uri, startMs.toLong(), endMs.toLong()) { r ->
+            main.post { if (!released) webView.evaluateJavascript("window.__asAna&&window.__asAna(${JSONObject.quote(key)},${r ?: "null"})", null) }
+        }
+    }
+
     @JavascriptInterface
     fun analyseFile(uri: String, key: String) {
         com.mymusic.cutter.FileAnalyser.run(activity, uri) { r ->

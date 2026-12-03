@@ -17,7 +17,8 @@ object FileAnalyser {
     @Volatile private var job = 0
 
     /** Calls done(json) on a background thread; json is null when the file cannot be read. */
-    fun run(ctx: Context, uriStr: String, done: (String?) -> Unit) {
+    /** startMs/endMs: measure only that part (endMs <= 0: the whole file). */
+    fun run(ctx: Context, uriStr: String, startMs: Long = 0, endMs: Long = 0, done: (String?) -> Unit) {
         val my = ++job
         Thread {
             var out: String? = null
@@ -42,16 +43,20 @@ object FileAnalyser {
                 h = FxNative.fileAnaBegin(rate, chans)
                 var isFloat = false
                 // long files: 16 pieces of 30 s spread over the length
-                val pieces = if (durUs > 6L * 60 * 1000000) 16 else 1
+                val ranged = endMs > startMs
+                val endUs = endMs * 1000
+                val pieces = if (!ranged && durUs > 6L * 60 * 1000000) 16 else 1
                 val pieceUs = 30L * 1000000
                 var piece = 0
                 var pieceEnd = if (pieces > 1) pieceUs else Long.MAX_VALUE
                 if (pieces > 1) ex.seekTo(0, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
+                if (ranged) ex.seekTo(startMs * 1000, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
                 val info = MediaCodec.BufferInfo(); var inDone = false; var outDone = false
                 while (!outDone && job == my) {
                     while (!inDone) {
                         val ii = c.dequeueInputBuffer(1000); if (ii < 0) break
                         var t = ex.sampleTime
+                        if (ranged && t > endUs) t = -1L
                         if (pieces > 1 && t >= 0 && t > pieceEnd) {
                             piece++
                             if (piece >= pieces) t = -1L
