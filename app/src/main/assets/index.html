@@ -1638,7 +1638,7 @@ html.light .lock-grip{border-color:var(--hlt,#1b1838)}
 #audioEqPage .afh b{flex:1;font-size:13px}
 #audioEqPage .afh small{display:block;font-weight:400;color:var(--dim);font-size:10px}
 #audioEqPage .afs{color:var(--mu);font-size:11px;margin:6px 2px 0;min-height:14px}
-#audioEqPage .ao{grid-template-columns:repeat(3,1fr)!important}
+#audioEqPage .ao{grid-template-columns:repeat(2,1fr)!important}
 #audioEqPage .ao button{border-style:dashed}
 #audioEqPage #eqExtras{grid-template-columns:repeat(5,1fr)!important}
 #audioEqPage #eqExtras button{font-size:10.5px;padding:3px 2px}
@@ -1647,7 +1647,7 @@ html.light .lock-grip{border-color:var(--hlt,#1b1838)}
 #audioEqPage .hs.drag .hk{transform:scale(1.12)!important;background:linear-gradient(#ffe3d1,#ffc2a0)!important}
 #audioEqPage .hs.dis .hk{background:linear-gradient(#e3f4ff,#9fd3f5)!important}
 #audioEqPage .hs.dis .hk::after{background:#3a8fd6}
-#audioEqPage .ao{grid-template-columns:repeat(3,1fr)!important}
+#audioEqPage .ao{grid-template-columns:repeat(2,1fr)!important}
 #audioEqPage .hs.locked .hk{background:linear-gradient(#7dff9e,#1fe35a)!important;box-shadow:0 0 0 2px #1fe35a66,0 1px 4px #000b!important}
 #audioEqPage .hs.locked .hk::after{background:#0a6b2a}
 #audioEqPage .hs.locked .hf{background:linear-gradient(90deg,#1fe35a,#7dff9e)!important}
@@ -1662,19 +1662,19 @@ html.light .lock-grip{border-color:var(--hlt,#1b1838)}
 .thp-g i:first-child{left:7px;width:22px}.thp-g i:nth-child(2){left:33px;width:14px}
 
 /* ---- classic hardware look: recessed fader slots with scale ticks, metal fader caps, raised keys with LEDs ---- */
-#audioEqPage .ht{height:6px!important;margin-top:-3px!important;border-radius:3px!important;background:var(--slot,#050508)!important;box-shadow:inset 0 1px 2px #000,0 1px 0 var(--rim,#ffffff26)!important}
+#audioEqPage .ht{height:6px!important;margin-top:-3px!important;border-radius:3px!important;background:var(--slot,#3a3766)!important;box-shadow:inset 0 1px 2px #0006,0 1px 0 var(--rim,#ffffff26)!important}
 #audioEqPage .ht::before,#audioEqPage .ht::after{content:"";position:absolute;left:0;right:0;height:3px;pointer-events:none;background:repeating-linear-gradient(90deg,var(--tick,#ffffff55) 0,var(--tick,#ffffff55) 1px,transparent 1px,transparent 10%)}
 #audioEqPage .ht::before{top:-8px}#audioEqPage .ht::after{bottom:-8px}
 #audioEqPage .hf{border-radius:3px!important;box-shadow:0 0 5px var(--or)}
 #audioEqPage .hz{background:var(--tick,#ffffff55)!important}
-#audioEqPage .hs:not(.locked):not(.dis):not(.drag) .hk{background:linear-gradient(180deg,#fbfbfb 0,#dcdcdc 38%,#9c9c9c 47%,#7a7a7a 53%,#c9c9c9 62%,#f1f1f1 100%)!important;box-shadow:0 0 0 1px #2e2e2e,0 2px 3px #000b!important}
+#audioEqPage .hs:not(.locked):not(.dis):not(.drag) .hk{background:var(--capg,linear-gradient(180deg,#fbfbfb 0,#dcdcdc 38%,#9c9c9c 47%,#7a7a7a 53%,#c9c9c9 62%,#f1f1f1 100%))!important;box-shadow:0 0 0 1px var(--capb,#2e2e2e),0 2px 3px #000b!important}
 #audioEqPage input[type=range]::-webkit-slider-runnable-track{box-shadow:inset 0 1px 2px #0009}
 #audioEqPage .tg button,#audioEqPage .xs button,#audioEqPage .ch button,#audioEqPage .modes button,#audioEqPage .pb,#audioEqPage .sh .bk{position:relative;background-image:linear-gradient(180deg,var(--k1,#2c2852),var(--k2,#17142e));border-color:var(--kb,#06050c);box-shadow:inset 0 1px 0 var(--kh,#ffffff26),0 2px 0 var(--ks,#000000aa)}
 #audioEqPage .tg button:active,#audioEqPage .xs button:active,#audioEqPage .ch button:active,#audioEqPage .modes button:active,#audioEqPage .pb:active,#audioEqPage .sh .bk:active{transform:translateY(1px);box-shadow:inset 0 2px 4px #0009}
 #audioEqPage .tg #eqAuto,#audioEqPage .tg #audioEqAuto,#audioEqPage .modes button[aria-pressed=true],#audioEqPage .pb.hot{box-shadow:inset 0 1px 0 #ffffff55,0 2px 0 #00000088}
 #audioEqPage .tg button:not(#eqAuto):not(#audioEqAuto)::before,#audioEqPage .xs button::before{content:"";position:absolute;left:5px;top:5px;width:5px;height:5px;border-radius:50%;background:var(--ledoff,#3a1b1b);box-shadow:inset 0 1px 1px #0008}
 #audioEqPage .tg button.on::before,#audioEqPage .tg button.enabled::before,#audioEqPage .xs button[aria-pressed=true]::before{background:#3dff7a;box-shadow:0 0 5px #3dff7a,0 0 1px #fff}
-#audioEqPage .lvl .bar{background:var(--slot,#050508)!important;box-shadow:inset 0 1px 2px #000,0 1px 0 var(--rim,#ffffff26)}
+#audioEqPage .lvl .bar{background:var(--slot,#3a3766)!important;box-shadow:inset 0 1px 2px #0006,0 1px 0 var(--rim,#ffffff26)}
 #audioEqPage .tg #eqAuto:not(.full),#audioEqPage .tg #audioEqAuto:not(.full){color:#fff}
 </style>
 
@@ -1819,7 +1819,7 @@ html.light .lock-grip{border-color:var(--hlt,#1b1838)}
       <button id="audioEqAuto" type="button">✦ Auto enhancer: OFF</button>
       <button id="audioEqLimiter" type="button">Limiter: ON</button><button id="audioEqHeadroom" type="button">Auto headroom: ON</button><button id="audioEqVm" type="button">Equal volume: OFF</button>
     </div>
-    <div class="xs ao" id="autoOpts"><button type="button" id="aoRetune">Follow the song</button><button type="button" id="aoSeg">Every 20 s</button><button type="button" id="aoSpeech">Speech aware</button></div>
+    <div class="xs ao" id="autoOpts"><button type="button" id="aoRetune">Follow the song</button><button type="button" id="aoSpeech">Speech aware</button></div>
     <div class="xs" id="eqExtras"><button type="button" data-x="loud">Loudness</button><button type="button" data-x="spk">Spk bass</button><button type="button" data-x="deess">De-ess</button><button type="button" data-x="m2s">Mono→St</button><button type="button" data-x="tpeak">True peak</button></div>
     <p class="st" id="audioEqStatus">Sound stays untouched until you change something.</p>
     <div class="lvl" id="lvl"><div class="bar"><b id="lvFill"></b><s id="lvLim"></s><em></em></div><div class="tx"><span id="lvHead">Headroom —</span><span id="lvLimTx"></span></div></div>
@@ -2470,7 +2470,9 @@ html.light .lock-grip{border-color:var(--hlt,#1b1838)}
     tg('audioEqLimiter','Limiter: ',eqLimiter);tg('audioEqHeadroom','Auto headroom: ',eqHeadroom);if(typeof vmUi==='function')vmUi();
     var ab2=el('audioEqAuto');ab2.textContent='✦ Auto enhancer: '+['OFF','1 · Studio','2 · + Atmos','3 · + EQ & bass'][eqAutoLevel];ab2.classList.toggle('on',eqAutoLevel===1||eqAutoLevel===2);ab2.classList.toggle('full',eqAutoLevel===3);
   }
-  el('audioEqReset').addEventListener('click',function(){var kS=eqCopy(eqState),kA=Object.assign({},afx);eqState=eqNeutral();eqAutoLevel=0;eqBeforeAuto=null;afx.vs=0;afx.bs=0;lockKeep(eqState,kS,kA);afxSend();eqRefreshUi();eqApply();eqStatus('Reset to neutral: sound is untouched.')});
+  el('audioEqReset').addEventListener('click',function(){var kS=eqCopy(eqState),kA=Object.assign({},afx),lv=eqAutoLevel;autoJob++;autoBusy=false;autoBase=null;baseSave();segDrop();autoSongId='';eqState=eqNeutral();eqBeforeAuto=null;afx.vs=0;afx.bs=0;lockKeep(eqState,kS,kA);afxSend();
+  if(lv>0&&autoHasMedia()){eqBeforeAuto=eqCopy(eqState);eqAutoLevel=lv;eqRefreshUi();eqApply();autoRun(lv,'reset');return}
+  eqAutoLevel=0;eqRefreshUi();eqApply();eqStatus('Reset to neutral: sound is untouched. Saved song sound data deleted.')});
   el('audioEqLimiter').addEventListener('click',function(){eqLimiter=!eqLimiter;eqRefreshUi();eqApply();eqStatus(eqLimiter?'Limiter on: loud peaks cannot distort.':'Limiter off.')});
   el('audioEqHeadroom').addEventListener('click',function(){eqHeadroom=!eqHeadroom;eqRefreshUi();eqApply();eqStatus(eqHeadroom?'Auto headroom on: Preamp lowers itself by as much as your settings raise the peaks, so the limiter does not pump.':'Auto headroom off: Preamp is yours to set.')});
   var X_HELP={loud:['Loudness on: at low phone volume, bass and treble are lifted so quiet listening still sounds full.','Loudness off.'],
@@ -2542,26 +2544,24 @@ html.light .lock-grip{border-color:var(--hlt,#1b1838)}
   // Measured: a 32-band spectrum against a well-balanced curve, the treble limit of compressed files,
   // stereo / mono and width, loudness and loud-soft range, the noise floor, and speech (pauses, syllables).
   var autoCache=null;
-  var AUTO_OPT_KEY='mmAutoOpts',autoOpt={retune:true,speech:true,all:false,seg:20};
-  try{var _o=JSON.parse(ls(AUTO_OPT_KEY)||'null');if(_o)autoOpt={retune:_o.retune!==false,speech:_o.speech!==false,all:!!_o.all,seg:[5,10,20,40,0].indexOf(_o.seg)>=0?_o.seg:20}}catch(e){}
+  var AUTO_OPT_KEY='mmAutoOpts',autoOpt={retune:true,speech:true,all:false};
+  try{var _o=JSON.parse(ls(AUTO_OPT_KEY)||'null');if(_o)autoOpt={retune:_o.retune!==false,speech:_o.speech!==false,all:!!_o.all}}catch(e){}
   var ANA_KEY='mmAutoAna_v1',anaMap={};try{anaMap=JSON.parse(ls(ANA_KEY)||'{}')||{}}catch(e){anaMap={}}
   function r4(x){return typeof x==='number'?+x.toPrecision(4):x}
   function anaSave(k,d){var c={};Object.keys(d).forEach(function(q){var v=d[q];c[q]=Array.isArray(v)?v.map(r4):r4(v)});anaMap[k]=c;
     var ks=Object.keys(anaMap);while(ks.length>250){delete anaMap[ks.shift()]}try{ls(ANA_KEY,JSON.stringify(anaMap))}catch(e){}}
   var anaWait={};
-  var SEG=autoOpt.seg===0?0:(autoOpt.seg||20),segMap={},segKeys=[],segFile={},songStarts={};
+  var ANA_SECS=100,segMap={},segKeys=[],segFile={},songStarts={};
   function segPut(k,d){if(!segMap[k])segKeys.push(k);segMap[k]=d;while(segKeys.length>300)delete segMap[segKeys.shift()]}
-  // songs inside one file: a new song starts after more than 3 s of silence (found while the file is read ahead)
+  function segDrop(prefix){Object.keys(segMap).forEach(function(x){if(!prefix||x.indexOf(prefix+'|')===0)delete segMap[x]});segKeys=Object.keys(segMap)}
+  // songs inside one file: a new song starts after more than 3 s of silence (found while the file is read)
   function addStart(k,t){var a=songStarts[k]||(songStarts[k]=[0]);t=Math.round(t*10)/10;if(a.some(function(x){return Math.abs(x-t)<1}))return;a.push(t);a.sort(function(x,y){return x-y})}
   function songAt(k,pos){var a=songStarts[k]||[0],S=0;a.forEach(function(x){if(x<=pos+0.05)S=x});return S}
   function songAfter(k,S){var a=songStarts[k]||[0];for(var i=0;i<a.length;i++)if(a[i]>S+0.5)return a[i];return Infinity}
-  // the part that holds playback position pos: SEG seconds from the start of its song (Full song: the whole song)
-  function partAt(k,pos){var S=songAt(k,pos),N=songAfter(k,S),idx=SEG?Math.max(0,Math.floor((pos-S)/SEG)):0,a=S+idx*SEG,b=SEG?Math.min(a+SEG,N):N;
-    return {S:S,idx:idx,a:a,b:b,N:N}}
-  function partAfter(k,p){if(p.b>=p.N)return isFinite(p.N)?{S:p.N,idx:0,a:p.N,b:SEG?Math.min(p.N+SEG,songAfter(k,p.N)):songAfter(k,p.N),N:songAfter(k,p.N)}:null;
-    return {S:p.S,idx:p.idx+1,a:p.b,b:Math.min(p.b+SEG,p.N),N:p.N}}
-  function partKey(k,p){return k+'|'+SEG+'|'+Math.round(p.a*1000)+'|'+(isFinite(p.b)?Math.round(p.b*1000):'end')}
-  // one measurement at a time: the file reader keeps only the newest job, so requests wait their turn
+  // what is measured: the first 100 s of the song that is playing (less if the song is shorter)
+  function songPart(k,pos){var S=songAt(k,pos),N=songAfter(k,S);return {S:S,a:S,b:Math.min(S+ANA_SECS,N),N:N}}
+  function partKey(k,p){return k+'|'+Math.round(p.a*1000)+'|'+(isFinite(p.b)?Math.round(p.b*1000):'end')}
+  // one reading at a time: the file reader keeps only the newest job, so requests wait their turn
   var anaQ=[],anaCur=null;
   function anaNext(){if(anaCur||!anaQ.length)return;var j=anaQ.shift();if(segMap[j.sk]){anaNext();return}anaCur=j.sk;
     try{NP.analyseRange(j.uri,j.sk,j.a*1000,isFinite(j.b)?j.b*1000:86400000)}catch(e){window.__asAna(j.sk,null)}}
@@ -2571,7 +2571,8 @@ html.light .lock-grip{border-color:var(--hlt,#1b1838)}
     var j={sk:sk,uri:uri,a:p.a,b:p.b};anaQ=anaQ.filter(function(x){return x.sk!==sk});if(urgent)anaQ.unshift(j);else anaQ.push(j);if(anaQ.length>4)anaQ.length=4;anaNext()}
   window.__asAna=function(sk,d){var k=segFile[sk],ok=d&&d.frames>=3;
     if(d&&k!=null){if(d.songStart>=0)addStart(k,d.songStart/1000);if(d.splitAt>=0)addStart(k,d.splitAt/1000)}
-    if(ok){segPut(sk,d);if(d.splitAt>=0){var q=sk.split('|'),t=Math.round(d.splitAt/100)/10;q[q.length-1]=String(Math.round(t*1000));segPut(q.join('|'),d)}}var w=anaWait[sk]||[];delete anaWait[sk];if(anaCur===sk)anaCur=null;
+    if(ok){segPut(sk,d);if(d.splitAt>=0){var q=sk.split('|'),t=Math.round(d.splitAt/100)/10;q[q.length-1]=String(Math.round(t*1000));segPut(q.join('|'),d)}}
+    var w=anaWait[sk]||[];delete anaWait[sk];if(anaCur===sk)anaCur=null;
     w.forEach(function(f){f(ok?d:null)});anaNext()};
   function autoKey(){return autoSongKey()}
   function autoListen(cb){
@@ -2684,66 +2685,72 @@ if(LK('virtual')&&LKv('virtual')>=30&&!LK('xfeed'))s.xfeed=r5(s.xfeed*0.6);
     return {bands:[band(30,90),band(90,250),band(2500,5000),band(5000,9000),band(9000,16000)],
       rms:20*Math.log10((d.rmsAcc||0)/n+1e-9),corr:corr,speech:autoIsSpeech(d)}}
   var BAND_NAMES=['deep bass','bass','presence','treble','top treble'];
-  // a significant change: a band moved 3 dB or more, loudness 6 dB, stereo width clearly, or speech ↔ music
-  function autoChange(d0,d1){if(!d0)return 'first part';var a=autoFeat(d0),b=autoFeat(d1),why=[];
+  // a significant difference from the saved sound: a band 3 dB or more, loudness 6 dB, stereo width clearly, or speech ↔ music
+  function autoChange(d0,d1){if(!d0)return 'first song';var a=autoFeat(d0),b=autoFeat(d1),why=[];
     a.bands.forEach(function(v,i){var x=b.bands[i]-v;if(Math.abs(x)>=3)why.push(BAND_NAMES[i]+(x>0?' up ':' down ')+Math.abs(x).toFixed(0)+' dB')});
     if(Math.abs(b.rms-a.rms)>=6)why.push(b.rms>a.rms?'louder':'softer');
     if(Math.abs(b.corr-a.corr)>=0.15)why.push(b.corr>a.corr?'narrower stereo':'wider stereo');
     if(autoOpt.speech&&a.speech!==b.speech)why.push(b.speech?'speech':'music');
     return why.join(', ')}
-  var autoJob=0,autoBusy=false,autoPartA=-1,autoSongS=-1,autoSegKey='',autoBase=null;
-  function partText(p){return SEG?'part '+(p.idx+1)+' ('+fmtT(p.a)+'–'+fmtT(isFinite(p.b)?p.b:p.a+SEG)+')':'whole song ('+fmtT(p.S)+(isFinite(p.N)?'–'+fmtT(p.N):' to end')+')'}
+  // the sound the settings were made from (kept until Reset)
+  var AUTO_BASE_KEY='mmAutoBase_v1',autoBase=null;try{autoBase=JSON.parse(ls(AUTO_BASE_KEY)||'null')}catch(e){}
+  function baseSave(){try{ls(AUTO_BASE_KEY,autoBase?JSON.stringify(autoBase):'')}catch(e){}}
+  var autoJob=0,autoBusy=false,autoSongId='',autoTick=null;
+  function fmtT(t){t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+('0'+t%60).slice(-2)}
+  var LEVEL_NAME=['','1 (studio effects)','2 (+ Atmos)','3 (+ EQ & bass)'];
+  // why: 'on' (switched on: reads afresh), 'up' (next level: same data), 'opt', 'reset', 'song' (Follow the song: next song)
   function autoRun(level,why){
     var k=autoSongKey(),uri=autoSongUri();if(!k){eqStatus('Choose a file first.');return}
-    var p=partAt(k,autoPos()),my=++autoJob;autoBusy=true;
-    if(why!=='seg'&&!segMap[partKey(k,p)])eqStatus(SEG?'Listening ahead (next '+SEG+' s)…':'Listening to the whole song (start to end)…');
-    function finish(d,heard){if(my!==autoJob)return;autoBusy=false;
-      if(!d||(d.frames||0)<3){autoPartA=p.a;if(why!=='seg'){eqRefreshUi();eqApply();eqStatus('No sound could be measured here.')}return}
-      var p2=partAt(k,autoPos());if(p2.S!==p.S){if(why==='seg'){autoPartA=-1;return}autoRun(level,why);return}   // the reading found that playback is in a later song of this file: measure that song
-      var change=why==='seg'?autoChange(autoBase,d):'';
-      autoPartA=p.a;autoSongS=p.S;autoSegKey=k;eqAutoLevel=level;
-      if(why==='seg'&&!change){if(typeof eqIsOpen==='function'?eqIsOpen():(typeof sndOpen==='function'&&sndOpen()))eqStatus('Following the song — '+partText(p)+': no big change, settings kept.');prefetch();return}
+    var p=songPart(k,autoPos()),id=k+'@'+p.S,my=++autoJob;autoBusy=true;autoSongId=id;
+    if((why==='up'||why==='opt')&&autoBase){finish(autoBase,false,true);return}
+    if(why==='on'||why==='reset')delete segMap[partKey(k,p)];
+    var t0=Date.now();clearInterval(autoTick);
+    if(!segMap[partKey(k,p)]){var rd=function(){eqStatus('Reading the first '+ANA_SECS+' s of the '+(why==='song'?'new ':'')+(autoIsVideo()?'file':'song')+'… '+Math.round((Date.now()-t0)/1000)+' s')};rd();autoTick=setInterval(function(){if(my!==autoJob||!autoBusy){clearInterval(autoTick);return}rd()},1000)}
+    function finish(d,heard,same){if(my!==autoJob)return;clearInterval(autoTick);autoBusy=false;
+      if(!d||(d.frames||0)<3){eqRefreshUi();eqApply();eqStatus('No sound could be measured here.');return}
+      eqAutoLevel=level;
+      if(why==='song'&&autoBase){var ch=autoChange(autoBase,d);
+        if(!ch){eqRefreshUi();eqStatus('New '+(autoIsVideo()?'file':'song')+' — its sound is close to the last one, settings kept.');scan();return}
+        var chTxt=' (changed: '+ch+')'}
       var keepAf=Object.assign({},afx),keepS=eqCopy(eqState);
-      var r=autoDesign(d,level,eqBeforeAuto||eqCopy(eqState));autoBase=d;
+      var r=autoDesign(d,level,eqBeforeAuto||eqCopy(eqState));if(!same){autoBase=d;baseSave()}
       lockKeep(r.s,keepS,keepAf);eqState=r.s;try{ls(AFX_KEY,JSON.stringify(afx))}catch(e){}eqRefreshUi();eqApply();
-      if(why==='seg'){if(typeof eqIsOpen==='function'?eqIsOpen():(typeof sndOpen==='function'&&sndOpen()))eqStatus('Following the song — '+partText(p)+': sound changed ('+change+'), re-tuned: '+r.text+'.');}
-      else eqStatus((why==='song'?'New '+(autoIsVideo()?'file':'song')+' — ':'')+'Auto enhancer '+['','1 (studio effects)','2 (+ Atmos)','3 (+ EQ & bass)'][level]+(heard?' (3 s heard)':' — '+partText(p)+(autoOpt.retune&&SEG?', then checked every '+SEG+' s ahead of playback':''))+': '+r.text+'.'+(Object.keys(locks).length?' Locked (green) sliders kept as you set them.':'')+(why==='song'?'':' Tap again for '+(level<3?'level '+(level+1):'OFF')+'.'));
-      prefetch();
+      var pn=songPart(k,p.S);var part=heard?'3 s heard':(isFinite(pn.N)&&pn.N<=pn.b?'whole song ('+fmtT(pn.N-pn.S)+')':'first '+ANA_SECS+' s');
+      eqStatus((why==='song'?'New '+(autoIsVideo()?'file':'song')+(chTxt||'')+' — ':'')+'Auto enhancer '+LEVEL_NAME[level]+' — '+part+': '+r.text+'. '
+        +(autoOpt.retune?'Next songs are checked and re-tuned only if they sound clearly different.':'These settings stay for everything played until Reset.')
+        +(Object.keys(locks).length?' Locked (green) sliders kept as you set them.':'')+(why==='song'||why==='opt'?'':' Tap again for '+(level<3?'level '+(level+1):'OFF')+'.'));
+      scan();
     }
-    function prefetch(){if(!autoOpt.retune)return;var q=partAfter(k,partAt(k,autoPos()));if(q)getPart(k,uri,q,function(){})}
+    // Follow the song in a file with many songs: read on (in the background) to find where the next song starts
+    function scan(){if(!autoOpt.retune||autoIsVideo())return;var q=songPart(k,autoPos());if(isFinite(q.N)||q.b<q.S+ANA_SECS)return;
+      getPart(k,uri,{a:q.S+ANA_SECS,b:Infinity},function(){})}
     getPart(k,uri,p,function(d){if(my!==autoJob)return;
+      if(songAt(k,autoPos())!==p.S){autoBusy=false;clearInterval(autoTick);autoRun(level,why);return}   // the reading found that playback is in a later song of this file
       if(d){finish(d,false);return}
-      if(why==='seg'){autoBusy=false;autoPartA=p.a;return}
       if(autoMediaPlaying())autoListen(function(d2){finish(d2&&d2.frames>=10?d2:null,true)});
-      else{autoBusy=false;eqStatus('This file cannot be read ahead. Start playback, then tap Auto enhancer.')}},true)
+      else{autoBusy=false;clearInterval(autoTick);eqStatus('This file cannot be read ahead. Start playback, then tap Auto enhancer.')}},true)
   }
-  function fmtT(t){t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+('0'+t%60).slice(-2)}
-  // every second: a new part → compare it with the part the settings were made for; a new song inside the file → tune afresh
+  // Follow the song: every second, look whether a new song has begun (a new file, or a new song inside the file)
   setInterval(function(){
     if(!(eqAutoLevel>0&&autoOpt.retune)||autoBusy||eqAnalysing||!autoMediaPlaying())return;
-    var k=autoSongKey();if(!k||k!==autoSegKey)return;
-    var pos=autoPos(),p=partAt(k,pos);
-    if(p.S!==autoSongS){autoBase=null;autoRun(eqAutoLevel,'song');return}
-    if(p.a!==autoPartA){autoRun(eqAutoLevel,'seg');return}
-    if(pos-p.a>(SEG?Math.min(3,SEG*0.3):3)){var q=partAfter(k,p);if(q)getPart(k,autoSongUri(),q,function(){})}
+    var k=autoSongKey();if(!k)return;
+    if(k+'@'+songAt(k,autoPos())!==autoSongId)autoRun(eqAutoLevel,'song');
   },1000);
   el('audioEqAuto').addEventListener('click',function(){
     if(eqAnalysing||autoBusy)return;
     if(eqAutoLevel===3){autoJob++;eqAutoLevel=0;eqBeforeAuto=null;eqRefreshUi();eqApply();eqStatus('Auto enhancer off: its settings stay, and you can change any of them by hand.');return}
     if(!autoHasMedia()){eqStatus('Choose a music or video file first.');return}
-    if(eqAutoLevel===0)eqBeforeAuto=eqCopy(eqState);
-    autoRun(eqAutoLevel+1,'tap');
+    var wasOff=eqAutoLevel===0;if(wasOff)eqBeforeAuto=eqCopy(eqState);
+  autoRun(eqAutoLevel+1,wasOff?'on':'up');
   });
   // a new song started: re-tune when asked to
-  function autoOnSong(){autoPartA=-1;autoSongS=-1;autoSegKey='';autoBase=null;if(eqAutoLevel>0&&autoOpt.retune&&!eqAnalysing){autoBusy=false;autoRun(eqAutoLevel,'song')}}
-  function aoUi(){[['aoRetune','retune'],['aoSpeech','speech']].forEach(function(p){var b=el(p[0]);if(b)b.setAttribute('aria-pressed',autoOpt[p[1]]?'true':'false')});var sb=el('aoSeg');if(sb){sb.textContent=SEG?'Every '+SEG+' s':'Full song';sb.setAttribute('aria-pressed',autoOpt.retune?'true':'false')}}
-  var AO_HELP={retune:['Follow the song on: it reads the song ahead of playback in pieces (Every 5–40 s, or Full song), compares each piece with the sound the settings were made for and re-tunes only on a clear change; every new song (also a new song inside one file, after a silence of over 3 s) is tuned afresh.','Follow the song off: the settings stay as tuned until you tap Auto enhancer again.'],
+  function autoOnSong(){if(eqAutoLevel>0&&autoOpt.retune&&!eqAnalysing){autoBusy=false;autoRun(eqAutoLevel,'song')}}
+  function aoUi(){[['aoRetune','retune'],['aoSpeech','speech']].forEach(function(p){var b=el(p[0]);if(b)b.setAttribute('aria-pressed',autoOpt[p[1]]?'true':'false')})}
+  var AO_HELP={retune:['Follow the song on: each new song (a new file, or a new song inside one file after a silence of over 3 s) has its first 100 s read and compared with the saved sound; the settings change only if it sounds clearly different.','Follow the song off: the settings stay for everything played until you press Reset.'],
     speech:['Speech aware on: talks, lectures and recordings of speech get voice clarity instead of music bass.','Speech aware off: everything is treated as music.'],
     all:['Use all controls on: FULL also sets Surround (Atmos-style), ViVA 3D, the classic Virtualizer and Bass booster, and the extras — for earphones or the phone speaker.','Use all controls off: FULL sets the equalizer, studio effects and a light surround only.']};
-  el('aoSeg').addEventListener('click',function(){var L=[5,10,20,40,0];SEG=L[(L.indexOf(SEG)+1)%L.length];autoOpt.seg=SEG;try{ls(AUTO_OPT_KEY,JSON.stringify(autoOpt))}catch(e){}autoPartA=-1;autoSongS=-1;autoBase=null;aoUi();
-  eqStatus((SEG?'Auto enhancer reads '+SEG+' s ahead of playback, compares each '+SEG+' s with the sound the settings were made for, and re-tunes only when it has clearly changed.':'Auto enhancer measures each whole song (start to end; in a file holding many songs, a silence of over 3 s starts a new song) and tunes once per song.')+(autoOpt.retune?'':' Turn on Follow the song to use it.'))});
 [['aoRetune','retune'],['aoSpeech','speech']].forEach(function(p){el(p[0]).addEventListener('click',function(){autoOpt[p[1]]=!autoOpt[p[1]];try{ls(AUTO_OPT_KEY,JSON.stringify(autoOpt))}catch(e){}aoUi();eqStatus(AO_HELP[p[1]][autoOpt[p[1]]?0:1]);
-    if(p[1]!=='retune'&&eqAutoLevel>0&&autoHasMedia())autoRun(eqAutoLevel,'opt')})});
+    if(p[1]!=='retune'&&eqAutoLevel>0&&autoHasMedia()&&!autoBusy)autoRun(eqAutoLevel,'opt')})});
   aoUi();
 
   function eqOpen(){eqPage.classList.add('open');eqPage.setAttribute('aria-hidden','false');layer.classList.add('eq-page-open');eqRefreshUi();setTimeout(eqRefreshUi,60);showControls()}
@@ -3672,8 +3679,8 @@ function thSoundVars(t){return '--bg:'+t[3]+';--s1:'+t[4]+';--s2:'+t[5]+';--s3:'
   +(t[0]==='mid'?'':'--np1:'+thMix(t[6],t[13],t[2]?.12:.25)+';--np2:'+t[5]+';--np3:'+t[4]+';--npb:'+thMix(t[7],t[13],.2)+';--cb:'+thMix(t[8],t[13],.25)+';--abm:'+thMix(t[13],t[8],.35)+';')
   +(t[0]==='mid'?'':'--curt:'+(t[2]?thMix(t[11],'#000000',.2):thMix(t[11],'#ffffff',.35))+';--dirc:'+(t[2]?t[13]:thMix(t[13],'#ffffff',.35))+';')
   +(t[2]?'--ont:#0b6b45;--autoo:#0369a1;color-scheme:light;':'')
-  +(t[2]?'--slot:#26221d;--rim:#ffffff;--tick:#00000066;--k1:#ffffff;--k2:'+thMix(t[5],'#000000',.06)+';--kb:'+thMix(t[7],'#000000',.3)+';--kh:#ffffff;--ks:#00000040;--ledoff:#7a5a5a;'
-        :'--slot:#040406;--rim:#ffffff26;--tick:#ffffff55;--k1:'+thMix(t[6],'#ffffff',.06)+';--k2:'+t[5]+';--kb:#000000aa;--kh:#ffffff26;--ks:#000000aa;--ledoff:#3a1b1b;')}
+  +(t[2]?'--slot:'+thMix(t[7],'#000000',.15)+';--capg:linear-gradient(180deg,#6a6a72 0,#44444c 38%,#22222a 47%,#121218 53%,#34343c 62%,#55555d 100%);--capb:#000;--rim:#ffffff;--tick:#00000066;--k1:#ffffff;--k2:'+thMix(t[5],'#000000',.06)+';--kb:'+thMix(t[7],'#000000',.3)+';--kh:#ffffff;--ks:#00000040;--ledoff:#7a5a5a;'
+        :'--slot:'+thMix(t[7],'#ffffff',.12)+';--rim:#ffffff26;--tick:#ffffff55;--k1:'+thMix(t[6],'#ffffff',.06)+';--k2:'+t[5]+';--kb:#000000aa;--kh:#ffffff26;--ks:#000000aa;--ledoff:#3a1b1b;')}
 function thStyle(css){var st=document.getElementById('thStyle');if(!st){st=document.createElement('style');st.id='thStyle';document.head.appendChild(st)}st.textContent=css}
 function thPicker(cur,onPick){
   var old=document.getElementById('thPick');if(old){old.remove();return}

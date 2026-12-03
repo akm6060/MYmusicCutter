@@ -440,7 +440,7 @@ struct Engine {
     // limiter (port of the web worklet)
     int L = 240; static constexpr int LN = 8192;
     std::vector<float> lb0, lb1, req; std::vector<double> dq; uint64_t lh = 0, lt = 0, lw = 0; double lg = 1, lRel = 0, lAtt = 0;
-    int lHold = 0, lHoldN = 1440; double lAct = 0, lActK = 0;   // hold after each peak; how busy the limiter is (1 s average)
+    int lHold = 0, lHoldN = 1440; double lAct = 0, lActK = 0, lgS = 1, lsAtt = 0, lsRel = 0, evG = 1, evK = 0;   // + slow limiter floor; equal-volume gain glide   // hold after each peak; how busy the limiter is (1 s average)
     // auto headroom: peak level of the music before and after the effects (preamp excluded), followed slowly
     double hrTarget = 1, hrG = 1, hrPre = 0, hrPost = 0, hrRel = 0, hrDn = 0, hrUp = 0; float P55 = 0;
     // analysis
@@ -478,8 +478,8 @@ struct Engine {
         lvMs = lvFast = lvSlow = lvUp = lvGain = 0;
         L = std::max(16, (int)std::lround(sr * 0.005));
         lb0.assign(LN, 0.f); lb1.assign(LN, 0.f); req.assign(LN, 1.f); dq.assign(LN, 0.0); lh = lt = lw = 0; lg = 1;
-        lRel = std::exp(-1.0 / (0.08 * sr)); lAtt = std::exp(-4.0 / L); lHoldN = (int)(0.03 * sr); lActK = std::exp(-1.0 / sr);
-        hrRel = std::exp(-64.0 / (3.0 * sr)); hrDn = 1 - std::exp(-64.0 / (1.5 * sr)); hrUp = 1 - std::exp(-64.0 / (20.0 * sr)); hrPre = hrPost = 0;   // hrTarget is kept: the next song starts at the level the last one settled at
+        lRel = std::exp(-1.0 / (0.08 * sr)); lAtt = std::exp(-4.0 / L); lHoldN = (int)(0.05 * sr); lActK = std::exp(-1.0 / sr); lsAtt = 1 - std::exp(-1.0 / (0.5 * sr)); lsRel = 1 - std::exp(-1.0 / (4.0 * sr)); evK = 1 - std::exp(-1.0 / (2.5 * sr));
+        hrRel = std::exp(-64.0 / (10.0 * sr)); hrDn = 1 - std::exp(-64.0 / (4.0 * sr)); hrUp = 1 - std::exp(-64.0 / (60.0 * sr));   // slow both ways: no breathing hrPre = hrPost = 0;   // hrTarget is kept: the next song starts at the level the last one settled at
         an.assign(FFTN, 0.f); anPos = 0; re.assign(FFTN, 0.f); im.assign(FFTN, 0.f);
         win.resize(FFTN);
         for (int i = 0; i < FFTN; i++) win[i] = 0.5f - 0.5f * std::cos(2 * M_PI * i / (FFTN - 1));
@@ -1173,9 +1173,10 @@ struct Engine {
             }
         }
         // equal volume: each song's measured loudness brought to the same level (the limiter catches peaks)
-        if (std::fabs(S[29]) > 0.01f) {
-            const float g = (float)dbToGain(S[29]);
-            for (int j = 0; j < n; j++) { Lb[j] *= g; Rb[j] *= g; }
+        // (the gain glides over about 2.5 s when it changes, so a new value never jumps)
+        {   const double tg = dbToGain(std::min(6.f, S[29]));
+            if (std::fabs(tg - 1) > 1e-4 || std::fabs(evG - 1) > 1e-4)
+                for (int j = 0; j < n; j++) { evG += (tg - evG) * evK; Lb[j] *= (float)evG; Rb[j] *= (float)evG; }
         }
         // volume leveler (Audio compressor): evens out loud and soft parts without pumping.
         // It decides from the sound above 150 Hz (bass drums do not push the song down), follows the
@@ -1211,7 +1212,7 @@ struct Engine {
             const uint64_t mask = LN - 1;
             const double ceil = std::pow(10.0, -1.0 / 20);
             // release 80 ms when the limiter acts now and then, up to 600 ms when it is busy all the time
-            const double relK = std::exp(-1.0 / ((0.08 + 0.52 * lAct) * sr));
+            const double relK = std::exp(-1.0 / ((0.15 + 0.6 * lAct) * sr));
             double grMin = 1; const bool tp = S[62] > 0.5f;
             for (int j = 0; j < n; j++) {
                 uint64_t w = lw;
@@ -1229,7 +1230,10 @@ struct Engine {
                 double target = req[((uint64_t)dq[lh & mask]) & mask];
                 if (target < lg) { lg = target + (lg - target) * lAtt; lHold = lHoldN; }
                 else if (lHold > 0) lHold--;
-                else lg = target + (lg - target) * relK;
+                else { double rt = std::min(target, lgS); lg = rt + (lg - rt) * relK; }
+                // slow floor: on music that keeps hitting the ceiling (kick drums, boosted bass) the gain rests at the
+                // average reduction instead of jumping back up after every beat, so the sound does not pump
+                lgS += (lg - lgS) * (lg < lgS ? lsAtt : lsRel);
                 lAct = lAct * lActK + (1 - lActK) * (lg < 0.995 ? 1.0 : 0.0);
                 if (lg < grMin) grMin = lg;
                 uint64_t ro = (w - L) & mask;
