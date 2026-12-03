@@ -2492,7 +2492,7 @@ html.light .lock-grip{border-color:var(--hlt,#1b1838)}
   function lvPos(db){return Math.max(0,Math.min(100,(db-LV_LO)/(LV_HI-LV_LO)*100))}
   setInterval(function(){
     if(!NATIVE)return;var open=eqIsOpen(),now=performance.now();if(!open&&now-lvSlow<500)return;lvSlow=now;
-    var r;try{r=JSON.parse(NP.limiterMeter())}catch(e){return}
+    var r;try{r=JSON.parse(NP.limiterMeter())}catch(e){return}autoSilWatch(isFinite(r.pk)?r.pk:-90);
     if(eqHeadroom&&isFinite(r.hr)){var want=Math.max(-20,Math.min(0,r.hr));if(Math.abs(want-eqState.preamp)>0.75){eqState.preamp=Math.round(want);if(open)eqRefreshUi();eqApply()}}
     if(!open)return;
     var pk=isFinite(r.pk)?r.pk:-90,dt=Math.min(0.5,(now-(lvLast||now))/1000);lvLast=now;
@@ -2722,7 +2722,7 @@ if(LK('virtual')&&LKv('virtual')>=30&&!LK('xfeed'))s.xfeed=r5(s.xfeed*0.6);
       scan();
     }
     // Follow the song in a file with many songs: read on (in the background) to find where the next song starts
-    function scan(){if(!autoOpt.retune||autoIsVideo())return;var q=songPart(k,autoPos());if(isFinite(q.N)||q.b<q.S+ANA_SECS)return;
+    function scan(){return;var q=songPart(k,autoPos());if(isFinite(q.N)||q.b<q.S+ANA_SECS)return;
       getPart(k,uri,{a:q.S+ANA_SECS,b:Infinity},function(){})}
     getPart(k,uri,p,function(d){if(my!==autoJob)return;
       if(songAt(k,autoPos())!==p.S){autoBusy=false;clearInterval(autoTick);autoRun(level,why);return}   // the reading found that playback is in a later song of this file
@@ -2730,7 +2730,15 @@ if(LK('virtual')&&LKv('virtual')>=30&&!LK('xfeed'))s.xfeed=r5(s.xfeed*0.6);
       if(autoMediaPlaying())autoListen(function(d2){finish(d2&&d2.frames>=10?d2:null,true)});
       else{autoBusy=false;clearInterval(autoTick);eqStatus('This file cannot be read ahead. Start playback, then tap Auto enhancer.')}},true)
   }
-  // Follow the song: every second, look whether a new song has begun (a new file, or a new song inside the file)
+  // Follow the song in a file with many songs: more than 3 s of silence while playing, then sound = a new song starts here
+var silT=0,silLoud=-20;
+function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying()||autoIsVideo()){silT=0;return}
+  var now=performance.now();silLoud=Math.max(pk,silLoud-0.05);
+  var silent=pk<-50||(pk<-40&&pk<silLoud-30);
+  if(silent){if(!silT)silT=now;return}
+  if(silT&&now-silT>3000){var k=autoSongKey();if(k)addStart(k,Math.max(0,autoPos()-0.3))}
+  silT=0}
+// Follow the song: every second, look whether a new song has begun (a new file, or a new song inside the file)
   setInterval(function(){
     if(!(eqAutoLevel>0&&autoOpt.retune)||autoBusy||eqAnalysing||!autoMediaPlaying())return;
     var k=autoSongKey();if(!k)return;
