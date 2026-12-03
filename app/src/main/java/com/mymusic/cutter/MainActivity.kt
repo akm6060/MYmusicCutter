@@ -280,8 +280,8 @@ class MainActivity : Activity() {
     }
 
     /** Light theme: pale window and dark status-bar icons; dark theme: the reverse. */
-    fun applyTheme(light: Boolean) {
-        rootView?.setBackgroundColor(if (light) Color.rgb(244, 245, 251) else Color.rgb(5, 6, 16))
+    fun applyTheme(light: Boolean, bg: Int? = null) {
+        rootView?.setBackgroundColor(bg ?: if (light) Color.rgb(244, 245, 251) else Color.rgb(5, 6, 16))
         if (Build.VERSION.SDK_INT >= 30) {
             val c = window.insetsController
             val flags = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS

@@ -11,8 +11,8 @@ android {
         applicationId "com.mymusic.cutter"
         minSdk 26
         targetSdk 35
-        versionCode 66
-        versionName "6.1"
+        versionCode 67
+        versionName "6.2"
         ndk {
             abiFilters "arm64-v8a", "armeabi-v7a"   // phones; x86_64 only in the emulator test build
         }

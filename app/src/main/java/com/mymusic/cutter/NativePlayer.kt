@@ -844,6 +844,13 @@ class NativePlayer(
         main.post { activity.applyTheme(light) }
     }
 
+    /** Colour theme: the window behind the page takes the theme's ground colour. */
+    @JavascriptInterface
+    fun setThemeColor(bg: String, light: Boolean) {
+        val c = try { android.graphics.Color.parseColor(bg) } catch (_: Exception) { return }
+        main.post { activity.applyTheme(light, c) }
+    }
+
     /** Thumbnails for the cutter strip, made natively and sent one by one. */
     @JavascriptInterface
     fun thumbnails(url: String, job: Int, count: Int, w: Int, h: Int) {
