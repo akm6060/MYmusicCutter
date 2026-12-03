@@ -2695,20 +2695,20 @@ if(LK('virtual')&&LKv('virtual')>=30&&!LK('xfeed'))s.xfeed=r5(s.xfeed*0.6);
   // the sound the settings were made from (kept until Reset)
   var AUTO_BASE_KEY='mmAutoBase_v1',autoBase=null;try{autoBase=JSON.parse(ls(AUTO_BASE_KEY)||'null')}catch(e){}
   function baseSave(){try{ls(AUTO_BASE_KEY,autoBase?JSON.stringify(autoBase):'')}catch(e){}}
-  var autoJob=0,autoBusy=false,autoSongId='',autoTick=null;
+  var autoJob=0,autoBusy=false,autoSongId='',autoTick=null,autoGoal=0;
   function fmtT(t){t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+('0'+t%60).slice(-2)}
   var LEVEL_NAME=['','1 (studio effects)','2 (+ Atmos)','3 (+ EQ & bass)'];
   // why: 'on' (switched on: reads afresh), 'up' (next level: same data), 'opt', 'reset', 'song' (Follow the song: next song)
   function autoRun(level,why){
     var k=autoSongKey(),uri=autoSongUri();if(!k){eqStatus('Choose a file first.');return}
-    var p=songPart(k,autoPos()),id=k+'@'+p.S,my=++autoJob;autoBusy=true;autoSongId=id;
+    var p=songPart(k,autoPos()),id=k+'@'+p.S,my=++autoJob;autoBusy=true;autoSongId=id;autoGoal=level;
     if((why==='up'||why==='opt')&&autoBase){finish(autoBase,false,true);return}
     if(why==='on'||why==='reset')delete segMap[partKey(k,p)];
     var t0=Date.now();clearInterval(autoTick);
-    if(!segMap[partKey(k,p)]){var rd=function(){eqStatus('Reading the first '+ANA_SECS+' s of the '+(why==='song'?'new ':'')+(autoIsVideo()?'file':'song')+'… '+Math.round((Date.now()-t0)/1000)+' s')};rd();autoTick=setInterval(function(){if(my!==autoJob||!autoBusy){clearInterval(autoTick);return}rd()},1000)}
+    if(!segMap[partKey(k,p)]){var rd=function(){eqStatus('Reading the first '+ANA_SECS+' s of the '+(why==='song'?'new ':'')+(autoIsVideo()?'file':'song')+'… '+Math.round((Date.now()-t0)/1000)+' s'+(autoGoal!==level?' — then level '+autoGoal:''))};rd();autoTick=setInterval(function(){if(my!==autoJob||!autoBusy){clearInterval(autoTick);return}rd()},1000)}
     function finish(d,heard,same){if(my!==autoJob)return;clearInterval(autoTick);autoBusy=false;
       if(!d||(d.frames||0)<3){eqRefreshUi();eqApply();eqStatus('No sound could be measured here.');return}
-      eqAutoLevel=level;
+      level=autoGoal||level;eqAutoLevel=level;
       if(why==='song'&&autoBase){var ch=autoChange(autoBase,d);
         if(!ch){eqRefreshUi();eqStatus('New '+(autoIsVideo()?'file':'song')+' — its sound is close to the last one, settings kept.');scan();return}
         var chTxt=' (changed: '+ch+')'}
@@ -2737,6 +2737,7 @@ if(LK('virtual')&&LKv('virtual')>=30&&!LK('xfeed'))s.xfeed=r5(s.xfeed*0.6);
     if(k+'@'+songAt(k,autoPos())!==autoSongId)autoRun(eqAutoLevel,'song');
   },1000);
   el('audioEqAuto').addEventListener('click',function(){
+    if(autoBusy&&autoGoal>0){autoGoal=autoGoal<3?autoGoal+1:3;eqStatus('Reading… then Auto enhancer level '+autoGoal+'.');return}
     if(eqAnalysing||autoBusy)return;
     if(eqAutoLevel===3){autoJob++;eqAutoLevel=0;eqBeforeAuto=null;eqRefreshUi();eqApply();eqStatus('Auto enhancer off: its settings stay, and you can change any of them by hand.');return}
     if(!autoHasMedia()){eqStatus('Choose a music or video file first.');return}
