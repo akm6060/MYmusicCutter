@@ -55,6 +55,25 @@ class MainActivity : Activity() {
         } catch (_: Exception) {}
     }
 
+    /** Colour theme: status bar, navigation bar and window behind the page take the theme's ground colour. */
+    fun applyBars(c: Int, light: Boolean) {
+        try {
+            window.statusBarColor = c
+            window.navigationBarColor = c
+            webView.setBackgroundColor(c)
+            window.decorView.setBackgroundColor(c)
+            if (Build.VERSION.SDK_INT >= 30) {
+                val f = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+                window.insetsController?.setSystemBarsAppearance(if (light) f else 0, f)
+            } else {
+                var v = 0
+                if (light) { v = v or android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR; if (Build.VERSION.SDK_INT >= 26) v = v or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR }
+                @Suppress("DEPRECATION")
+                window.decorView.systemUiVisibility = v
+            }
+        } catch (_: Exception) {}
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = Color.rgb(11, 10, 24)

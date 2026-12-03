@@ -112,6 +112,12 @@ class Player(private val activity: MainActivity, private val webView: WebView) {
     // ------------------------------------------------------------------ playback
 
     @JavascriptInterface
+    fun setBars(bg: String, light: Boolean) {
+        val c = try { android.graphics.Color.parseColor(bg) } catch (_: Exception) { return }
+        main.post { activity.applyBars(c, light) }
+    }
+
+    @JavascriptInterface
     fun load(uri: String, name: String, startMs: Double, autoplay: Boolean) {
         val u = uriOf(uri)
         main.post {

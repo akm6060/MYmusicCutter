@@ -23,11 +23,20 @@ svg{display:block}
 .logo span em{font-style:normal;background:var(--gr);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tbtn{display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:17px;background:var(--s2);border:1px solid var(--ln);font-weight:700;font-size:13px}
 .tbtn svg{width:17px;height:17px}
+.tbtn.ic{width:34px;padding:0;justify-content:center}
+.thp{position:fixed;inset:0;z-index:2147483000;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+.thp-p{width:min(420px,100%);margin:0 6px calc(8px + env(safe-area-inset-bottom));padding:10px;border-radius:16px;background:#1b1a2b;border:1px solid #3a3858;box-shadow:0 10px 30px #000a;font:14px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.thp-h{color:#f2f0ff;font-weight:800;font-size:14px;margin:0 2px 8px}
+.thp-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.thp-g button{position:relative;height:50px;border-radius:11px;border:2px solid;padding:6px 6px 4px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;font:700 12px/1 system-ui,sans-serif;cursor:pointer}
+.thp-g button.on::after{content:"✓";position:absolute;right:6px;top:4px;font-size:13px}
+.thp-g i{position:absolute;top:7px;height:9px;border-radius:5px}
+.thp-g i:first-child{left:7px;width:22px}.thp-g i:nth-child(2){left:33px;width:14px}
 .tbtn.hot{background:var(--gr);border-color:transparent;color:#1a0b12}
 .tbtn.on{border-color:var(--or);color:var(--or)}
 
 /* now playing */
-.np{margin:4px 10px 6px;padding:10px 12px 8px;border-radius:18px;background:radial-gradient(130% 120% at 0% 0%,#2b2160 0%,#17143a 45%,#120f28 100%);border:1px solid #352f66;box-shadow:0 8px 24px #0006}
+.np{margin:4px 10px 6px;padding:10px 12px 8px;border-radius:18px;background:radial-gradient(130% 120% at 0% 0%,var(--np1,#2b2160) 0%,var(--np2,#17143a) 45%,var(--np3,#120f28) 100%);border:1px solid var(--npb,#352f66);box-shadow:0 8px 24px #0006}
 .np-row{display:flex;align-items:center;gap:10px}
 .viz{flex:none;width:44px;height:44px;border-radius:12px;background:#0d0b20;display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:9px 8px;border:1px solid #3a3470}
 .viz b{width:4px;height:20%;border-radius:2px;background:var(--gr);transition:height .2s}
@@ -44,7 +53,7 @@ svg{display:block}
 .trk{position:absolute;left:0;right:0;top:13px;height:4px;border-radius:2px;background:#ffffff1f;overflow:visible}
 .fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:2px;background:var(--gr)}
 .abr{position:absolute;top:-3px;bottom:-3px;border-radius:3px;background:#7c5cff55;border:1px solid #9d86ff}
-.abm{position:absolute;top:21px;transform:translateX(-50%);font:800 9px/1 system-ui;color:#c9bcff}
+.abm{position:absolute;top:21px;transform:translateX(-50%);font:800 9px/1 system-ui;color:var(--abm,#c9bcff)}
 .knob{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #ff6b5f40,0 2px 6px #0008;transition:transform .12s}
 .prog.drag .knob{transform:scale(1.35)}
 .prog.drag .trk{height:6px;top:12px}
@@ -52,15 +61,15 @@ svg{display:block}
 
 /* controls */
 .ctl{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
-.cb{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#d9d5ff}
+.cb{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--cb,#d9d5ff)}
 .cb svg{width:22px;height:22px}
 .cb.sm svg{width:20px;height:20px}
 .cb.on{color:var(--or)}
 .cb .tag{position:absolute;right:3px;top:5px;font:800 8.5px/1 system-ui;color:var(--or)}
 .play{width:58px;height:58px;border-radius:50%;background:var(--gr);color:#1a0b12;display:grid;place-items:center;box-shadow:0 6px 18px #ff5f6d55}
 .play svg{width:28px;height:28px}
-.ab{width:44px;height:30px;border-radius:15px;border:1px solid var(--ln);font:800 12px/1 system-ui;color:#d9d5ff}
-.ab.a{border-color:var(--vi);color:#c9bcff}.ab.on{background:var(--vi);border-color:var(--vi);color:#fff}
+.ab{width:44px;height:30px;border-radius:15px;border:1px solid var(--ln);font:800 12px/1 system-ui;color:var(--cb,#d9d5ff)}
+.ab.a{border-color:var(--vi);color:var(--abm,#c9bcff)}.ab.on{background:var(--vi);border-color:var(--vi);color:#fff}
 
 /* playlist */
 .pl{flex:1;min-height:0;display:flex;flex-direction:column;margin:0 10px 8px;border-radius:18px;background:var(--s1);border:1px solid var(--ln);overflow:hidden}
@@ -79,7 +88,7 @@ svg{display:block}
 .it .nm small{display:block;color:var(--dim);font-size:10.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .it .x{width:36px;height:36px;flex:none;display:grid;place-items:center;color:var(--dim);font-size:16px}
 .it.cur{background:linear-gradient(90deg,#ff8a3d1c,transparent 70%);border-left-color:var(--or)}
-.it.cur .nm b{color:#ffb27d}
+.it.cur .nm b{color:var(--curt,#ffb27d)}
 .it.cur .n{color:var(--or)}
 .it.bad .nm b{color:#8d6b7a;text-decoration:line-through}
 .it .eqi{display:none;gap:2px;align-items:flex-end;height:12px;width:26px;justify-content:flex-end}
@@ -105,7 +114,7 @@ svg{display:block}
 .fr:active{background:#ffffff08}
 .fr .ic{width:32px;height:32px;flex:none;border-radius:9px;display:grid;place-items:center}
 .fr .ic svg{width:19px;height:19px}
-.fr.dir .ic{background:#7c5cff26;color:#a996ff}.fr.file .ic{background:#ff8a3d22;color:var(--or)}.fr.root .ic{background:#3ddc9722;color:var(--ok)}
+.fr.dir .ic{background:#7c5cff26;color:var(--dirc,#a996ff)}.fr.file .ic{background:#ff8a3d22;color:var(--or)}.fr.root .ic{background:#3ddc9722;color:var(--ok)}
 .fr .nm{flex:1;min-width:0}
 .fr .nm b{display:block;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fr .nm small{display:block;color:var(--dim);font-size:11px}
@@ -125,7 +134,7 @@ svg{display:block}
 .ss{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 10px 20px}
 .tg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .tg button,.xs button{min-height:38px;border-radius:11px;background:var(--s2);border:1px solid var(--ln);font-weight:700;font-size:12px;padding:3px 4px}
-.tg button.on,.xs button[aria-pressed=true]{background:#3ddc9722;border-color:#3ddc97aa;color:#b9ffe0}
+.tg button.on,.xs button[aria-pressed=true]{background:#3ddc9722;border-color:#3ddc97aa;color:var(--ont,#b9ffe0)}
 .tg #eqAuto{grid-column:1/-1;min-height:42px;font-size:13.5px;background:linear-gradient(120deg,#4a35b5,#2d4f9e);border-color:#7c5cff}
 .tg #eqAuto.on{background:linear-gradient(120deg,#167b52,#176c83);border-color:#65e0ac;color:#fff}
 .tg #eqAuto.full{background:var(--gr);color:#1a0b12;border:0}
@@ -157,7 +166,7 @@ svg{display:block}
 .pr .del{width:58px;border-radius:10px;background:var(--s2);font-size:12px}
 .pre{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;color:var(--mu)}
 .pre output{width:52px;text-align:right;color:var(--or);font:700 11px ui-monospace,monospace}
-.pre.auto output{color:#7fd8ff}
+.pre.auto output{color:var(--autoo,#7fd8ff)}
 /* handle-only sliders: the knob must be dragged; touching the line or scrolling does nothing */
 .hs{position:relative;flex:1;min-width:0;height:32px;touch-action:pan-y}
 .hs input{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important;left:0;top:0}
@@ -219,7 +228,7 @@ input[type=range]:disabled{opacity:.55}
 .hs.dis .hk::after{background:#3a8fd6}
 .knob{width:23px!important;height:14px!important;margin:-7px 0 0 -11.5px!important;border-radius:3px!important;background:linear-gradient(#ffffff,#d8d4ec)!important;box-shadow:0 1px 4px #000b!important}
 .knob::after{content:"";position:absolute;left:50%;top:2px;bottom:2px;width:2px;margin-left:-1px;background:#ff6b5f}
-.ao{grid-template-columns:repeat(2,1fr)!important}
+.ao{grid-template-columns:repeat(3,1fr)!important}
 .hs.locked .hk{background:linear-gradient(#7dff9e,#1fe35a)!important;box-shadow:0 0 0 2px #1fe35a66,0 1px 4px #000b!important}
 .hs.locked .hk::after{background:#0a6b2a}
 .hs.locked .hf{background:linear-gradient(90deg,#1fe35a,#7dff9e)!important}
@@ -229,6 +238,7 @@ input[type=range]:disabled{opacity:.55}
 <div id="app">
   <header class="top">
     <div class="logo"><i><b></b><b></b><b></b><b></b></i><span>Audio <em>Studio</em></span></div>
+    <button class="tbtn ic" id="openTheme" type="button" aria-label="Colour theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 0 18c1.3 0 2-.8 2-1.8 0-1.2-1-1.6-1-2.7 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10.5" cy="7" r="1.3" fill="currentColor"/><circle cx="15" cy="7.5" r="1.3" fill="currentColor"/></svg></button>
     <button class="tbtn" id="openSound" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="14" r="2.2" fill="currentColor"/><circle cx="12" cy="8" r="2.2" fill="currentColor"/><circle cx="19" cy="15" r="2.2" fill="currentColor"/></svg>Sound</button>
   </header>
 
@@ -282,7 +292,7 @@ input[type=range]:disabled{opacity:.55}
       <button id="eqAuto" type="button">✦ Auto enhancer: OFF</button>
       <button id="eqLimiter" type="button">Limiter: ON</button><button id="eqHeadroom" type="button">Auto headroom: ON</button><button id="eqVm" type="button">Equal volume: OFF</button>
     </div>
-    <div class="xs ao" id="autoOpts"><button type="button" id="aoRetune">Follow the song</button><button type="button" id="aoSpeech">Speech aware</button></div>
+    <div class="xs ao" id="autoOpts"><button type="button" id="aoRetune">Follow the song</button><button type="button" id="aoSeg">Every 20 s</button><button type="button" id="aoSpeech">Speech aware</button></div>
     <div class="xs" id="eqExtras"><button type="button" data-x="loud">Loudness</button><button type="button" data-x="spk">Spk bass</button><button type="button" data-x="deess">De-ess</button><button type="button" data-x="m2s">Mono→St</button><button type="button" data-x="tpeak">True peak</button></div>
     <p class="st" id="eqStatus">Sound stays untouched until you change something.</p>
     <div class="lvl" id="lvl"><div class="bar"><b id="lvFill"></b><s id="lvLim"></s><em></em></div><div class="tx"><span id="lvHead">Headroom —</span><span id="lvLimTx"></span></div></div>
@@ -323,6 +333,39 @@ input[type=range]:disabled{opacity:.55}
 <div id="toast"></div>
 
 <script>
+// ---- colour themes: [id, name, light, bg, panel, raised, raised2, line, text, text2, text3, accent1, accent2, accent3]
+var THEMES=[
+ ['mid','Midnight',0,'#0b0a18','#14122a','#1c1938','#27234a','#2f2b55','#f4f2ff','#9d98c4','#6c679a','#ff8a3d','#ff4f8b','#7c5cff'],
+ ['blk','Black',0,'#000000','#0d0d10','#16161b','#212128','#2c2c35','#f2f2f5','#a0a0ac','#6c6c78','#ff9f43','#ff5c8a','#8e7cff'],
+ ['sea','Ocean',0,'#06121f','#0c1d30','#12283f','#1a3552','#24476a','#eaf6ff','#8fb3cf','#5f84a3','#22d3ee','#3b82f6','#6366f1'],
+ ['for','Forest',0,'#07140d','#0e2017','#142b1f','#1c3a2a','#26503a','#ecfbef','#93bfa1','#648f72','#a3e635','#22c55e','#14b8a6'],
+ ['win','Wine',0,'#170810','#24101a','#311624','#401e30','#552a40','#fff0f5','#c99bb0','#95697e','#ff7a59','#e11d74','#c026d3'],
+ ['cof','Coffee',0,'#15100b','#211913','#2c221a','#3a2d22','#4d3c2d','#fbf1e6','#c3ab92','#8e7863','#fbbf24','#f97316','#d97706'],
+ ['stl','Steel',0,'#101418','#181e24','#212830','#2b343e','#3a4652','#eef2f6','#9eabb8','#6d7b89','#38bdf8','#f472b6','#a78bfa'],
+ ['lit','Light',1,'#f4f1fb','#ffffff','#ebe7f8','#e0dbf3','#cbc5e6','#1b1838','#4c4870','#6f6b90','#e8590c','#d6336c','#6741d9'],
+ ['sep','Sepia',1,'#f3eadb','#fbf6ec','#ecdfc8','#e2d1b4','#cfb994','#3b2a18','#6e5638','#8f7656','#c2410c','#b91c1c','#92400e'],
+ ['mnt','Mint',1,'#e8f6ef','#ffffff','#d9efe4','#c8e6d7','#a9d3bf','#12302a','#3f6359','#5f8278','#0d9488','#059669','#2563eb'],
+ ['ros','Rose',1,'#fbeef2','#ffffff','#f5dee6','#eed0da','#deb3c3','#3a1424','#6e4253','#8f6474','#e11d48','#db2777','#9333ea']];
+function thHx(h){h=h.replace('#','');return[parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)]}
+function thMix(a,b,t){var x=thHx(a),y=thHx(b);return'#'+x.map(function(v,i){return('0'+Math.round(v+(y[i]-v)*t).toString(16)).slice(-2)}).join('')}
+function thGet(id){for(var i=0;i<THEMES.length;i++)if(THEMES[i][0]===id)return THEMES[i];return null}
+function thSoundVars(t){return '--bg:'+t[3]+';--s1:'+t[4]+';--s2:'+t[5]+';--s3:'+t[6]+';--ln:'+t[7]+';--tx:'+t[8]+';--mu:'+t[9]+';--dim:'+t[10]+';--or:'+t[11]+';--pk:'+t[12]+';--vi:'+t[13]+';--gr:linear-gradient(120deg,'+t[11]+','+t[12]+');'
+  +(t[0]==='mid'?'':'--np1:'+thMix(t[6],t[13],t[2]?.12:.25)+';--np2:'+t[5]+';--np3:'+t[4]+';--npb:'+thMix(t[7],t[13],.2)+';--cb:'+thMix(t[8],t[13],.25)+';--abm:'+thMix(t[13],t[8],.35)+';')
+  +(t[0]==='mid'?'':'--curt:'+(t[2]?thMix(t[11],'#000000',.2):thMix(t[11],'#ffffff',.35))+';--dirc:'+(t[2]?t[13]:thMix(t[13],'#ffffff',.35))+';')
+  +(t[2]?'--ont:#0b6b45;--autoo:#0369a1;color-scheme:light;':'')}
+function thStyle(css){var st=document.getElementById('thStyle');if(!st){st=document.createElement('style');st.id='thStyle';document.head.appendChild(st)}st.textContent=css}
+function thPicker(cur,onPick){
+  var old=document.getElementById('thPick');if(old){old.remove();return}
+  var o=document.createElement('div');o.id='thPick';o.className='thp';
+  var h='<div class="thp-p" role="dialog" aria-label="Colour theme"><div class="thp-h">Colour theme</div><div class="thp-g">';
+  THEMES.forEach(function(t){h+='<button type="button" data-th="'+t[0]+'"'+(t[0]===cur?' class="on"':'')+' style="background:'+t[3]+';color:'+t[8]+';border-color:'+(t[0]===cur?t[11]:t[7])+'"><i style="background:linear-gradient(120deg,'+t[11]+','+t[12]+')"></i><i style="background:'+t[5]+';border:1px solid '+t[7]+'"></i><span>'+t[1]+'</span></button>'});
+  o.innerHTML=h+'</div></div>';
+  o.addEventListener('click',function(e){var b=e.target.closest('[data-th]');if(b){onPick(b.getAttribute('data-th'));o.remove();return}if(e.target===o)o.remove()});
+  document.body.appendChild(o)}
+function asTheme(id){var t=thGet(id)||THEMES[0];thStyle(':root{'+thSoundVars(t)+'}');try{localStorage.setItem('asTheme',t[0])}catch(e){}
+  try{if(window.AS&&AS.setBars)AS.setBars(t[3],!!t[2])}catch(e){}}
+(function(){var id='mid';try{id=localStorage.getItem('asTheme')||'mid'}catch(e){}asTheme(id);
+  document.getElementById('openTheme').addEventListener('click',function(){var c='mid';try{c=localStorage.getItem('asTheme')||'mid'}catch(e){}thPicker(c,asTheme)})})();
 (function(){
 'use strict';
 var AS=window.AS||null, FM=window.MYmusicFiles||null;
@@ -737,17 +780,17 @@ function autoMediaPlaying(){return playing}
 // Measured: a 32-band spectrum against a well-balanced curve, the treble limit of compressed files,
 // stereo / mono and width, loudness and loud-soft range, the noise floor, and speech (pauses, syllables).
 var autoCache=null;
-var AUTO_OPT_KEY='mmAutoOpts',autoOpt={retune:true,speech:true,all:false};
-try{var _o=JSON.parse(ls(AUTO_OPT_KEY)||'null');if(_o)autoOpt={retune:_o.retune!==false,speech:_o.speech!==false,all:!!_o.all}}catch(e){}
+var AUTO_OPT_KEY='mmAutoOpts',autoOpt={retune:true,speech:true,all:false,seg:20};
+try{var _o=JSON.parse(ls(AUTO_OPT_KEY)||'null');if(_o)autoOpt={retune:_o.retune!==false,speech:_o.speech!==false,all:!!_o.all,seg:[5,10,20,40].indexOf(_o.seg)>=0?_o.seg:20}}catch(e){}
 var ANA_KEY='mmAutoAna_v1',anaMap={};try{anaMap=JSON.parse(ls(ANA_KEY)||'{}')||{}}catch(e){anaMap={}}
 function r4(x){return typeof x==='number'?+x.toPrecision(4):x}
 function anaSave(k,d){var c={};Object.keys(d).forEach(function(q){var v=d[q];c[q]=Array.isArray(v)?v.map(r4):r4(v)});anaMap[k]=c;
   var ks=Object.keys(anaMap);while(ks.length>250){delete anaMap[ks.shift()]}try{ls(ANA_KEY,JSON.stringify(anaMap))}catch(e){}}
 var anaWait={};
-var SEG=20,segMap={},segKeys=[];
+var SEG=autoOpt.seg||20,segMap={},segKeys=[];
 function segPut(k,d){if(!segMap[k])segKeys.push(k);segMap[k]=d;while(segKeys.length>300)delete segMap[segKeys.shift()]}
 // the part of the song from idx*20 s to (idx+1)*20 s, measured straight from the file ahead of playback
-function getAnalysis(k,uri,cb,idx){var sk=k+'#'+(idx||0);if(segMap[sk]){cb(segMap[sk]);return}
+function getAnalysis(k,uri,cb,idx){var sk=k+'#'+SEG+'#'+(idx||0);if(segMap[sk]){cb(segMap[sk]);return}
   if(!(AS)||!uri||typeof AS.analyseRange!=='function'){cb(null);return}
   (anaWait[sk]=anaWait[sk]||[]).push(cb);if(anaWait[sk].length>1)return;
   try{AS.analyseRange(uri,sk,(idx||0)*SEG*1000,((idx||0)+1)*SEG*1000)}catch(e){var w=anaWait[sk];delete anaWait[sk];w.forEach(function(f){f(null)})}}
@@ -855,24 +898,25 @@ if(LK('virtual')&&LKv('virtual')>=30&&!LK('xfeed'))s.xfeed=r5(s.xfeed*0.6);
   }
   return {s:s,speech:speech,text:(speech?'speech':'music')+(mono?', mono':'')+(lossy?', '+ext.toUpperCase():'')+(notes.length?' · '+notes.filter(function(x){return x!=='speech'}).join(' · '):'')};
 }
+function segW(){return {5:.3,10:.4,20:.5,40:.6}[SEG]||.5}
 var autoJob=0,autoBusy=false,autoSeg=-1,autoSegKey='',autoFails=0;
 var BLEND_KEYS=['tapenr','bdec','hfr','deswirl','bbe','mach3','exciter','xfeed','viva','dialog','width','bassx','level','virtual'];
 function autoRun(level,why){
   var k=autoSongKey(),uri=autoSongUri();if(!k){eqStatus('Choose a file first.');return}
   var idx=Math.max(0,Math.floor(autoPos()/SEG)),my=++autoJob;autoBusy=true;
-  if(why!=='seg'&&!segMap[k+'#'+idx])eqStatus('Listening ahead (next 20 s)…');
+  if(why!=='seg'&&!segMap[k+'#'+idx])eqStatus('Listening ahead (next '+SEG+' s)…');
   function finish(d,heard){if(my!==autoJob)return;autoBusy=false;
     if(!d||(d.frames||0)<3){if(why!=='seg'){eqRefreshUi();eqApply();eqStatus('No sound could be measured here.')}return}
     var keepAf=Object.assign({},afx),keepS=eqCopy(eqState),prevAf=Object.assign({},afx);
     var r=autoDesign(d,level,eqBeforeAuto||eqCopy(eqState));
     if(why==='seg'){   // within a song: move only part of the way, so changes are gradual
-      BLEND_KEYS.forEach(function(q){r.s[q]=Math.round((keepS[q]||0)*0.5+(r.s[q]||0)*0.5)});
-      if(level>=3){r.s.b20=r.s.b20.map(function(v,i){return Math.round((keepS.b20[i]||0)*0.5+v*0.5)});afx.vs=Math.round(prevAf.vs*0.5+afx.vs*0.5);afx.bs=Math.round(prevAf.bs*0.5+afx.bs*0.5)}
+      var wn=segW();BLEND_KEYS.forEach(function(q){r.s[q]=Math.round((keepS[q]||0)*(1-wn)+(r.s[q]||0)*wn)});
+      if(level>=3){r.s.b20=r.s.b20.map(function(v,i){return Math.round((keepS.b20[i]||0)*(1-wn)+v*wn)});afx.vs=Math.round(prevAf.vs*(1-wn)+afx.vs*wn);afx.bs=Math.round(prevAf.bs*(1-wn)+afx.bs*wn)}
     }
     lockKeep(r.s,keepS,keepAf);eqState=r.s;try{ls(AFX_KEY,JSON.stringify(afx))}catch(e){}eqAutoLevel=level;autoSeg=idx;autoSegKey=k;eqRefreshUi();eqApply();
     var part='part '+(idx+1)+' ('+fmtT(idx*SEG)+'–'+fmtT((idx+1)*SEG)+')';
     if(why==='seg'){if(typeof eqIsOpen==='function'?eqIsOpen():(typeof sndOpen==='function'&&sndOpen()))eqStatus('Following the song — '+part+': moving towards '+r.text+'.');}
-    else eqStatus((why==='song'?'New '+(autoIsVideo()?'file':'song')+' — ':'')+'Auto enhancer '+['','1 (studio effects)','2 (+ Atmos)','3 (+ EQ & bass)'][level]+(heard?' (3 s heard)':' — '+part+(autoOpt.retune?', then every 20 s ahead of playback':''))+': '+r.text+'.'+(Object.keys(locks).length?' Locked (green) sliders kept as you set them.':'')+(why==='song'?'':' Tap again for '+(level<3?'level '+(level+1):'OFF')+'.'));
+    else eqStatus((why==='song'?'New '+(autoIsVideo()?'file':'song')+' — ':'')+'Auto enhancer '+['','1 (studio effects)','2 (+ Atmos)','3 (+ EQ & bass)'][level]+(heard?' (3 s heard)':' — '+part+(autoOpt.retune?', then every '+SEG+' s ahead of playback':''))+': '+r.text+'.'+(Object.keys(locks).length?' Locked (green) sliders kept as you set them.':'')+(why==='song'?'':' Tap again for '+(level<3?'level '+(level+1):'OFF')+'.'));
     if(autoOpt.retune)getAnalysis(k,uri,function(){},idx+1);   // measure the next 20 s now, while this part plays
   }
   getAnalysis(k,uri,function(d){if(my!==autoJob)return;
@@ -888,7 +932,7 @@ setInterval(function(){
   var k=autoSongKey();if(!k||k!==autoSegKey)return;
   var idx=Math.floor(autoPos()/SEG);
   if(idx!==autoSeg)autoRun(eqAutoLevel,'seg');
-  else if(autoPos()-idx*SEG>3)getAnalysis(k,autoSongUri(),function(){},idx+1);
+  else if(autoPos()-idx*SEG>Math.min(3,SEG*0.3))getAnalysis(k,autoSongUri(),function(){},idx+1);
 },1000);
 el('eqAuto').addEventListener('click',function(){
   if(eqAnalysing||autoBusy)return;
@@ -899,10 +943,12 @@ el('eqAuto').addEventListener('click',function(){
 });
 // a new song started: re-tune when asked to
 function autoOnSong(){autoSeg=-1;autoSegKey='';if(eqAutoLevel>0&&autoOpt.retune&&!eqAnalysing){autoBusy=false;autoRun(eqAutoLevel,'song')}}
-function aoUi(){[['aoRetune','retune'],['aoSpeech','speech']].forEach(function(p){var b=el(p[0]);if(b)b.setAttribute('aria-pressed',autoOpt[p[1]]?'true':'false')})}
-var AO_HELP={retune:['Follow the song on: it listens 20 s ahead of playback all through the song and keeps adjusting, and starts afresh with each new song.','Follow the song off: the settings stay as tuned until you tap Auto enhancer again.'],
+function aoUi(){[['aoRetune','retune'],['aoSpeech','speech']].forEach(function(p){var b=el(p[0]);if(b)b.setAttribute('aria-pressed',autoOpt[p[1]]?'true':'false')});var sb=el('aoSeg');if(sb){sb.textContent='Every '+SEG+' s';sb.setAttribute('aria-pressed',autoOpt.retune?'true':'false')}}
+var AO_HELP={retune:['Follow the song on: it listens ahead of playback (5–40 s pieces, see Every … s) all through the song and keeps adjusting, and starts afresh with each new song.','Follow the song off: the settings stay as tuned until you tap Auto enhancer again.'],
   speech:['Speech aware on: talks, lectures and recordings of speech get voice clarity instead of music bass.','Speech aware off: everything is treated as music.'],
   all:['Use all controls on: FULL also sets Surround (Atmos-style), ViVA 3D, the classic Virtualizer and Bass booster, and the extras — for earphones or the phone speaker.','Use all controls off: FULL sets the equalizer, studio effects and a light surround only.']};
+el('aoSeg').addEventListener('click',function(){var L=[5,10,20,40];SEG=L[(L.indexOf(SEG)+1)%L.length];autoOpt.seg=SEG;try{ls(AUTO_OPT_KEY,JSON.stringify(autoOpt))}catch(e){}autoSeg=-1;aoUi();
+  eqStatus('Auto enhancer listens '+SEG+' s ahead of playback and adjusts every '+SEG+' s'+(SEG===5?' (quick changes, may sound busy).':SEG===40?' (calm, steady sound).':SEG===20?' (balanced, recommended).':' (follows changes closely).')+(autoOpt.retune?'':' Turn on Follow the song to use it.'))});
 [['aoRetune','retune'],['aoSpeech','speech']].forEach(function(p){el(p[0]).addEventListener('click',function(){autoOpt[p[1]]=!autoOpt[p[1]];try{ls(AUTO_OPT_KEY,JSON.stringify(autoOpt))}catch(e){}aoUi();eqStatus(AO_HELP[p[1]][autoOpt[p[1]]?0:1]);
   if(p[1]!=='retune'&&eqAutoLevel>0&&autoHasMedia())autoRun(eqAutoLevel,'opt')})});
 aoUi();
