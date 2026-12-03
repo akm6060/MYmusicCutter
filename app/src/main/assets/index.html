@@ -232,6 +232,25 @@ input[type=range]:disabled{opacity:.55}
 .hs.locked .hk{background:linear-gradient(#7dff9e,#1fe35a)!important;box-shadow:0 0 0 2px #1fe35a66,0 1px 4px #000b!important}
 .hs.locked .hk::after{background:#0a6b2a}
 .hs.locked .hf{background:linear-gradient(90deg,#1fe35a,#7dff9e)!important}
+
+/* ---- classic hardware look: recessed fader slots with scale ticks, metal fader caps, raised keys with LEDs ---- */
+.ht{height:6px!important;margin-top:-3px!important;border-radius:3px!important;background:var(--slot,#050508)!important;box-shadow:inset 0 1px 2px #000,0 1px 0 var(--rim,#ffffff26)!important}
+.ht::before,.ht::after{content:"";position:absolute;left:0;right:0;height:3px;pointer-events:none;background:repeating-linear-gradient(90deg,var(--tick,#ffffff55) 0,var(--tick,#ffffff55) 1px,transparent 1px,transparent 10%)}
+.ht::before{top:-8px}.ht::after{bottom:-8px}
+.hf{border-radius:3px!important;box-shadow:0 0 5px var(--or)}
+.hz{background:var(--tick,#ffffff55)!important}
+.hs:not(.locked):not(.dis):not(.drag) .hk{background:linear-gradient(180deg,#fbfbfb 0,#dcdcdc 38%,#9c9c9c 47%,#7a7a7a 53%,#c9c9c9 62%,#f1f1f1 100%)!important;box-shadow:0 0 0 1px #2e2e2e,0 2px 3px #000b!important}
+input[type=range]::-webkit-slider-runnable-track{box-shadow:inset 0 1px 2px #0009}
+.tg button,.xs button,.ch button,.modes button,.pb,.sh .bk{position:relative;background-image:linear-gradient(180deg,var(--k1,#2c2852),var(--k2,#17142e));border-color:var(--kb,#06050c);box-shadow:inset 0 1px 0 var(--kh,#ffffff26),0 2px 0 var(--ks,#000000aa)}
+.tg button:active,.xs button:active,.ch button:active,.modes button:active,.pb:active,.sh .bk:active{transform:translateY(1px);box-shadow:inset 0 2px 4px #0009}
+.tg #eqAuto,.tg #audioEqAuto,.modes button[aria-pressed=true],.pb.hot{box-shadow:inset 0 1px 0 #ffffff55,0 2px 0 #00000088}
+.tg button:not(#eqAuto):not(#audioEqAuto)::before,.xs button::before{content:"";position:absolute;left:5px;top:5px;width:5px;height:5px;border-radius:50%;background:var(--ledoff,#3a1b1b);box-shadow:inset 0 1px 1px #0008}
+.tg button.on::before,.tg button.enabled::before,.xs button[aria-pressed=true]::before{background:#3dff7a;box-shadow:0 0 5px #3dff7a,0 0 1px #fff}
+.trk{height:6px!important;top:12px!important;background:var(--slot,#050508)!important;box-shadow:inset 0 1px 2px #000,0 1px 0 var(--rim,#ffffff26)}
+.prog .fill{box-shadow:0 0 5px var(--or)}
+.prog .knob{background:linear-gradient(180deg,#fbfbfb 0,#dcdcdc 38%,#9c9c9c 47%,#7a7a7a 53%,#c9c9c9 62%,#f1f1f1 100%)!important;box-shadow:0 0 0 1px #2e2e2e,0 2px 3px #000b!important}
+.lvl .bar{background:var(--slot,#050508)!important;box-shadow:inset 0 1px 2px #000,0 1px 0 var(--rim,#ffffff26)}
+.tg #eqAuto:not(.full),.tg #audioEqAuto:not(.full){color:#fff}
 </style>
 </head>
 <body>
@@ -352,7 +371,9 @@ function thGet(id){for(var i=0;i<THEMES.length;i++)if(THEMES[i][0]===id)return T
 function thSoundVars(t){return '--bg:'+t[3]+';--s1:'+t[4]+';--s2:'+t[5]+';--s3:'+t[6]+';--ln:'+t[7]+';--tx:'+t[8]+';--mu:'+t[9]+';--dim:'+t[10]+';--or:'+t[11]+';--pk:'+t[12]+';--vi:'+t[13]+';--gr:linear-gradient(120deg,'+t[11]+','+t[12]+');'
   +(t[0]==='mid'?'':'--np1:'+thMix(t[6],t[13],t[2]?.12:.25)+';--np2:'+t[5]+';--np3:'+t[4]+';--npb:'+thMix(t[7],t[13],.2)+';--cb:'+thMix(t[8],t[13],.25)+';--abm:'+thMix(t[13],t[8],.35)+';')
   +(t[0]==='mid'?'':'--curt:'+(t[2]?thMix(t[11],'#000000',.2):thMix(t[11],'#ffffff',.35))+';--dirc:'+(t[2]?t[13]:thMix(t[13],'#ffffff',.35))+';')
-  +(t[2]?'--ont:#0b6b45;--autoo:#0369a1;color-scheme:light;':'')}
+  +(t[2]?'--ont:#0b6b45;--autoo:#0369a1;color-scheme:light;':'')
+  +(t[2]?'--slot:#26221d;--rim:#ffffff;--tick:#00000066;--k1:#ffffff;--k2:'+thMix(t[5],'#000000',.06)+';--kb:'+thMix(t[7],'#000000',.3)+';--kh:#ffffff;--ks:#00000040;--ledoff:#7a5a5a;'
+        :'--slot:#040406;--rim:#ffffff26;--tick:#ffffff55;--k1:'+thMix(t[6],'#ffffff',.06)+';--k2:'+t[5]+';--kb:#000000aa;--kh:#ffffff26;--ks:#000000aa;--ledoff:#3a1b1b;')}
 function thStyle(css){var st=document.getElementById('thStyle');if(!st){st=document.createElement('style');st.id='thStyle';document.head.appendChild(st)}st.textContent=css}
 function thPicker(cur,onPick){
   var old=document.getElementById('thPick');if(old){old.remove();return}
