@@ -1660,6 +1660,22 @@ html.light .lock-grip{border-color:var(--hlt,#1b1838)}
 .thp-g button.on::after{content:"✓";position:absolute;right:6px;top:4px;font-size:13px}
 .thp-g i{position:absolute;top:7px;height:9px;border-radius:5px}
 .thp-g i:first-child{left:7px;width:22px}.thp-g i:nth-child(2){left:33px;width:14px}
+
+/* ---- classic hardware look: recessed fader slots with scale ticks, metal fader caps, raised keys with LEDs ---- */
+#audioEqPage .ht{height:6px!important;margin-top:-3px!important;border-radius:3px!important;background:var(--slot,#050508)!important;box-shadow:inset 0 1px 2px #000,0 1px 0 var(--rim,#ffffff26)!important}
+#audioEqPage .ht::before,#audioEqPage .ht::after{content:"";position:absolute;left:0;right:0;height:3px;pointer-events:none;background:repeating-linear-gradient(90deg,var(--tick,#ffffff55) 0,var(--tick,#ffffff55) 1px,transparent 1px,transparent 10%)}
+#audioEqPage .ht::before{top:-8px}#audioEqPage .ht::after{bottom:-8px}
+#audioEqPage .hf{border-radius:3px!important;box-shadow:0 0 5px var(--or)}
+#audioEqPage .hz{background:var(--tick,#ffffff55)!important}
+#audioEqPage .hs:not(.locked):not(.dis):not(.drag) .hk{background:linear-gradient(180deg,#fbfbfb 0,#dcdcdc 38%,#9c9c9c 47%,#7a7a7a 53%,#c9c9c9 62%,#f1f1f1 100%)!important;box-shadow:0 0 0 1px #2e2e2e,0 2px 3px #000b!important}
+#audioEqPage input[type=range]::-webkit-slider-runnable-track{box-shadow:inset 0 1px 2px #0009}
+#audioEqPage .tg button,#audioEqPage .xs button,#audioEqPage .ch button,#audioEqPage .modes button,#audioEqPage .pb,#audioEqPage .sh .bk{position:relative;background-image:linear-gradient(180deg,var(--k1,#2c2852),var(--k2,#17142e));border-color:var(--kb,#06050c);box-shadow:inset 0 1px 0 var(--kh,#ffffff26),0 2px 0 var(--ks,#000000aa)}
+#audioEqPage .tg button:active,#audioEqPage .xs button:active,#audioEqPage .ch button:active,#audioEqPage .modes button:active,#audioEqPage .pb:active,#audioEqPage .sh .bk:active{transform:translateY(1px);box-shadow:inset 0 2px 4px #0009}
+#audioEqPage .tg #eqAuto,#audioEqPage .tg #audioEqAuto,#audioEqPage .modes button[aria-pressed=true],#audioEqPage .pb.hot{box-shadow:inset 0 1px 0 #ffffff55,0 2px 0 #00000088}
+#audioEqPage .tg button:not(#eqAuto):not(#audioEqAuto)::before,#audioEqPage .xs button::before{content:"";position:absolute;left:5px;top:5px;width:5px;height:5px;border-radius:50%;background:var(--ledoff,#3a1b1b);box-shadow:inset 0 1px 1px #0008}
+#audioEqPage .tg button.on::before,#audioEqPage .tg button.enabled::before,#audioEqPage .xs button[aria-pressed=true]::before{background:#3dff7a;box-shadow:0 0 5px #3dff7a,0 0 1px #fff}
+#audioEqPage .lvl .bar{background:var(--slot,#050508)!important;box-shadow:inset 0 1px 2px #000,0 1px 0 var(--rim,#ffffff26)}
+#audioEqPage .tg #eqAuto:not(.full),#audioEqPage .tg #audioEqAuto:not(.full){color:#fff}
 </style>
 
 <button type="button" class="video-launch" id="videoLaunch" aria-label="Add audio or video folder" title="Add audio or video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H10l2 2h6.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M12 10v6M9 13h6"/></svg></button>
@@ -3624,7 +3640,9 @@ function thGet(id){for(var i=0;i<THEMES.length;i++)if(THEMES[i][0]===id)return T
 function thSoundVars(t){return '--bg:'+t[3]+';--s1:'+t[4]+';--s2:'+t[5]+';--s3:'+t[6]+';--ln:'+t[7]+';--tx:'+t[8]+';--mu:'+t[9]+';--dim:'+t[10]+';--or:'+t[11]+';--pk:'+t[12]+';--vi:'+t[13]+';--gr:linear-gradient(120deg,'+t[11]+','+t[12]+');'
   +(t[0]==='mid'?'':'--np1:'+thMix(t[6],t[13],t[2]?.12:.25)+';--np2:'+t[5]+';--np3:'+t[4]+';--npb:'+thMix(t[7],t[13],.2)+';--cb:'+thMix(t[8],t[13],.25)+';--abm:'+thMix(t[13],t[8],.35)+';')
   +(t[0]==='mid'?'':'--curt:'+(t[2]?thMix(t[11],'#000000',.2):thMix(t[11],'#ffffff',.35))+';--dirc:'+(t[2]?t[13]:thMix(t[13],'#ffffff',.35))+';')
-  +(t[2]?'--ont:#0b6b45;--autoo:#0369a1;color-scheme:light;':'')}
+  +(t[2]?'--ont:#0b6b45;--autoo:#0369a1;color-scheme:light;':'')
+  +(t[2]?'--slot:#26221d;--rim:#ffffff;--tick:#00000066;--k1:#ffffff;--k2:'+thMix(t[5],'#000000',.06)+';--kb:'+thMix(t[7],'#000000',.3)+';--kh:#ffffff;--ks:#00000040;--ledoff:#7a5a5a;'
+        :'--slot:#040406;--rim:#ffffff26;--tick:#ffffff55;--k1:'+thMix(t[6],'#ffffff',.06)+';--k2:'+t[5]+';--kb:#000000aa;--kh:#ffffff26;--ks:#000000aa;--ledoff:#3a1b1b;')}
 function thStyle(css){var st=document.getElementById('thStyle');if(!st){st=document.createElement('style');st.id='thStyle';document.head.appendChild(st)}st.textContent=css}
 function thPicker(cur,onPick){
   var old=document.getElementById('thPick');if(old){old.remove();return}
