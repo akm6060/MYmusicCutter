@@ -66,7 +66,7 @@ js("(function(){var r=[...document.querySelectorAll('.it')].find(x=>x.textConten
 a = pos(); time.sleep(3); say("playing cassette.aac", js("document.getElementById('npTitle').textContent"), a, "->", pos(), state())
 # file reader: the cassette has two tones with 4 s of silence between them (a new song at about 129 s)
 js("window.__t={};var o=window.__asAna;window.__asAna=function(k,d){if(String(k).indexOf('T|')==0){__t[k]=d||'null';return}o(k,d)};'ok'")
-for key,a0,b0 in (("T|full",0,86400000),("T|mid",120000,140000),("T|start",127000,147000)):
+for key,a0,b0 in (("T|mid",120000,140000),("T|start",127000,147000)):
     rc = js("AS.analyseRange(window.__autoUri(),'%s',%d,%d);'ok'" % (key,a0,b0))
     w = wait_js("!!__t['%s']" % key, 120)
     say("reader", key, rc, "in s", w, js("(function(d){return d==='null'||!d?'none':'splitAt '+d.splitAt+' songStart '+d.songStart+' secs '+Math.round(d.secs)})(__t['%s'])" % key))

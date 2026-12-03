@@ -147,7 +147,7 @@ object FileAnalyser {
                                 }
                             }
                             c.releaseOutputBuffer(oi, false)
-                            if (pace) try { Thread.sleep(3) } catch (_: InterruptedException) {}
+                            if (pace) try { Thread.sleep(10) } catch (_: InterruptedException) {}
                             if (splitAt >= 0) { outDone = true; break }   // the next song begins here: this part ends
                             if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) { outDone = true; break }
                         }
