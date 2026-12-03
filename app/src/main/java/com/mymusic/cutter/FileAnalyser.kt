@@ -25,6 +25,9 @@ object FileAnalyser {
     fun run(ctx: Context, uriStr: String, startMs: Long = 0, endMs: Long = 0, done: (String?) -> Unit) {
         val my = ++job
         Thread {
+            // low priority, so playback and the screen never wait for the reader
+            try { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND) } catch (_: Throwable) {}
+            val pace = endMs >= 86_400_000L && startMs > 0   // looking for the next song: no hurry, read gently
             var out: String? = null
             val ex = MediaExtractor(); var codec: MediaCodec? = null; var h = 0L
             try {
@@ -144,6 +147,7 @@ object FileAnalyser {
                                 }
                             }
                             c.releaseOutputBuffer(oi, false)
+                            if (pace) try { Thread.sleep(3) } catch (_: InterruptedException) {}
                             if (splitAt >= 0) { outDone = true; break }   // the next song begins here: this part ends
                             if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) { outDone = true; break }
                         }
