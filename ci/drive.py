@@ -115,7 +115,7 @@ for k in range(3):
     time.sleep(2); say("meter", js("MYmusicNativePlayer.limiterMeter()"), js("document.getElementById('lvFill').style.width+' '+document.getElementById('lvFill').className+' | '+document.getElementById('lvHead').textContent+' | '+document.getElementById('lvLimTx').textContent+' | preamp '+document.getElementById('eqPreampOut').textContent"), js("document.getElementById('cutterPos').textContent"))
 js("document.getElementById('cxEq').click();'ok'"); time.sleep(1.5); shot("sound_page")
 say("auto on", js("document.getElementById('audioEqAuto').click();'ok'"))
-say("first 20 s measured in s", wait_js("/part 1|heard/.test(document.getElementById('audioEqStatus').textContent)", 150))
+say("first 20 s measured in s", wait_js("/part [0-9]+ \\(|heard/.test(document.getElementById('audioEqStatus').textContent)", 150))
 say("auto on status", js("document.getElementById('audioEqAuto').textContent+' | '+document.getElementById('audioEqStatus').textContent"))
 js("document.getElementById('audioEqAuto').click();'ok'"); time.sleep(4)
 say("auto full", js("document.getElementById('audioEqAuto').click();'ok'")); time.sleep(2)
