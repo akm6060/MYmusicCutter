@@ -263,7 +263,11 @@ struct WowFix {
         const int k0 = std::max(2, (int)(250 / binHz)), k1 = std::min(NB - 2, (int)(6000 / binHz));
         float mx = 1e-12f;
         scratch.resize(NB);
-        for (int k = k0 - 1; k <= k1 + 1; k++) { scratch[k] = re[k] * re[k] + im[k] * im[k]; mx = std::max(mx, scratch[k]); }
+        // peaks are judged against the loudest part of the WHOLE spectrum: when the 250-6000 Hz band holds only
+        // leakage (a high tone, cymbals, hiss), its tiny ripples are not taken for notes, so nothing wavers
+        double bandE = 0, allE = 1e-20;
+        for (int k = 1; k < NB; k++) { float e = re[k] * re[k] + im[k] * im[k]; allE += e; mx = std::max(mx, e); if (k >= k0 - 1 && k <= k1 + 1) { scratch[k] = e; bandE += e; } }
+        const bool bandOk = bandE > 0.15 * allE;
         std::vector<float> d; d.reserve(64);
         std::vector<float> curF(NB, 0.f); std::vector<uint8_t> curPk(NB, 0);
         for (int k = k0; k <= k1; k++) {
@@ -284,7 +288,7 @@ struct WowFix {
         prevF.swap(curF); prevPk.swap(curPk);
         haveFrames++;
         double step = 0;
-        if (d.size() >= 3 && haveFrames > 2) { std::nth_element(d.begin(), d.begin() + d.size() / 2, d.end()); step = d[d.size() / 2]; }
+        if (bandOk && d.size() >= 3 && haveFrames > 2) { std::nth_element(d.begin(), d.begin() + d.size() / 2, d.end()); step = d[d.size() / 2]; }
         // speed deviation in cents: accumulated steps, slowly pulled back to 0 (ignores drifts slower than ~0.1 Hz)
         const double hopRate = sr / H, leak = std::exp(-2 * M_PI * 0.1 / hopRate), lp = 1 - std::exp(-2 * M_PI * 12.0 / hopRate);
         cents = cents * leak + step;
@@ -325,9 +329,12 @@ struct WowFix {
             readOff = std::max(-(double)N * 0.3, std::min((double)N * 0.3, readOff));
             double fl = std::floor(pos); float t = (float)(pos - fl); uint32_t i1 = (uint32_t)(int64_t)fl;
             auto at = [&](uint32_t i, int ch) { return buf[(i & bmask) * 2 + ch]; };
-            for (int ch = 0; ch < 2; ch++) {   // Catmull-Rom between the 4 nearest samples
-                float y0 = at(i1 - 1, ch), y1 = at(i1, ch), y2 = at(i1 + 1, ch), y3 = at(i1 + 2, ch);
-                float v = y1 + 0.5f * t * (y2 - y0 + t * (2 * y0 - 5 * y1 + 4 * y2 - y3 + t * (3 * (y1 - y2) + y3 - y0)));
+            // 6-point Lagrange between the nearest samples: keeps cymbals and treble (Catmull-Rom lost about 2 dB)
+            const double d = t, cm2 = -d * (d * d - 1) * (d - 2) * (d - 3) / 120, cm1 = d * (d - 1) * (d * d - 4) * (d - 3) / 24,
+                         c0 = -(d * d - 1) * (d * d - 4) * (d - 3) / 12, c1 = d * (d + 1) * (d * d - 4) * (d - 3) / 12,
+                         c2 = -d * (d * d - 1) * (d + 2) * (d - 3) / 24, c3 = d * (d * d - 1) * (d * d - 4) / 120;
+            for (int ch = 0; ch < 2; ch++) {
+                float v = (float)(cm2 * at(i1 - 2, ch) + cm1 * at(i1 - 1, ch) + c0 * at(i1, ch) + c1 * at(i1 + 1, ch) + c2 * at(i1 + 2, ch) + c3 * at(i1 + 3, ch));
                 if (ch == 0) L[j] = v; else R[j] = v;
             }
         }
@@ -375,7 +382,7 @@ struct Engine {
     // tube
     Biquad tDc, tLo, tHi; double tK = -1, tNorm = 1, tOff = 0, tGain = 1, tDrive = -1; float tPrev[2] = {0, 0};
     // bass enhancer
-    Biquad bxLp, bxHp, bxTop, bxLp2; double bxEnv[2] = {0, 0}, bxEA = 0, bxER = 0;
+    Biquad bxLp, bxHp, bxTop, bxLp2, vxRoomHp; double bxEnv[2] = {0, 0}, bxEA = 0, bxER = 0;
     // dialogue / width
     Biquad ms0, ms1, ms2;
     // tape NR: treble split, envelope, learned hiss floor, smoothed gain
@@ -469,7 +476,7 @@ struct Engine {
         wow.init(sr); wowOn = false;
         tbHp.highpass(sr, 40, -3.01); tbHp2 = tbHp; tbLp.lowpass(sr, 100, -3.01); tbLp2 = tbLp; tbHHp.highpass(sr, 80, -3.01); tbHHp2 = tbHHp; tbHLp.lowpass(sr, 300, -3.01); tbHLp2 = tbHLp; tbDcA = 1 - std::exp(-1.0 / (0.05 * sr)); tbEA = 1 - std::exp(-1.0 / (0.001 * sr)); tbER = 1 - std::exp(-1.0 / (0.2 * sr)); tbDesigned = -1; dsw.init(sr); dswOn = false;
         levAtt = std::exp(-1.0 / (0.008 * sr)); levRel = std::exp(-1.0 / (0.3 * sr)); levEnv = 0;
-        lvSc.highpass(sr, 150, -3.01);
+        lvSc.lowshelf(sr, 150, -6.0);   // bass counts a little less (no pumping), but is still heard
         lvMsA = 1 - std::exp(-1.0 / (0.040 * sr));                                   // loudness: 40 ms average
         lvFA = 1 - std::exp(-1.0 / (0.030 * sr)); lvFR = 1 - std::exp(-1.0 / (0.25 * sr));   // quick part
         lvSA = 1 - std::exp(-1.0 / (0.40 * sr)); lvSR = 1 - std::exp(-1.0 / (2.5 * sr));    // slow part
@@ -484,7 +491,7 @@ struct Engine {
         win.resize(FFTN);
         for (int i = 0; i < FFTN; i++) win[i] = 0.5f - 0.5f * std::cos(2 * M_PI * i / (FFTN - 1));
         tK = -1; tDrive = -1;
-        bxLp.lowpass(sr, 120, 0.707); bxLp2 = bxLp; bxHp.highpass(sr, 90, 0.707); bxTop.lowpass(sr, 420, 0.707); bxEA = 1 - std::exp(-1.0 / (0.001 * sr)); bxER = 1 - std::exp(-1.0 / (0.2 * sr));
+        vxRoomHp.highpass(sr, 200, -3.01); bxLp.lowpass(sr, 120, 0.707); bxLp2 = bxLp; bxHp.highpass(sr, 90, 0.707); bxTop.lowpass(sr, 420, 0.707); bxEA = 1 - std::exp(-1.0 / (0.001 * sr)); bxER = 1 - std::exp(-1.0 / (0.2 * sr));
         tDc.highpass(sr, 12, 0.707);
         auto tc = [&](double sec) { return 1 - std::exp(-1.0 / (sec * sr)); };
         // Linkwitz-Riley crossovers: low + high add back to the original sound exactly
@@ -571,17 +578,32 @@ struct Engine {
             static const double F10[10] = {60, 100, 240, 500, 1000, 1800, 3400, 5700, 9000, 13000};
             static const double F20[20] = {40, 60, 80, 100, 120, 140, 160, 180, 200, 220, 300, 500,
                                            1000, 2000, 3000, 4000, 6000, 8000, 10000, 13000};
+            double qs[20], gs[20]; const double *Fs = nullptr;
             if (eqMode == 10) {
-                eqN = 10;
-                for (int i = 0; i < 10; i++) eqx[i].peaking(sr, F10[i], 1.0, S[35 + i]);       // soft, wide
+                eqN = 10; Fs = F10;
+                for (int i = 0; i < 10; i++) qs[i] = 1.0;                                        // soft, wide
             } else if (eqMode == 20) {
-                eqN = 20;
-                for (int i = 0; i < 20; i++) {                                                   // sharp: width set
-                    double lo = i > 0 ? F20[i - 1] : F20[0] * 0.67, hi = i < 19 ? F20[i + 1] : F20[19] * 1.4;   // by the
-                    double q = F20[i] / ((hi - lo) / 2);                                         // neighbours, so
-                    eqx[i].peaking(sr, F20[i], std::max(1.4, std::min(16.0, q)), S[35 + i]);      // mildly soft: each band reaches about a quarter of its boost at the neighbours
+                eqN = 20; Fs = F20;
+                for (int i = 0; i < 20; i++) {                                                   // width set by the neighbours
+                    double lo = i > 0 ? F20[i - 1] : F20[0] * 0.67, hi = i < 19 ? F20[i + 1] : F20[19] * 1.4;
+                    qs[i] = std::max(1.4, std::min(16.0, F20[i] / ((hi - lo) / 2)));
                 }
             } else eqN = 0;
+            if (eqN) {
+                // neighbouring bands overlap: set together they would add up (all +12 gave up to +22 dB).
+                // The band gains are corrected so the sound at each band's frequency matches its slider.
+                bool any = false;
+                for (int i = 0; i < eqN; i++) { gs[i] = S[35 + i]; any = any || std::fabs(gs[i]) > 0.01; }
+                for (int it = 0; any && it < 8; it++) {
+                    for (int i = 0; i < eqN; i++) eqx[i].peaking(sr, Fs[i], qs[i], gs[i]);
+                    for (int i = 0; i < eqN; i++) {
+                        double w = 2 * M_PI * std::min(Fs[i], sr * 0.45) / sr, tot = 0;
+                        for (int k2 = 0; k2 < eqN; k2++) tot += 10 * std::log10(eqx[k2].mag2(w) + 1e-30);
+                        gs[i] = std::max(-24.0, std::min(24.0, gs[i] + 0.6 * (S[35 + i] - tot)));
+                    }
+                }
+                for (int i = 0; i < eqN; i++) eqx[i].peaking(sr, Fs[i], qs[i], gs[i]);
+            }
         }
         clarity.peaking(sr, 8000, 1, S[9]);
         hiss.highshelf(sr, 8000, -0.15 * S[11]);
@@ -1091,8 +1113,11 @@ struct Engine {
                 float send = (l + r) * 0.5f * 0.25f * 0.6f, ol = 0, orr = 0;
                 for (int i = 0; i < 4; i++) { ol += cbL[i].run(send, 0.78f, 0.3f); orr += cbR[i].run(send, 0.78f, 0.3f); }
                 for (int i = 0; i < 2; i++) { ol = apL[i].run(ol); orr = apR[i].run(orr); }
-                float wl = fl * 1.05f + rs * 1.5f + ol * 1.1f, wr = fr * 1.05f - rs * 1.5f + orr * 1.1f;
-                Lb[j] = l * dry + wl * wet; Rb[j] = r * dry + wr * wet;
+                float wl = fl * 1.05f + rs * 1.5f, wr = fr * 1.05f - rs * 1.5f;
+                // centre (voice) stays exactly as it was; only the side sound is moved around you, plus a light room
+                float m0 = 0.5f * (l + r), sOut = side * dry + 0.5f * (wl - wr) * wet;
+                float room = vxRoomHp.run(0.5f * (ol + orr), 0) * 0.55f * wet;
+                Lb[j] = m0 + sOut + room + 0.25f * (ol - orr) * wet; Rb[j] = m0 - sOut + room - 0.25f * (ol - orr) * wet;
             }
         }
         // Mega bass
