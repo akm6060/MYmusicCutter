@@ -421,7 +421,7 @@ struct Engine {
     // True bass (SRS TruBass style): the low bass (40-120 Hz) is turned into its upper harmonics
     // (100-320 Hz) which are mixed in, so the ear hears the deep note even on earphones and speakers
     // that cannot play it, plus a small real lift at 60 Hz
-    Biquad tbHp, tbLp, tbHHp, tbHLp, tbLift; double tbDc = 0, tbDcA = 0; float tbDesigned = -1;
+    Biquad tbHp, tbLp, tbHHp, tbHLp, tbLift; double tbDc = 0, tbDcA = 0, tbEnv = 0, tbEA = 0, tbER = 0; float tbDesigned = -1;
     WowFix wow; bool wowOn = false;
     DeSwirl dsw; bool dswOn = false;
     // Mega bass (Sony style): about +9 dB around 60 Hz, broad and warm, with a high-pass at 25 Hz so
@@ -467,7 +467,7 @@ struct Engine {
         vvHp.highpass(sr, 200, -3.01); vvLp.lowpass(sr, 7000, -3.01); vvXlp.lowpass(sr, 3000, -3.01);
         vvT = std::max(1, (int)std::lround(0.00025 * sr)); vvD.init(vvT + 8);
         wow.init(sr); wowOn = false;
-        tbHp.highpass(sr, 35, -3.01); tbLp.lowpass(sr, 120, -3.01); tbHHp.highpass(sr, 90, -3.01); tbHLp.lowpass(sr, 320, -3.01); tbDcA = 1 - std::exp(-1.0 / (0.05 * sr)); tbDesigned = -1; dsw.init(sr); dswOn = false;
+        tbHp.highpass(sr, 35, -3.01); tbLp.lowpass(sr, 120, -3.01); tbHHp.highpass(sr, 90, -3.01); tbHLp.lowpass(sr, 420, -3.01); tbDcA = 1 - std::exp(-1.0 / (0.05 * sr)); tbEA = 1 - std::exp(-1.0 / (0.002 * sr)); tbER = 1 - std::exp(-1.0 / (0.06 * sr)); tbDesigned = -1; dsw.init(sr); dswOn = false;
         levAtt = std::exp(-1.0 / (0.008 * sr)); levRel = std::exp(-1.0 / (0.3 * sr)); levEnv = 0;
         lvSc.highpass(sr, 150, -3.01);
         lvMsA = 1 - std::exp(-1.0 / (0.040 * sr));                                   // loudness: 40 ms average
@@ -590,7 +590,8 @@ struct Engine {
         tHi.highshelf(sr, 6500, -w * 3 - dr / 100 * 2);
         double t = S[17] / 100.0;
         wBass.lowshelf(sr, 90, S[26] / 100.0 * 4.0);
-        bbLow.lowshelf(sr, 120, S[25] / 100.0 * 1.5);
+        const float clar = std::max(S[25], 0.5f * S[65]);   // ViVA includes BBE clarity (100 % ViVA = 50 %)
+        bbLow.lowshelf(sr, 120, clar / 100.0 * 1.5);
         ms0.peaking(sr, 300, 0.9, -t * 3); ms1.peaking(sr, 2600, 0.8, t * 7); ms2.peaking(sr, 5200, 1.1, t * 3);
         double k = std::round((1 + dr / 100 * 4) * 20) / 20;
         if (k != tK || dr != tDrive) {
@@ -945,9 +946,9 @@ struct Engine {
             }
         }
         // Mach3 bass: the band below 120 Hz (Linkwitz-Riley split, so the rest is untouched) is lifted up to
-        // +9 dB, sub-sonic rumble removed, and gently compressed so the bass stays deep and tight, never boomy.
+        // +14 dB (BBE's chip: 15 dB), sub-sonic rumble removed, and gently compressed so the bass stays deep and tight, never boomy.
         if (S[28] > 0.01f) {
-            const double boost = dbToGain(9.0 * S[28] / 100.0), T = 0.22;
+            const double boost = dbToGain(14.0 * S[28] / 100.0), T = 0.22;
             for (int j = 0; j < n; j++) {
                 float lo[2], hi[2], in2[2] = {Lb[j], Rb[j]};
                 for (int c = 0; c < 2; c++) {
@@ -986,8 +987,9 @@ struct Engine {
         } else if (hfFc != 0) { hfFc = 0; hfBlocks = 0; std::fill(hfAvg.begin(), hfAvg.end(), 0.0); }
         // clarity HD (BBE-style, reworked): a smooth treble shelf from ~5 kHz, +4 dB at full and up to +2 dB
         // more on note attacks; a slight bass contour. Mid frequencies are not touched; no band splitting.
-        if (S[25] > 0.01f) {
-            const double a = S[25] / 100.0, base = a * 4.0, extra = a * 2.0;
+        const float clarAmt = std::max(S[25], 0.5f * S[65]);   // ViVA includes BBE clarity
+        if (clarAmt > 0.01f) {
+            const double a = clarAmt / 100.0, base = a * 4.0, extra = a * 2.0;
             for (int j0 = 0; j0 < n; j0 += 16) {
                 const int m = std::min(16, n - j0);
                 for (int j = j0; j < j0 + m; j++) {
@@ -1112,10 +1114,14 @@ struct Engine {
         if (S[69] > 0.01f) {
             const float k = S[69] / 100.f;
             if (std::fabs(S[69] - tbDesigned) > 0.5f) { tbLift.peaking(sr, 60, 0.9, 3.0 * k); tbDesigned = S[69]; }
-            const float g = 2.6f * k;
+            const float g = 1.1f * k;
             for (int j = 0; j < n; j++) {
                 float lo = tbLp.run(tbHp.run(0.5f * (Lb[j] + Rb[j]), 0), 0);
-                double r = std::fabs(lo);                  // full-wave: doubles the frequency (2nd, 4th... harmonics)
+                // overtones 2x, 3x and 4x of the bass note (the ear hears the note itself from them):
+                // the bass is scaled to its own level, shaped by Chebyshev curves, then scaled back
+                double a = std::fabs(lo); tbEnv += (a - tbEnv) * (a > tbEnv ? tbEA : tbER);
+                double e = std::max(tbEnv, 1e-5), x = std::max(-1.0, std::min(1.0, lo / e)), x2 = x * x;
+                double r = e * (0.9 * (2 * x2 - 1) + 0.75 * (4 * x2 * x - 3 * x) + 0.35 * (8 * x2 * x2 - 8 * x2 + 1));
                 tbDc += (r - tbDc) * tbDcA;
                 float h = tbHLp.run(tbHHp.run((float)(r - tbDc), 0), 0);
                 Lb[j] = tbLift.run(Lb[j], 0) + g * h; Rb[j] = tbLift.run(Rb[j], 1) + g * h;
