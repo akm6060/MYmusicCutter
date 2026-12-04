@@ -28,13 +28,32 @@ for _ in range(10):
     except Exception: time.sleep(2)
 say("pages", [p.get("url") for p in pages])
 ws = websocket.create_connection([p for p in pages if "appassets" in p.get("url", "")][0]["webSocketDebuggerUrl"], timeout=8, suppress_origin=True)
+def reconnect(why):
+    global ws
+    for k in range(5):
+        try:
+            pid2 = subprocess.run(["adb", "shell", "pidof", "com.arvind.audiostudio"], capture_output=True, text=True, timeout=20).stdout.strip()
+            say("reconnect", k, why, "app pid", pid2 or "NONE (app not running)")
+            if not pid2: time.sleep(3); continue
+            subprocess.run(["adb", "forward", "tcp:9222", "localabstract:webview_devtools_remote_" + pid2], timeout=20)
+            pg = json.load(urllib.request.urlopen("http://127.0.0.1:9222/json", timeout=10))
+            ws = websocket.create_connection([q for q in pg if "appassets" in q.get("url", "")][0]["webSocketDebuggerUrl"], timeout=8, suppress_origin=True)
+            return True
+        except Exception as e:
+            say("reconnect failed", k, e); time.sleep(3)
+    return False
 mid = [0]
-def js(expr):
+def js(expr, _retry=2):
     mid[0] += 1
-    ws.send(json.dumps({"id": mid[0], "method": "Runtime.evaluate", "params": {"expression": expr, "returnByValue": True}}))
+    try: ws.send(json.dumps({"id": mid[0], "method": "Runtime.evaluate", "params": {"expression": expr, "returnByValue": True}}))
+    except Exception as e:
+        if _retry and reconnect(e): return js(expr, _retry - 1)
+        return f"NO ANSWER ({e})"
     while True:
         try: r = json.loads(ws.recv())
-        except Exception as e: return f"NO ANSWER ({e})"
+        except Exception as e:
+            if _retry and reconnect(e): return js(expr, _retry - 1)
+            return f"NO ANSWER ({e})"
         if r.get("id") == mid[0]:
             res = r.get("result", {})
             if "exceptionDetails" in res: return "EXC " + str(res["exceptionDetails"].get("exception", {}).get("description", ""))[:200]
