@@ -375,7 +375,7 @@ struct Engine {
     // tube
     Biquad tDc, tLo, tHi; double tK = -1, tNorm = 1, tOff = 0, tGain = 1, tDrive = -1; float tPrev[2] = {0, 0};
     // bass enhancer
-    Biquad bxLp, bxHp, bxTop;
+    Biquad bxLp, bxHp, bxTop, bxLp2; double bxEnv[2] = {0, 0}, bxEA = 0, bxER = 0;
     // dialogue / width
     Biquad ms0, ms1, ms2;
     // tape NR: treble split, envelope, learned hiss floor, smoothed gain
@@ -421,7 +421,7 @@ struct Engine {
     // True bass (SRS TruBass style): the low bass (40-120 Hz) is turned into its upper harmonics
     // (100-320 Hz) which are mixed in, so the ear hears the deep note even on earphones and speakers
     // that cannot play it, plus a small real lift at 60 Hz
-    Biquad tbHp, tbLp, tbHHp, tbHLp, tbLift; double tbDc = 0, tbDcA = 0, tbEnv = 0, tbEA = 0, tbER = 0; float tbDesigned = -1;
+    Biquad tbHp, tbLp, tbHHp, tbHLp, tbLift, tbHp2, tbLp2, tbHHp2, tbHLp2; double tbDc = 0, tbDcA = 0, tbEnv = 0, tbEA = 0, tbER = 0; float tbDesigned = -1;
     WowFix wow; bool wowOn = false;
     DeSwirl dsw; bool dswOn = false;
     // Mega bass (Sony style): about +9 dB around 60 Hz, broad and warm, with a high-pass at 25 Hz so
@@ -467,7 +467,7 @@ struct Engine {
         vvHp.highpass(sr, 200, -3.01); vvLp.lowpass(sr, 7000, -3.01); vvXlp.lowpass(sr, 3000, -3.01);
         vvT = std::max(1, (int)std::lround(0.00025 * sr)); vvD.init(vvT + 8);
         wow.init(sr); wowOn = false;
-        tbHp.highpass(sr, 35, -3.01); tbLp.lowpass(sr, 120, -3.01); tbHHp.highpass(sr, 90, -3.01); tbHLp.lowpass(sr, 420, -3.01); tbDcA = 1 - std::exp(-1.0 / (0.05 * sr)); tbEA = 1 - std::exp(-1.0 / (0.002 * sr)); tbER = 1 - std::exp(-1.0 / (0.06 * sr)); tbDesigned = -1; dsw.init(sr); dswOn = false;
+        tbHp.highpass(sr, 40, -3.01); tbHp2 = tbHp; tbLp.lowpass(sr, 100, -3.01); tbLp2 = tbLp; tbHHp.highpass(sr, 80, -3.01); tbHHp2 = tbHHp; tbHLp.lowpass(sr, 300, -3.01); tbHLp2 = tbHLp; tbDcA = 1 - std::exp(-1.0 / (0.05 * sr)); tbEA = 1 - std::exp(-1.0 / (0.001 * sr)); tbER = 1 - std::exp(-1.0 / (0.2 * sr)); tbDesigned = -1; dsw.init(sr); dswOn = false;
         levAtt = std::exp(-1.0 / (0.008 * sr)); levRel = std::exp(-1.0 / (0.3 * sr)); levEnv = 0;
         lvSc.highpass(sr, 150, -3.01);
         lvMsA = 1 - std::exp(-1.0 / (0.040 * sr));                                   // loudness: 40 ms average
@@ -484,7 +484,7 @@ struct Engine {
         win.resize(FFTN);
         for (int i = 0; i < FFTN; i++) win[i] = 0.5f - 0.5f * std::cos(2 * M_PI * i / (FFTN - 1));
         tK = -1; tDrive = -1;
-        bxLp.lowpass(sr, 120, 0.707); bxHp.highpass(sr, 90, 0.707); bxTop.lowpass(sr, 420, 0.707);
+        bxLp.lowpass(sr, 120, 0.707); bxLp2 = bxLp; bxHp.highpass(sr, 90, 0.707); bxTop.lowpass(sr, 420, 0.707); bxEA = 1 - std::exp(-1.0 / (0.001 * sr)); bxER = 1 - std::exp(-1.0 / (0.2 * sr));
         tDc.highpass(sr, 12, 0.707);
         auto tc = [&](double sec) { return 1 - std::exp(-1.0 / (sec * sr)); };
         // Linkwitz-Riley crossovers: low + high add back to the original sound exactly
@@ -500,7 +500,7 @@ struct Engine {
         hfPos = 0; hfBlocks = 0; hfFc = 0; hfEa = tc(0.01); hfKs = tc(0.02);
         hfDc.highpass(sr, 400, -3.01);
         m3Lp1.lowpass(sr, 120, -3.01); m3Lp2 = m3Lp1; m3Hp1.highpass(sr, 120, -3.01); m3Hp2 = m3Hp1; m3Sub.highpass(sr, 28, -3.01);
-        m3A = tc(0.01); m3R = tc(0.15);
+        m3A = tc(0.03); m3R = tc(0.35);   // slow enough not to bend the bass wave
         xfLp.lowpass(sr, 700, -3.01); xfDelay = (int)std::lround(0.0003 * sr);
         for (int c = 0; c < 2; c++) xfD[c].init(xfDelay + 4);
         spHp1.highpass(sr, 110, -5.33); spHp2.highpass(sr, 110, 2.32);
@@ -934,20 +934,23 @@ struct Engine {
         // bass enhancer
         const bool spk = S[59] > 0.5f;
         if (S[19] > 0.01f) {
-            const float g = S[19] / 100.f * 0.9f;
+            const float g = S[19] / 100.f * 0.19f;
             for (int c = 0; c < 2; c++) {
                 float *x = ch[c];
                 for (int j = 0; j < n; j++) {
-                    float h = bxLp.run(x[j], c);
-                    h = bassShape(h); h = bxHp.run(h, c); h = bxTop.run(h, c);
+                    // a clean octave overtone of the bass (level-matched), instead of distortion
+                    float lo = bxLp2.run(bxLp.run(x[j], c), c);
+                    double a = std::fabs(lo); bxEnv[c] += (a - bxEnv[c]) * (a > bxEnv[c] ? bxEA : bxER);
+                    double e = std::max(bxEnv[c], 1e-5), xn = std::max(-1.0, std::min(1.0, lo / e));
+                    float h = (float)(e * (2 * xn * xn - 1)); h = bxHp.run(h, c); h = bxTop.run(h, c);
                     x[j] += h * g;
                 }
             }
         }
         // Mach3 bass: the band below 120 Hz (Linkwitz-Riley split, so the rest is untouched) is lifted up to
-        // +14 dB (BBE's chip: 15 dB), sub-sonic rumble removed, and gently compressed so the bass stays deep and tight, never boomy.
+        // +12 dB (BBE's chip: 15 dB), sub-sonic rumble removed, and gently compressed so the bass stays deep and tight, never boomy.
         if (S[28] > 0.01f) {
-            const double boost = dbToGain(14.0 * S[28] / 100.0), T = 0.22;
+            const double boost = dbToGain(12.0 * S[28] / 100.0), T = 0.22;
             for (int j = 0; j < n; j++) {
                 float lo[2], hi[2], in2[2] = {Lb[j], Rb[j]};
                 for (int c = 0; c < 2; c++) {
@@ -956,7 +959,7 @@ struct Engine {
                 }
                 double e = std::max(std::fabs(lo[0]), std::fabs(lo[1]));
                 m3Env += (e - m3Env) * (e > m3Env ? m3A : m3R);
-                double tg = m3Env > T ? std::pow(T / m3Env, 2.0 / 3.0) : 1.0;   // 3:1 above the threshold
+                double tg = m3Env > T ? std::pow(T / m3Env, 0.5) : 1.0;   // 2:1 above the threshold
                 tg = std::max(tg, 1.0 / boost);                                   // never below the original bass
                 m3G += (tg - m3G) * (tg < m3G ? m3A : m3R);
                 Lb[j] = hi[0] + (float)(lo[0] * m3G); Rb[j] = hi[1] + (float)(lo[1] * m3G);
@@ -1110,18 +1113,19 @@ struct Engine {
         }
         // True bass
         if (S[69] > 0.01f) {
-            const float k = S[69] / 100.f;
-            if (std::fabs(S[69] - tbDesigned) > 0.5f) { tbLift.peaking(sr, 60, 0.9, 3.0 * k); tbDesigned = S[69]; }
-            const float g = 1.1f * k;
+            // the upper half of the slider rises gently, so 60-100 % stays musical
+            const float k = S[69] / 100.f, amt = (float)((1 - std::exp(-2.0 * k)) / (1 - std::exp(-2.0)));
+            if (std::fabs(S[69] - tbDesigned) > 0.5f) { tbLift.peaking(sr, 60, 0.9, 2.5 * amt); tbDesigned = S[69]; }
+            const float g = 1.3f * amt;
             for (int j = 0; j < n; j++) {
-                float lo = tbLp.run(tbHp.run(0.5f * (Lb[j] + Rb[j]), 0), 0);
-                // overtones 2x, 3x and 4x of the bass note (the ear hears the note itself from them):
+                float lo = tbLp2.run(tbLp.run(tbHp2.run(tbHp.run(0.5f * (Lb[j] + Rb[j]), 0), 0), 0), 0);   // only the bass notes (steep 40-100 Hz), so nothing else gets roughened
+                // overtones 2x (octave) and 3x (fifth above it) of the bass note, the two most consonant ones:
                 // the bass is scaled to its own level, shaped by Chebyshev curves, then scaled back
                 double a = std::fabs(lo); tbEnv += (a - tbEnv) * (a > tbEnv ? tbEA : tbER);
                 double e = std::max(tbEnv, 1e-5), x = std::max(-1.0, std::min(1.0, lo / e)), x2 = x * x;
-                double r = e * (0.9 * (2 * x2 - 1) + 0.75 * (4 * x2 * x - 3 * x) + 0.35 * (8 * x2 * x2 - 8 * x2 + 1));
+                double r = e * (0.85 * (2 * x2 - 1) + 0.4 * (4 * x2 * x - 3 * x));
                 tbDc += (r - tbDc) * tbDcA;
-                float h = tbHLp.run(tbHHp.run((float)(r - tbDc), 0), 0);
+                float h = tbHLp2.run(tbHLp.run(tbHHp2.run(tbHHp.run((float)(r - tbDc), 0), 0), 0), 0);   // overtones kept below 300 Hz: warm, not buzzy
                 Lb[j] = tbLift.run(Lb[j], 0) + g * h; Rb[j] = tbLift.run(Rb[j], 1) + g * h;
             }
         }
