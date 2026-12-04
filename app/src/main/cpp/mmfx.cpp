@@ -590,8 +590,7 @@ struct Engine {
         tHi.highshelf(sr, 6500, -w * 3 - dr / 100 * 2);
         double t = S[17] / 100.0;
         wBass.lowshelf(sr, 90, S[26] / 100.0 * 4.0);
-        const float clar = std::max(S[25], 0.5f * S[65]);   // ViVA includes BBE clarity (100 % ViVA = 50 %)
-        bbLow.lowshelf(sr, 120, clar / 100.0 * 1.5);
+        bbLow.lowshelf(sr, 120, S[25] / 100.0 * 1.5);
         ms0.peaking(sr, 300, 0.9, -t * 3); ms1.peaking(sr, 2600, 0.8, t * 7); ms2.peaking(sr, 5200, 1.1, t * 3);
         double k = std::round((1 + dr / 100 * 4) * 20) / 20;
         if (k != tK || dr != tDrive) {
@@ -987,9 +986,8 @@ struct Engine {
         } else if (hfFc != 0) { hfFc = 0; hfBlocks = 0; std::fill(hfAvg.begin(), hfAvg.end(), 0.0); }
         // clarity HD (BBE-style, reworked): a smooth treble shelf from ~5 kHz, +4 dB at full and up to +2 dB
         // more on note attacks; a slight bass contour. Mid frequencies are not touched; no band splitting.
-        const float clarAmt = std::max(S[25], 0.5f * S[65]);   // ViVA includes BBE clarity
-        if (clarAmt > 0.01f) {
-            const double a = clarAmt / 100.0, base = a * 4.0, extra = a * 2.0;
+        if (S[25] > 0.01f) {
+            const double a = S[25] / 100.0, base = a * 4.0, extra = a * 2.0;
             for (int j0 = 0; j0 < n; j0 += 16) {
                 const int m = std::min(16, n - j0);
                 for (int j = j0; j < j0 + m; j++) {
