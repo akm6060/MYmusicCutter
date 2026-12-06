@@ -2400,21 +2400,21 @@ html.light .lock-grip{border-color:var(--hlt,#1b1838)}
   function hsMake(inp,bi,dbl){
     var w=document.createElement('div');w.className='hs'+(bi?' bi':'');w.innerHTML='<i class="ht"><b class="hf"></b><u class="hz"></u></i><b class="hk"></b>';
     inp.parentNode.insertBefore(w,inp);w.appendChild(inp);inp.tabIndex=-1;inp.__hs=w;
-    var drag=false,off=0,lastTap=0;
+    var drag=false,off=0,lastTap=0,pid=null,lastP=-1;
     function kx(){var r=w.getBoundingClientRect();return r.left+KW/2+(inp.value-inp.min)/(inp.max-inp.min)*(r.width-KW)}
     function put(v){v=Math.max(+inp.min,Math.min(+inp.max,v));if(v!==+inp.value){inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}))}hsPaint(inp)}
     w.addEventListener('pointerdown',function(e){if(inp.disabled)return;var x=kx();if(Math.abs(e.clientX-x)>20)return;
       e.preventDefault();e.stopPropagation();inp.dispatchEvent(new Event('hsstart'));
       if(dbl!=null){var now=Date.now();if(now-lastTap<300){lastTap=0;put(dbl);return}lastTap=now}
-      drag=true;off=e.clientX-x;w.classList.add('drag');try{w.setPointerCapture(e.pointerId)}catch(_){}
+      drag=true;pid=e.pointerId;lastP=-1;off=e.clientX-x;w.classList.add('drag');try{w.setPointerCapture(e.pointerId)}catch(_){}
     var lk=lockKeyOf(inp);if(lk){var x0=e.clientX,v0=+inp.value;clearTimeout(w.__lp);w.__lpX=x0;
       w.__lp=setTimeout(function(){if(!drag||Math.abs((w.__lpLast||x0)-x0)>6)return;drag=false;w.classList.remove('drag');
         if(+inp.value!==v0)put(v0);locks[lk]=!locks[lk];if(!locks[lk])delete locks[lk];try{ls(LOCK_KEY,JSON.stringify(locks))}catch(_){}
         hsPaint(inp);if(navigator.vibrate)try{navigator.vibrate(30)}catch(_){}
         if(typeof eqStatus==='function')eqStatus(locks[lk]?'Locked (green): the Auto enhancer will not move this slider in any song. Long-press again to unlock.':'Unlocked: the Auto enhancer may set this slider again.')},600)}});
-    w.addEventListener('pointermove',function(e){w.__lpLast=e.clientX;if(!drag)return;if(Math.abs(e.clientX-(w.__lpX||e.clientX))>6)clearTimeout(w.__lp);e.preventDefault();var r=w.getBoundingClientRect(),p=(e.clientX-off-r.left-KW/2)/Math.max(1,r.width-KW),st=+inp.step||1;
-      p=Math.max(0,Math.min(1,p));put(+inp.min+Math.round(p*(inp.max-inp.min)/st)*st)});
-    function end(){clearTimeout(w.__lp);if(!drag)return;drag=false;w.classList.remove('drag');inp.dispatchEvent(new Event('change'))}
+    w.addEventListener('pointermove',function(e){if(drag&&pid!=null&&e.pointerId!==pid)return;w.__lpLast=e.clientX;if(!drag)return;if(Math.abs(e.clientX-(w.__lpX||e.clientX))>6)clearTimeout(w.__lp);e.preventDefault();var r=w.getBoundingClientRect();if(r.width<KW+20)return;var p=(e.clientX-off-r.left-KW/2)/(r.width-KW),st=+inp.step||1;
+      p=Math.max(0,Math.min(1,p));if(lastP>=0&&Math.abs(p-lastP)>0.45&&!(w.__pend>=0&&Math.abs(p-w.__pend)<0.1)){w.__pend=p;return}w.__pend=-1;lastP=p;put(+inp.min+Math.round(p*(inp.max-inp.min)/st)*st)});
+    function end(e){if(e&&pid!=null&&e.pointerId!==pid&&e.type!=='lostpointercapture')return;clearTimeout(w.__lp);if(!drag)return;pid=null;drag=false;w.classList.remove('drag');inp.dispatchEvent(new Event('change'))}
     w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);w.addEventListener('lostpointercapture',end);
     hsPaint(inp)}
   // 20 horizontal bands
