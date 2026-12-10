@@ -12,7 +12,7 @@ adb push /tmp/song.mp3 /sdcard/Download/song.mp3
 for f in opustone.opus webmtone.webm clip.webm; do adb push /tmp/$f /sdcard/Download/$f; done
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb shell pm grant $PKG android.permission.READ_EXTERNAL_STORAGE || true
-adb shell pm grant $PKG android.permission.READ_MEDIA_AUDIO || true
+adb shell pm grant $PKG android.permission.READ_MEDIA_AUDIO || true; adb shell pm grant $PKG android.permission.READ_MEDIA_VIDEO || true
 adb shell cmd notification allow_dnd $PKG || true
 adb logcat -G 16M || true
 adb logcat -c

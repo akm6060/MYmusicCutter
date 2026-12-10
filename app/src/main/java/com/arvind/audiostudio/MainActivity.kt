@@ -226,14 +226,16 @@ class MainActivity : Activity() {
     }
 
     private fun mediaPermissions(): Array<String> =
-        if (Build.VERSION.SDK_INT >= 33) arrayOf("android.permission.READ_MEDIA_AUDIO")
+        if (Build.VERSION.SDK_INT >= 33) arrayOf("android.permission.READ_MEDIA_AUDIO", "android.permission.READ_MEDIA_VIDEO")
         else arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
 
-    fun hasMediaPermission(): Boolean = mediaPermissions().all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+    // songs need the sound permission; the video one only adds WebM files (Android files them as video)
+    fun hasMediaPermission(): Boolean = checkSelfPermission(mediaPermissions()[0]) == PackageManager.PERMISSION_GRANTED
 
     fun requestMediaPermission() {
-        if (hasMediaPermission()) { tellPermission(true); return }
-        requestPermissions(mediaPermissions(), mediaPermCode)
+        val missing = mediaPermissions().filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+        if (missing.isEmpty()) { tellPermission(true); return }
+        requestPermissions(missing.toTypedArray(), mediaPermCode)
     }
 
     private fun tellPermission(granted: Boolean) { js("window.__fmPermission&&window.__fmPermission($granted)") }
@@ -250,7 +252,7 @@ class MainActivity : Activity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         val ok = grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }
-        if (requestCode == mediaPermCode) { tellPermission(ok); return }
+        if (requestCode == mediaPermCode) { tellPermission(hasMediaPermission()); return }
         if (requestCode == readPermCode) {
             val w = pendingIntent; pendingIntent = null
             if (w != null && ok) handleIncoming(w)
