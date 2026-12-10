@@ -9,6 +9,7 @@ adb shell getprop ro.build.version.sdk > $OUT/sdk.txt
 adb install -r -g app/build/outputs/apk/release/app-release.apk > $OUT/install.txt 2>&1
 adb push /tmp/cassette.aac /sdcard/Download/cassette.aac
 adb push /tmp/song.mp3 /sdcard/Download/song.mp3
+for f in tone.opus tone.webm clip.webm; do adb push /tmp/$f /sdcard/Download/$f; done
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb shell pm grant $PKG android.permission.READ_EXTERNAL_STORAGE || true
 adb shell pm grant $PKG android.permission.READ_MEDIA_AUDIO || true

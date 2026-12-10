@@ -204,7 +204,7 @@ class MainActivity : Activity() {
             val i = Intent(Intent.ACTION_OPEN_DOCUMENT)
                 .addCategory(Intent.CATEGORY_OPENABLE)
                 .setType("audio/*")
-                .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("audio/*", "application/ogg", "application/x-flac"))
+                .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("audio/*", "application/ogg", "application/x-flac", "video/webm", "audio/webm", "audio/opus", "application/octet-stream"))
                 .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
             @Suppress("DEPRECATION")
             startActivityForResult(i, pickCode)

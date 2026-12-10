@@ -40,6 +40,41 @@
                 <data android:mimeType="application/ogg" />
                 <data android:mimeType="application/x-ogg" />
                 <data android:mimeType="application/x-flac" />
+                <data android:mimeType="video/webm" />
+            </intent-filter>
+            <!-- "Open with" by file name, for WebM / Opus files that file managers send without a sound type -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="file" />
+                <data android:scheme="content" />
+                <data android:host="*" />
+                <data android:mimeType="*/*" />
+                <data android:pathPattern=".*\\.opus" />
+                <data android:pathPattern=".*\\..*\\.opus" />
+                <data android:pathPattern=".*\\..*\\..*\\.opus" />
+                <data android:pathPattern=".*\\.OPUS" />
+                <data android:pathPattern=".*\\..*\\.OPUS" />
+                <data android:pathPattern=".*\\..*\\..*\\.OPUS" />
+                <data android:pathPattern=".*\\.webm" />
+                <data android:pathPattern=".*\\..*\\.webm" />
+                <data android:pathPattern=".*\\..*\\..*\\.webm" />
+                <data android:pathPattern=".*\\.WEBM" />
+                <data android:pathPattern=".*\\..*\\.WEBM" />
+                <data android:pathPattern=".*\\..*\\..*\\.WEBM" />
+                <data android:pathPattern=".*\\.weba" />
+                <data android:pathPattern=".*\\..*\\.weba" />
+                <data android:pathPattern=".*\\..*\\..*\\.weba" />
+                <data android:pathPattern=".*\\.WEBA" />
+                <data android:pathPattern=".*\\..*\\.WEBA" />
+                <data android:pathPattern=".*\\..*\\..*\\.WEBA" />
+                <data android:pathPattern=".*\\.ogg" />
+                <data android:pathPattern=".*\\..*\\.ogg" />
+                <data android:pathPattern=".*\\..*\\..*\\.ogg" />
+                <data android:pathPattern=".*\\.OGG" />
+                <data android:pathPattern=".*\\..*\\.OGG" />
+                <data android:pathPattern=".*\\..*\\..*\\.OGG" />
             </intent-filter>
             <!-- "Share" one or several songs -->
             <intent-filter>
@@ -48,6 +83,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="audio/*" />
                 <data android:mimeType="application/ogg" />
+                <data android:mimeType="video/webm" />
             </intent-filter>
         </activity>
 
