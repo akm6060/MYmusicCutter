@@ -263,6 +263,12 @@
                 <data android:pathPattern=".*\\.OPUS" />
                 <data android:pathPattern=".*\\..*\\.OPUS" />
                 <data android:pathPattern=".*\\..*\\..*\\.OPUS" />
+                <data android:pathPattern=".*\\.weba" />
+                <data android:pathPattern=".*\\..*\\.weba" />
+                <data android:pathPattern=".*\\..*\\..*\\.weba" />
+                <data android:pathPattern=".*\\.WEBA" />
+                <data android:pathPattern=".*\\..*\\.WEBA" />
+                <data android:pathPattern=".*\\..*\\..*\\.WEBA" />
                 <data android:pathPattern=".*\\.amr" />
                 <data android:pathPattern=".*\\..*\\.amr" />
                 <data android:pathPattern=".*\\..*\\..*\\.amr" />
@@ -483,6 +489,12 @@
                 <data android:pathPattern=".*\\.OPUS" />
                 <data android:pathPattern=".*\\..*\\.OPUS" />
                 <data android:pathPattern=".*\\..*\\..*\\.OPUS" />
+                <data android:pathPattern=".*\\.weba" />
+                <data android:pathPattern=".*\\..*\\.weba" />
+                <data android:pathPattern=".*\\..*\\..*\\.weba" />
+                <data android:pathPattern=".*\\.WEBA" />
+                <data android:pathPattern=".*\\..*\\.WEBA" />
+                <data android:pathPattern=".*\\..*\\..*\\.WEBA" />
                 <data android:pathPattern=".*\\.amr" />
                 <data android:pathPattern=".*\\..*\\.amr" />
                 <data android:pathPattern=".*\\..*\\..*\\.amr" />

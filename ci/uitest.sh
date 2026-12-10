@@ -6,6 +6,8 @@ HTTP_PID=$!
 sleep 45
 adb uninstall com.mymusic.cutter >/dev/null 2>&1; adb install -r -g app/build/outputs/apk/release/app-release.apk
 adb push /tmp/t.mp4 /sdcard/Download/t.mp4
+adb push /tmp/tone.opus /sdcard/Download/tone.opus
+adb push /tmp/clip.webm /sdcard/Download/clip.webm
 adb push /tmp/cassette.aac /sdcard/Download/cassette.aac
 adb push /tmp/album.mp3 /sdcard/Download/album.mp3
 adb push /tmp/ytm4a.mp3 /sdcard/Download/ytm4a.mp3

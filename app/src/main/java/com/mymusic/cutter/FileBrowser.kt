@@ -20,7 +20,7 @@ class FileBrowser(private val activity: MainActivity, private val webView: WebVi
     private val exec = Executors.newSingleThreadExecutor()
 
     companion object {
-        val AUDIO = setOf("mp3", "m4a", "m4b", "aac", "wav", "flac", "ogg", "oga", "opus", "amr", "wma", "aiff", "aif", "mka", "3ga", "mid", "midi")
+        val AUDIO = setOf("mp3", "m4a", "m4b", "aac", "wav", "flac", "ogg", "oga", "opus", "amr", "wma", "aiff", "aif", "mka", "3ga", "mid", "midi", "weba")
         val VIDEO = setOf("mp4", "m4v", "mkv", "webm", "3gp", "3gpp", "mov", "avi", "ts", "m2ts", "mts", "flv", "wmv", "mpg", "mpeg", "ogv", "vob", "divx")
         fun kindOf(name: String): String? {
             val ext = name.substringAfterLast('.', "").lowercase()

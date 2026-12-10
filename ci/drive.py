@@ -285,6 +285,15 @@ try:
 except Exception as ex:
     say("extras test error", repr(ex))
 
+# new formats: Opus sound and WebM video opened with "Open with"
+try:
+    for f, t in (("tone.opus", "application/octet-stream"), ("clip.webm", "video/webm")):
+        adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "file:///sdcard/Download/" + f, "-t", t, "-n", "com.mymusic.cutter/.MainActivity")
+        time.sleep(6); a1 = js("document.getElementById('cutterPos').textContent"); time.sleep(4)
+        say("format", f, "pos", a1, "->", js("document.getElementById('cutterPos').textContent"))
+except Exception as ex:
+    say("format test error", repr(ex))
+
 # notification: one slim line with our own Play/Pause and Exit buttons; Exit closes the app
 try:
     import re
