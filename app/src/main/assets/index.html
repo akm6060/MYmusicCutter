@@ -396,7 +396,7 @@ var toastT=0;function note(t,ms){var e=el('toast');e.textContent=t;e.classList.a
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function base(n){return String(n||'').replace(/\.[a-z0-9]{1,5}$/i,'')}
 function extOf(n){var m=String(n||'').match(/\.([a-z0-9]{1,5})$/i);return m?m[1].toUpperCase():''}
-var AUDIO=/\.(mp3|m4a|m4b|aac|wav|flac|ogg|oga|opus|amr|wma|aiff?|mka|3ga|mid|midi)$/i;
+var AUDIO=/\.(mp3|m4a|m4b|aac|wav|flac|ogg|oga|opus|webm|weba|amr|wma|aiff?|mka|3ga|mid|midi)$/i;
 
 // ================================================================ player state
 var list=[],cur=-1,playing=false,pos=0,dur=0,repeat='all',ab={a:-1,b:-1},errRun=0,loaded=false;
