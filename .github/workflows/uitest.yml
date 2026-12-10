@@ -32,8 +32,8 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           ffmpeg -loglevel error -f lavfi -i "sine=frequency=330:duration=125" -f lavfi -i "anullsrc=r=44100:cl=mono" -f lavfi -i "sine=frequency=550:duration=125" -filter_complex "[1]atrim=0:4[s1];[0][s1][2]concat=n=3:v=0:a=1" -c:a aac -b:a 96k -f adts /tmp/cassette.aac
           ffmpeg -loglevel error -f lavfi -i "sine=frequency=440:duration=200" -ar 44100 -c:a libmp3lame -b:a 128k /tmp/song.mp3
-          ffmpeg -loglevel error -f lavfi -i "sine=frequency=500:duration=60" -ar 48000 -c:a libopus -b:a 96k /tmp/tone.opus
-          ffmpeg -loglevel error -f lavfi -i "sine=frequency=600:duration=60" -ar 48000 -c:a libopus -b:a 96k -f webm /tmp/tone.webm
+          ffmpeg -loglevel error -f lavfi -i "sine=frequency=500:duration=60" -ar 48000 -c:a libopus -b:a 96k /tmp/opustone.opus
+          ffmpeg -loglevel error -f lavfi -i "sine=frequency=600:duration=60" -ar 48000 -c:a libopus -b:a 96k -f webm /tmp/webmtone.webm
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=320x240:rate=15 -f lavfi -i "sine=frequency=700" -t 60 -c:v libvpx-vp9 -b:v 200k -c:a libopus -b:a 64k /tmp/clip.webm
           pip install websocket-client
       - name: Enable KVM

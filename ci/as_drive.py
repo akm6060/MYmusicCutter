@@ -84,7 +84,7 @@ say("after add: list", js("[...document.querySelectorAll('.it .nm b')].map(b=>b.
 js("(function(){var r=[...document.querySelectorAll('.it')].find(x=>x.textContent.indexOf('cassette')>=0);r&&r.click();return !!r})()"); time.sleep(5)
 a = pos(); time.sleep(3); say("playing cassette.aac", js("document.getElementById('npTitle').textContent"), a, "->", pos(), state())
 # new formats: Opus and WebM (sound only, and video with sound) from the file list
-for nm in ("tone.opus", "tone.webm", "clip.webm"):
+for nm in ("opustone.opus", "webmtone.webm", "clip.webm"):
     found = js("(function(){var r=[...document.querySelectorAll('.it')].find(x=>x.textContent.indexOf('%s')>=0);r&&r.click();return !!r})()" % nm.split('.')[0] + "")
     time.sleep(5); a = pos(); time.sleep(3)
     say("format", nm, "listed", found, "title", js("document.getElementById('npTitle').textContent"), "pos", a, "->", pos(), state())
