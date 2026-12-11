@@ -95,6 +95,10 @@ for key,a0,b0 in (("T|mid",120000,140000),("T|start",127000,147000)):
     rc = js("AS.analyseRange(window.__autoUri(),'%s',%d,%d);'ok'" % (key,a0,b0))
     w = wait_js("!!__t['%s']" % key, 120)
     say("reader", key, rc, "in s", w, js("(function(d){return d==='null'||!d?'none':'splitAt '+d.splitAt+' songStart '+d.songStart+' secs '+Math.round(d.secs)})(__t['%s'])" % key))
+# song finder: the cassette holds two songs with 4 s of silence between them (second starts at about 129 s)
+js("window.__sf=null;var o2=window.__asSongs;window.__asSongs=function(k,d){if(String(k).indexOf('SF|')==0){__sf=d||'null';return}o2&&o2(k,d)};AS.scanSongs(window.__autoUri(),'SF|1');'ok'")
+w = wait_js("!!window.__sf", 90)
+say("song finder in s", w, js("JSON.stringify(window.__sf)"))
 # seek + A-B
 js("AS.seek(60000);'ok'"); time.sleep(1.5)
 js("document.getElementById('btnAB').click();'ok'"); time.sleep(3)

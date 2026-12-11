@@ -224,6 +224,14 @@ class Player(private val activity: MainActivity, private val webView: WebView) {
         }
     }
 
+    /** Finds where the songs start in a long file (silence of more than 3 s), as fast as possible. */
+    @JavascriptInterface
+    fun scanSongs(uri: String, key: String) {
+        com.mymusic.cutter.SongFinder.run(activity, uri) { r ->
+            main.post { if (!released) webView.evaluateJavascript("window.__asSongs&&window.__asSongs(${JSONObject.quote(key)},${r ?: "null"})", null) }
+        }
+    }
+
     @JavascriptInterface
     fun analyseFile(uri: String, key: String) {
         com.mymusic.cutter.FileAnalyser.run(activity, uri) { r ->
