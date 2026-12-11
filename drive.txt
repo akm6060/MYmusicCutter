@@ -1,0 +1,108 @@
+sdk 34
+shot start
+pid 2571
+pages ['https://appassets.androidplatform.net/assets/index.html']
+title Audio Studio | now: song | list: 1
+playing song.mp3 0:14 -> 0:18 playing
+shot player
+browser perm True | Internal storage
+roots [{"name":"Internal storage","path":"\/storage\/emulated\/0","free":5971152896,"total":6228115456}]
+in folder Internal storage/Download | rows: cassette, clip, opustone, song, webmtone
+shot browser
+after add: list song, cassette, clip, opustone, song, webmtone
+playing cassette.aac cassette 0:04 -> 0:07 playing
+format opustone.opus listed True title opustone pos 0:04 -> 0:07 playing
+format webmtone.webm listed True title webmtone pos 0:04 -> 0:07 playing
+format clip.webm listed True title clip pos 0:03 -> 0:07 playing
+reader T|mid ok in s 7.7 splitAt 128982.383 songStart -1 secs 9
+reader T|start ok in s 12.2 splitAt -1 songStart 128994.809 secs 18
+song finder in s 58.0 {"starts":[129],"secs":254.0268,"ms":57120,"parts":3}
+A-B A-B ✓ | pos after 5 s in a 3 s loop: 1:02
+toggles ✦ Auto enhancer: OFF | Limiter: ON | Auto headroom: ON | Equal volume: OFF
+band 100 Hz +8 +8
+classic fx 80% 70% | {"vs":80,"bs":70}
+reconnect failed 0 Command '['adb', 'shell', 'pidof', 'com.arvind.audiostudio']' timed out after 20 seconds
+reconnect 1 Connection timed out app pid NONE (app not running)
+reconnect 2 Connection timed out app pid NONE (app not running)
+reconnect 3 Connection timed out app pid NONE (app not running)
+reconnect 4 Connection timed out app pid NONE (app not running)
+auto enhancer NO ANSWER (Connection timed out)
+reconnect 0 Connection to remote host was lost. app pid NONE (app not running)
+reconnect 1 Connection to remote host was lost. app pid NONE (app not running)
+reconnect 2 Connection to remote host was lost. app pid NONE (app not running)
+reconnect 3 Connection to remote host was lost. app pid NONE (app not running)
+reconnect 4 Connection to remote host was lost. app pid NONE (app not running)
+reconnect 0 socket is already closed. app pid NONE (app not running)
+reconnect 1 socket is already closed. app pid NONE (app not running)
+reconnect 2 socket is already closed. app pid NONE (app not running)
+reconnect 3 socket is already closed. app pid NONE (app not running)
+reconnect 4 socket is already closed. app pid NONE (app not running)
+reconnect 0 socket is already closed. app pid NONE (app not running)
+reconnect 1 socket is already closed. app pid NONE (app not running)
+reconnect 2 socket is already closed. app pid NONE (app not running)
+reconnect 3 socket is already closed. app pid NONE (app not running)
+reconnect 4 socket is already closed. app pid NONE (app not running)
+reconnect 0 socket is already closed. app pid NONE (app not running)
+reconnect 1 socket is already closed. app pid NONE (app not running)
+reconnect 2 socket is already closed. app pid NONE (app not running)
+reconnect 3 socket is already closed. app pid NONE (app not running)
+reconnect 4 socket is already closed. app pid NONE (app not running)
+reconnect 0 socket is already closed. app pid NONE (app not running)
+reconnect 1 socket is already closed. app pid NONE (app not running)
+reconnect 2 socket is already closed. app pid NONE (app not running)
+reconnect 3 socket is already closed. app pid NONE (app not running)
+reconnect 4 socket is already closed. app pid NONE (app not running)
+reconnect 0 socket is already closed. app pid NONE (app not running)
+reconnect 1 socket is already closed. app pid NONE (app not running)
+reconnect 2 socket is already closed. app pid NONE (app not running)
+reconnect 3 socket is already closed. app pid NONE (app not running)
+reconnect 4 socket is already closed. app pid NONE (app not running)
+first 100 s read in s None
+reconnect 0 socket is already closed. app pid NONE (app not running)
+reconnect 1 socket is already closed. app pid NONE (app not running)
+reconnect 2 socket is already closed. app pid NONE (app not running)
+reconnect 3 socket is already closed. app pid NONE (app not running)
+reconnect 4 socket is already closed. app pid NONE (app not running)
+auto NO ANSWER (socket is already closed.)
+reconnect 0 socket is already closed. app pid NONE (app not running)
+reconnect 1 socket is already closed. app pid NONE (app not running)
+reconnect 2 socket is already closed. app pid NONE (app not running)
+reconnect 3 socket is already closed. app pid NONE (app not running)
+reconnect 4 socket is already closed. app pid NONE (app not running)
+reconnect 0 socket is already closed. app pid NONE (app not running)
+reconnect 1 socket is already closed. app pid NONE (app not running)
+reconnect 2 socket is already closed. app pid NONE (app not running)
+reconnect 3 socket is already closed. app pid NONE (app not running)
+reconnect 4 socket is already closed. app pid NONE (app not running)
+reconnect 0 socket is already closed. app pid NONE (app not running)
+reconnect 1 socket is already closed. app pid NONE (app not running)
+reconnect 2 socket is already closed. app pid NONE (app not running)
+reconnect 3 socket is already closed. app pid NONE (app not running)
+reconnect 4 socket is already closed. app pid NONE (app not running)
+auto full NO ANSWER (socket is already closed.)
+reconnect 0 socket is already closed. app pid NONE (app not running)
+reconnect 1 socket is already closed. app pid NONE (app not running)
+reconnect 2 socket is already closed. app pid NONE (app not running)
+reconnect 3 socket is already closed. app pid NONE (app not running)
+reconnect 4 socket is already closed. app pid NONE (app not running)
+reconnect 0 socket is already closed. app pid NONE (app not running)
+reconnect 1 socket is already closed. app pid NONE (app not running)
+reconnect 2 socket is already closed. app pid NONE (app not running)
+reconnect 3 socket is already closed. app pid NONE (app not running)
+reconnect 4 socket is already closed. app pid NONE (app not running)
+reconnect 0 socket is already closed. app pid NONE (app not running)
+reconnect 1 socket is already closed. app pid NONE (app not running)
+reconnect 2 socket is already closed. app pid NONE (app not running)
+reconnect 3 socket is already closed. app pid NONE (app not running)
+reconnect 4 socket is already closed. app pid NONE (app not running)
+equal volume NO ANSWER (socket is already closed.) | map: NO ANSWER (socket is already closed.)
+reconnect 0 socket is already closed. app pid NONE (app not running)
+reconnect 1 socket is already closed. app pid NONE (app not running)
+reconnect 2 socket is already closed. app pid NONE (app not running)
+reconnect 3 socket is already closed. app pid NONE (app not running)
+reconnect 4 socket is already closed. app pid NONE (app not running)
+reconnect 0 socket is already closed. app pid NONE (app not running)
+reconnect 1 socket is already closed. app pid NONE (app not running)
+reconnect 2 socket is already closed. app pid NONE (app not running)
+reconnect 3 socket is already closed. app pid NONE (app not running)
+reconnect 4 socket is already closed. app pid NONE (app not running)
