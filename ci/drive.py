@@ -285,6 +285,14 @@ try:
 except Exception as ex:
     say("extras test error", repr(ex))
 
+# song finder: a 10-minute file with two songs and 5 s of silence between them (second starts at 305 s)
+try:
+    js("window.__sf=null;var o2=window.__asSongs;window.__asSongs=function(k,d){if(String(k).indexOf('SF|')==0){__sf=d||'null';return}o2&&o2(k,d)};NP.scanSongs('file:///sdcard/Download/twosongs.mp3','SF|1');'ok'")
+    w = wait_js("!!window.__sf", 120)
+    say("song finder in s", w, js("JSON.stringify(window.__sf)"))
+except Exception as ex:
+    say("song finder error", repr(ex))
+
 # new formats: Opus sound and WebM video opened with "Open with"
 try:
     for f, t in (("tone.opus", "application/octet-stream"), ("clip.webm", "video/webm")):
