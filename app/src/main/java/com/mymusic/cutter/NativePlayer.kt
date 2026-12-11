@@ -325,6 +325,10 @@ class NativePlayer(
         player = ExoPlayer.Builder(activity, renderers,
             androidx.media3.exoplayer.source.DefaultMediaSourceFactory(activity, extractors))
             .setDetachSurfaceTimeoutMs(8000)   // give a busy picture pipeline time to let go of the window
+            // after a jump, start sound again as soon as 0.15 s is ready (the default waits for 2.5 s,
+            // which made the seek slider feel stuck, worst with WebM / Opus files)
+            .setLoadControl(androidx.media3.exoplayer.DefaultLoadControl.Builder()
+                .setBufferDurationsMs(15_000, 50_000, 150, 300).build())
             .build()
         player.setAudioAttributes(
             AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(),
