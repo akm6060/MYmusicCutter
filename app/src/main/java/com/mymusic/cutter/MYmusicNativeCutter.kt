@@ -1156,6 +1156,8 @@ class MYmusicNativeCutter(
      */
     private fun fastLevels(uri: Uri, track: Int, durUs: Long, job: Int): ByteArray? {
         val cores = Runtime.getRuntime().availableProcessors()
+        synchronized(fastInfo) { fastInfo.clear() }
+        val tStart = SystemClock.elapsedRealtime()
         val parts = when { cores >= 8 -> 6; cores >= 6 -> 4; cores >= 4 -> 3; else -> 2 }.coerceAtMost(maxOf(2, (durUs / 60_000_000L).toInt()))
         val W = 10_000L                                   // 10 ms
         val partW = (durUs / parts / W).toInt()           // windows per part
@@ -1193,6 +1195,7 @@ class MYmusicNativeCutter(
                         if (n > 100) { val c = s / Math.sqrt(a2 * b2 + 1e-9); if (c > best) { best = c; bestL = L } }
                     }
                     if (best > 0.8) shift = bestL
+                    synchronized(fastInfo) { fastInfo.add("part $p: match %.2f at %d".format(best, bestL)) }
                 }
             }
             // part p starts a little late on its own timeline: the first moments come from the end of part p-1
@@ -1202,8 +1205,11 @@ class MYmusicNativeCutter(
             for (i in from until until) out.write(d[i].toInt().coerceIn(0, 255))
             prevTail = if (p < parts - 1 && d.size > partW + shift) d.copyOfRange(partW + shift, minOf(d.size, partW + shift + overW)) else null
         }
+        synchronized(fastInfo) { fastInfo.add("$parts parts, ${cores} cores, ${SystemClock.elapsedRealtime() - tStart} ms") }
+        sendJs("window.__mmFastInfo=${JSONObject.quote(synchronized(fastInfo) { fastInfo.joinToString(" | ") })}")
         return out.toByteArray()
     }
+    private val fastInfo = ArrayList<String>()
 
     /** loudness (dB + 100) per 10 ms of [fromUs, toUs) (toUs < 0: to the end), on this part's own timeline */
     private fun readLevelsPart(uri: Uri, track: Int, fromUs: Long, toUs: Long, job: Int, done: java.util.concurrent.atomic.AtomicLong): FloatArray {
@@ -1213,7 +1219,11 @@ class MYmusicNativeCutter(
             ex.selectTrack(track)
             val fmt = ex.getTrackFormat(track)
             val runIn = if (fromUs > 0) 1_000_000L else 0L
-            if (fromUs > 0) ex.seekTo(fromUs - runIn, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+            if (fromUs > 0) {
+                ex.seekTo(fromUs - runIn, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+                if (ex.sampleTime in 0 until (fromUs - runIn - 5_000_000L)) throw IllegalStateException("cannot jump")
+            }
+            val t0 = SystemClock.elapsedRealtime(); val seekLanded = ex.sampleTime
             var rate = if (fmt.containsKey(MediaFormat.KEY_SAMPLE_RATE)) fmt.getInteger(MediaFormat.KEY_SAMPLE_RATE) else 44100
             var chans = if (fmt.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) fmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT) else 2
             var isFloat = false
@@ -1272,6 +1282,7 @@ class MYmusicNativeCutter(
             }
             if (levelsJob != job) throw IllegalStateException("stopped")
             val wins = if (toUs >= 0) ((toUs - fromUs) / 10_000L).toInt() else Int.MAX_VALUE
+            synchronized(fastInfo) { fastInfo.add("from ${fromUs / 1000000}s landed ${seekLanded / 1000}ms first ${firstUs / 1000}ms: ${vals.size} wins in ${SystemClock.elapsedRealtime() - t0}ms") }
             return vals.toArray(minOf(wins, vals.size))
         } finally {
             try { codec?.stop() } catch (_: Exception) {}

@@ -292,10 +292,10 @@ for name, typ, expect in (("cassette.aac", "audio/aac", "songs at 0 / 129 / 258"
         time.sleep(8)
         t0 = time.time(); js("document.getElementById('findSongs').click();document.getElementById('spFind').click();'ok'")
         st = ""
-        for k in range(120):
+        for k in range(360):
             time.sleep(0.5); st = js("document.getElementById('spStatus').textContent")
             if st and ("Found" in st or "No songs" in st or "Could not" in st): break
-        say("fast finder", name, "in s", round(time.time() - t0, 1), st, "marks", js("JSON.stringify(window.__mmMarks())"), "| expected", expect)
+        say("fast finder", name, "in s", round(time.time() - t0, 1), st, "marks", js("JSON.stringify(window.__mmMarks())"), "| expected", expect, "| reader:", js("window.__mmFastInfo||'one part'"))
         js("document.getElementById('spClose').click();'ok'")
     except Exception as ex:
         say("fast finder error", repr(ex))
