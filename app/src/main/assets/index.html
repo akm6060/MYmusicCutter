@@ -2555,16 +2555,9 @@ html.light .lock-grip{border-color:var(--hlt,#1b1838)}
   function segPut(k,d){if(!segMap[k])segKeys.push(k);segMap[k]=d;while(segKeys.length>300)delete segMap[segKeys.shift()]}
   function segDrop(prefix){Object.keys(segMap).forEach(function(x){if(!prefix||x.indexOf(prefix+'|')===0)delete segMap[x]});segKeys=Object.keys(segMap)}
   // songs inside one file: a new song starts after more than 3 s of silence (found while the file is read)
-  // the whole file is read once, as fast as the phone can (several cores, sound track only), to find where its songs start
-  var SCAN_KEY='mmSongStarts_v1',songScan={},scanWait={};try{songScan=JSON.parse(ls(SCAN_KEY)||'{}')||{}}catch(e){songScan={}}
-  function scanFile(k,uri){if(!k||!uri||songScan[k]||scanWait[k]||!(NATIVE)||typeof NP.scanSongs!=='function')return;scanWait[k]=Date.now();try{NP.scanSongs(uri,k)}catch(e){delete scanWait[k]}}
-  window.__asSongs=function(k,d){var t0=scanWait[k];delete scanWait[k];if(!d||!d.starts)return;songScan[k]=d.starts;var ks=Object.keys(songScan);while(ks.length>80)delete songScan[ks.shift()];try{ls(SCAN_KEY,JSON.stringify(songScan))}catch(e){}
-    d.starts.forEach(function(t){addStart(k,t)});
-    if(d.starts.length&&eqAutoLevel>0)eqStatus('Found '+(d.starts.length+1)+' songs in this file (read '+Math.round(d.secs/60)+' min in '+(d.ms/1000).toFixed(1)+' s). Each is tuned when it starts.')};
-  function startsOf(k){if(!songStarts[k]){songStarts[k]=[0];(songScan[k]||[]).forEach(function(t){songStarts[k].push(Math.round(t*10)/10)});songStarts[k].sort(function(x,y){return x-y})}return songStarts[k]}
-  function addStart(k,t){var a=startsOf(k);t=Math.round(t*10)/10;if(a.some(function(x){return Math.abs(x-t)<1}))return;a.push(t);a.sort(function(x,y){return x-y})}
-  function songAt(k,pos){var a=startsOf(k),S=0;a.forEach(function(x){if(x<=pos+0.05)S=x});return S}
-  function songAfter(k,S){var a=startsOf(k);for(var i=0;i<a.length;i++)if(a[i]>S+0.5)return a[i];return Infinity}
+  function addStart(k,t){var a=songStarts[k]||(songStarts[k]=[0]);t=Math.round(t*10)/10;if(a.some(function(x){return Math.abs(x-t)<1}))return;a.push(t);a.sort(function(x,y){return x-y})}
+  function songAt(k,pos){var a=songStarts[k]||[0],S=0;a.forEach(function(x){if(x<=pos+0.05)S=x});return S}
+  function songAfter(k,S){var a=songStarts[k]||[0];for(var i=0;i<a.length;i++)if(a[i]>S+0.5)return a[i];return Infinity}
   // what is measured: the first 100 s of the song that is playing (less if the song is shorter)
   function songPart(k,pos){var S=songAt(k,pos),N=songAfter(k,S);return {S:S,a:S,b:Math.min(S+ANA_SECS,N),N:N}}
   function partKey(k,p){return k+'|'+Math.round(p.a*1000)+'|'+(isFinite(p.b)?Math.round(p.b*1000):'end')}
@@ -2710,8 +2703,7 @@ if(LK('virtual')&&LKv('virtual')>=30&&!LK('xfeed'))s.xfeed=r5(s.xfeed*0.6);
   // why: 'on' (switched on: reads afresh), 'up' (next level: same data), 'opt', 'reset', 'song' (Follow the song: next song)
   function autoRun(level,why){
     var k=autoSongKey(),uri=autoSongUri();if(!k){eqStatus('Choose a file first.');return}
-    if(autoOpt.retune)scanFile(k,uri);
-  var p=songPart(k,autoPos()),id=k+'@'+p.S,my=++autoJob;autoBusy=true;autoSongId=id;autoGoal=level;
+    var p=songPart(k,autoPos()),id=k+'@'+p.S,my=++autoJob;autoBusy=true;autoSongId=id;autoGoal=level;
     if((why==='up'||why==='opt')&&autoBase){finish(autoBase,false,true);return}
     if(why==='on'||why==='reset')delete segMap[partKey(k,p)];
     var t0=Date.now();clearInterval(autoTick);
