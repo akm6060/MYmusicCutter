@@ -109,6 +109,8 @@ class MainActivity : Activity() {
         }
         webView.addJavascriptInterface(nativePlayer, "MYmusicNativePlayer")
         webView.addJavascriptInterface(FileBrowser(this, webView), "MYmusicFiles")
+        fileEdit = FileEdit(this, webView)
+        webView.addJavascriptInterface(fileEdit!!, "MYmusicEdit")
         val root = FrameLayout(this)
         root.setBackgroundColor(Color.rgb(5, 6, 16))
         root.addView(videoDirect)
@@ -470,7 +472,10 @@ class MainActivity : Activity() {
     }
 
     @Deprecated("Deprecated in Android, retained for compatibility with WebView file chooser")
+    var fileEdit: FileEdit? = null
+
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == FileEdit.REQ) { fileEdit?.onResult(resultCode); return }
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == folderRequestCode) {
             val tree = data?.data

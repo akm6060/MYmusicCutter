@@ -286,7 +286,7 @@ except Exception as ex:
     say("extras test error", repr(ex))
 
 # fast song finder (several cores): cassette (raw AAC) and a 7.6-minute VBR MP3 without a seek table
-for name, typ, expect in (("cassette.aac", "audio/aac", "songs at 0 / 129 / 258"), ("vbr3.mp3", "audio/mpeg", "s0 e150 s155 e305 s310 e460")):
+for name, typ, expect in (("cassette.aac", "audio/aac", "mid-silence: s0 e~127 s~127 e~256 s~256 end"), ("vbr3.mp3", "audio/mpeg", "s0 e152.5 s152.5 e307.5 s307.5 e460")):
     try:
         adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "file:///sdcard/Download/" + name, "-t", typ, "-n", "com.mymusic.cutter/.MainActivity")
         time.sleep(8)
@@ -299,6 +299,34 @@ for name, typ, expect in (("cassette.aac", "audio/aac", "songs at 0 / 129 / 258"
         js("document.getElementById('spClose').click();'ok'")
     except Exception as ex:
         say("fast finder error", repr(ex))
+
+# playlist: show-saved-parts option, long press rename box, rename + delete of the real file
+try:
+    say("cut list option", js("var o=document.querySelector('#mlSort option[value=\"opt-cutlist\"]');o?o.textContent:'missing'"))
+    adb("push", "/tmp/vbr3.mp3", "/sdcard/Music/edit me test.mp3")
+    adb("shell", "content", "call", "--method", "scan_volume", "--uri", "content://media", "--arg", "external_primary"); time.sleep(4)
+    def tap_allow():
+        for k in range(6):
+            time.sleep(1.5); adb("shell", "uiautomator", "dump", "/sdcard/ui.xml"); x = adb("shell", "cat", "/sdcard/ui.xml")
+            import re as _re
+            m = _re.search(r'text="(Allow|ALLOW|Delete|DELETE|Move to trash)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
+            if m:
+                adb("shell", "input", "tap", str((int(m.group(2)) + int(m.group(4))) // 2), str((int(m.group(3)) + int(m.group(5))) // 2)); return m.group(1)
+        return "no box"
+    js("window.__ed=null;window.__mmEditDone0=window.__mmEditDone;window.__mmEditDone=function(j,r){window.__ed=r;window.__mmEditDone0&&window.__mmEditDone0(j,r)};MYmusicEdit.rename('file:///sdcard/Music/edit me test.mp3','renamed ok.mp3',900);'ok'")
+    time.sleep(2); r1 = js("JSON.stringify(window.__ed)"); box = "" if r1 and r1 != "null" else tap_allow(); time.sleep(3)
+    say("rename result", js("JSON.stringify(window.__ed)"), "| allow box:", box, "| files:", adb("shell", "ls", "/sdcard/Music/").replace("\n", " "))
+    js("window.__ed=null;MYmusicEdit.delete('file:///sdcard/Music/renamed ok.mp3',901);'ok'")
+    time.sleep(2); r2 = js("JSON.stringify(window.__ed)"); box = "" if r2 and r2 != "null" else tap_allow(); time.sleep(3)
+    say("delete result", js("JSON.stringify(window.__ed)"), "| allow box:", box, "| files:", adb("shell", "ls", "/sdcard/Music/").replace("\n", " "))
+    # long press on a playlist row opens the rename box with the name selected and no extension
+    say("long press", js("""(function(){var b=document.querySelector('#mlItems .ml-name');if(!b)return 'no rows';var o={bubbles:true,clientX:5,clientY:5};
+      b.dispatchEvent(new PointerEvent('pointerdown',o));return 'down'})()"""))
+    time.sleep(1.0)
+    say("rename box", js("""(function(){var b=document.querySelector('#mlItems .ml-name');b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));
+      var i=document.querySelector('.mled-in');var v=i?i.value+' | selected:'+(i.selectionEnd-i.selectionStart):'no box';var o=document.querySelector('.mled-ov');o&&o.remove();return v})()"""))
+except Exception as ex:
+    say("playlist edit test error", repr(ex))
 
 # new formats: Opus sound and WebM video opened with "Open with"
 try:

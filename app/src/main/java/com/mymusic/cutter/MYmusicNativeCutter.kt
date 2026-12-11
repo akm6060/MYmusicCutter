@@ -1825,20 +1825,10 @@ class MYmusicNativeCutter(
     /** A name given to the part being saved (e.g. from the first words sung), or null. */
     @Volatile private var outLabel: String? = null
 
-    /** Short file names: the first words of the original name, at most about 16 letters. */
+    /** Short file names: the first 3 words of the original name. */
     private fun shortStem(originalName: String): String {
-        val full = outputStem(originalName)
-        val words = full.split(' ').filter { it.isNotBlank() }
-        val sb = StringBuilder()
-        for (w in words) {
-            if (sb.isNotEmpty() && sb.length + 1 + w.length > 16) break
-            if (sb.isNotEmpty()) sb.append(' ')
-            sb.append(w)
-            if (sb.length >= 16) break
-        }
-        var r = sb.toString()
-        if (r.length > 16) r = r.substring(0, 16).trim()
-        return r.ifBlank { "cut" }
+        val words = outputStem(originalName).split(' ', '_', '-').filter { it.isNotBlank() }
+        return words.take(3).joinToString(" ").take(40).trim().ifBlank { "cut" }
     }
 
     private fun createOutput(kind: Kind, originalName: String, ext: String, mime: String): OutputTarget {
@@ -1846,7 +1836,7 @@ class MYmusicNativeCutter(
         val label = outLabel?.let { outputStem(it + ".x").take(48).trim() }?.takeIf { it.isNotBlank() }
         val stem = label ?: shortStem(originalName)
         val pattern = numberPattern(stem)
-        fun nameFor(n: Int) = if (label != null && n <= 1) "$stem$ext" else "$stem $n$ext"
+        fun nameFor(n: Int) = if (label != null && n <= 1) "$stem$ext" else "$n $stem$ext"
 
         if (Build.VERSION.SDK_INT >= 29) {
             val collection: Uri = MediaStore.Downloads.EXTERNAL_CONTENT_URI
@@ -1965,7 +1955,7 @@ class MYmusicNativeCutter(
 
     /** Matches "<stem> <number>.<any extension>". */
     private fun numberPattern(stem: String): Regex =
-        Regex("^" + Regex.escape(stem) + " (\\d{1,9})\\.[^.]+$", RegexOption.IGNORE_CASE)
+        Regex("^(\\d{1,9}) " + Regex.escape(stem) + "\\.[^.]+$", RegexOption.IGNORE_CASE)
 
     private fun highestUsedNumber(collection: Uri, relPath: String, pattern: Regex): Int {
         var max = 0

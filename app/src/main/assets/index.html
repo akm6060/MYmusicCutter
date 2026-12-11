@@ -1676,6 +1676,16 @@ html.light .lock-grip{border-color:var(--hlt,#1b1838)}
 #audioEqPage .tg button.on::before,#audioEqPage .tg button.enabled::before,#audioEqPage .xs button[aria-pressed=true]::before{background:#3dff7a;box-shadow:0 0 5px #3dff7a,0 0 1px #fff}
 #audioEqPage .lvl .bar{background:var(--slot,#3a3766)!important;box-shadow:inset 0 1px 2px #0006,0 1px 0 var(--rim,#ffffff26)}
 #audioEqPage .tg #eqAuto:not(.full),#audioEqPage .tg #audioEqAuto:not(.full){color:#fff}
+.ml-item.lp1 .ml-name{background:#2b6cff33;box-shadow:inset 0 0 0 2px #4d8bff}
+.ml-item.lp3 .ml-name{background:#ff3b3b33;box-shadow:inset 0 0 0 2px #ff5a5a}
+.mled-ov{position:fixed;inset:0;z-index:2147483000;background:#0009;display:flex;align-items:center;justify-content:center}
+.mled{width:min(360px,92vw);background:#1b1d33;color:#eef;border:1px solid #3d4566;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;font:14px system-ui,sans-serif}
+.mled b{font-size:15px}.mled small{color:#aab}.mled-name{margin:0;word-break:break-all;color:#ffd27a}
+.mled-in{font:15px system-ui,sans-serif;padding:8px;border-radius:8px;border:1px solid #4d5680;background:#0f1124;color:#fff}
+.mled-tick{display:flex;gap:8px;align-items:center}.mled-b{display:flex;gap:8px;justify-content:flex-end}
+.mled-b button{padding:8px 14px;border-radius:9px;border:1px solid #4d5680;background:#2a2e50;color:#fff;font:600 14px system-ui,sans-serif}
+.mled-del{background:#b3261e!important;border-color:#d33!important}.mled-del:disabled{opacity:.4}
+html.light .mled{background:#fff;color:#1b1838;border-color:#c9cde6}html.light .mled-in{background:#f4f5fb;color:#1b1838}html.light .mled-b button{background:#eceefa;color:#1b1838;border-color:#c9cde6}
 </style>
 
 <button type="button" class="video-launch" id="videoLaunch" aria-label="Add audio or video folder" title="Add audio or video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H10l2 2h6.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M12 10v6M9 13h6"/></svg></button>
@@ -1756,7 +1766,7 @@ html.light .lock-grip{border-color:var(--hlt,#1b1838)}
       <div class="cutter-note" id="cutterNote"></div>
     </section>
     <section class="media-list" id="mediaList" aria-label="Files">
-      <div class="ml-head ml-one"><label class="ml-all"><input type="checkbox" id="mlAll" aria-label="Select all"></label><b class="ml-ttl">List<span id="mlCount"></span></b><button type="button" id="mlAdd" aria-label="Add files and folders to the playlist">＋ Add</button><select id="mlSort" aria-label="Sort the playlist"><option value="">⇅ Sort</option><option value="added-asc">Added: oldest first</option><option value="added-desc">Added: newest first</option><option value="name-asc">Name A → Z</option><option value="name-desc">Name Z → A</option><optgroup label="Repeat"><option value="rep-off">No repeat</option><option value="rep-one">Repeat one</option><option value="rep-all">Repeat all</option></optgroup><optgroup label="Start"><option value="opt-resume">Resume last file &amp; position</option></optgroup><optgroup label="Notifications"><option value="opt-banner">Show banner</option><option value="opt-dnd">Do not disturb while playing</option></optgroup></select><button type="button" id="mlJoin">Join</button><button type="button" id="mlRemove">Remove</button><button type="button" id="mlEmpty">Empty</button></div>
+      <div class="ml-head ml-one"><label class="ml-all"><input type="checkbox" id="mlAll" aria-label="Select all"></label><b class="ml-ttl">List<span id="mlCount"></span></b><button type="button" id="mlAdd" aria-label="Add files and folders to the playlist">＋ Add</button><select id="mlSort" aria-label="Sort the playlist"><option value="">⇅ Sort</option><option value="added-asc">Added: oldest first</option><option value="added-desc">Added: newest first</option><option value="name-asc">Name A → Z</option><option value="name-desc">Name Z → A</option><optgroup label="Repeat"><option value="rep-off">No repeat</option><option value="rep-one">Repeat one</option><option value="rep-all">Repeat all</option></optgroup><optgroup label="Start"><option value="opt-resume">Resume last file &amp; position</option></optgroup><optgroup label="Cutter"><option value="opt-cutlist">Show saved parts in the list</option></optgroup><optgroup label="Notifications"><option value="opt-banner">Show banner</option><option value="opt-dnd">Do not disturb while playing</option></optgroup></select><button type="button" id="mlJoin">Join</button><button type="button" id="mlRemove">Remove</button><button type="button" id="mlEmpty">Empty</button></div>
       <div class="ml-items" id="mlItems"></div>
     </section>
     <div class="video-seek"><span id="videoCurrent">00:00</span><input id="videoSeek" type="range" min="0" max="1000" value="0" step="1" aria-label="Video position"><span id="videoDuration">00:00</span></div>
@@ -3156,8 +3166,49 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     if(e.target.closest('.ml-chk')){var cb=row.querySelector('input');if(e.target!==cb)return;x.checked=cb.checked;renderList();return}
     var mv=e.target.closest('.ml-mv');
     if(mv){var j=i+(+mv.dataset.mv);if(j<0||j>=list.length)return;list.splice(i,1);list.splice(j,0,x);if(current===i)current=j;else if(current===j)current=i;saveList();renderList();return}
-    if(e.target.closest('.ml-name'))playItem(i);
+    if(e.target.closest('.ml-name')){if(row.__lpUsed){row.__lpUsed=false;return}playItem(i)}
   });
+  (function(){
+    var host=el('mlItems'),t0=0,row=null,x0=0,y0=0,tm1=null,tm3=null;
+    function clear(){clearTimeout(tm1);clearTimeout(tm3);if(row)row.classList.remove('lp1','lp3')}
+    host.addEventListener('pointerdown',function(e){var b=e.target.closest('.ml-name');if(!b)return;row=b.closest('.ml-item');t0=Date.now();x0=e.clientX;y0=e.clientY;
+      tm1=setTimeout(function(){row&&row.classList.add('lp1')},600);tm3=setTimeout(function(){if(row){row.classList.remove('lp1');row.classList.add('lp3')}},3000)});
+    host.addEventListener('pointermove',function(e){if(row&&(Math.abs(e.clientX-x0)>12||Math.abs(e.clientY-y0)>12)){clear();row=null}});
+    function up(){if(!row)return;var r=row,dt=Date.now()-t0;clear();row=null;var i=+r.dataset.i;
+      if(dt>=3000){r.__lpUsed=true;askDelete(i)}else if(dt>=600){r.__lpUsed=true;askRename(i)}}
+    host.addEventListener('pointerup',up);host.addEventListener('pointercancel',function(){clear();row=null});
+    host.addEventListener('contextmenu',function(e){if(e.target.closest('.ml-name'))e.preventDefault()});
+  })();
+  var EDIT=window.MYmusicEdit,editJob=0,editWait={};
+  window.__mmEditDone=function(job,r){var f=editWait[job];delete editWait[job];if(f)f(r||{})};
+  function isStored(x){return x&&x.key&&!/^blob:|^https?:/.test(x.key)}
+  function splitExt(n){var m=/^(.*?)(\.[A-Za-z0-9]{1,5})$/.exec(n||'');return m?[m[1],m[2]]:[n||'','']}
+  function editBox(html){var o=document.createElement('div');o.className='mled-ov';o.innerHTML='<div class="mled">'+html+'</div>';document.body.appendChild(o);
+    o.addEventListener('click',function(e){if(e.target===o)o.remove()});return o}
+  function askRename(i){
+    var x=list[i];if(!x)return;var pe=splitExt(x.name);
+    var o=editBox('<b>Rename</b><input type="text" class="mled-in" spellcheck="false"><small>'+(isStored(x)?'The file in storage is renamed too.':'Only the name in this list changes.')+'</small><div class="mled-b"><button type="button" class="mled-no">Cancel</button><button type="button" class="mled-ok">Rename</button></div>');
+    var inp=o.querySelector('input');inp.value=pe[0];setTimeout(function(){inp.focus();inp.select()},50);
+    function go(){var nn=inp.value.trim().replace(/[\\/:*?"<>|]/g,'');if(!nn||nn===pe[0]){o.remove();return}var full=nn+pe[1];o.remove();
+      if(!isStored(x)||!EDIT){x.name=full;saveList();renderList();return}
+      var j=++editJob;editWait[j]=function(r){if(!r.ok){note(r.cancelled?'Not renamed.':'Could not rename: '+(r.error||'not allowed'));return}
+        x.name=r.name||full;if(r.key&&r.key!==x.key)x.key=r.key;saveList();renderList();note('✓ Renamed to '+x.name)};
+      note('Renaming…');try{EDIT.rename(x.key,full,j)}catch(e){delete editWait[j];note('Could not rename.')}}
+    o.querySelector('.mled-ok').onclick=go;o.querySelector('.mled-no').onclick=function(){o.remove()};
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter')go()});
+  }
+  function askDelete(i){
+    var x=list[i];if(!x)return;
+    if(!isStored(x)||!EDIT){note('This item is not a file in the phone\'s storage; use Remove to take it off the list.');return}
+    var o=editBox('<b>Delete from storage?</b><p class="mled-name"></p><label class="mled-tick"><input type="checkbox"> Yes, delete this file from the phone</label><div class="mled-b"><button type="button" class="mled-no">Cancel</button><button type="button" class="mled-ok mled-del" disabled>Delete</button></div>');
+    o.querySelector('.mled-name').textContent=x.name;var tk=o.querySelector('input'),ok=o.querySelector('.mled-ok');tk.onchange=function(){ok.disabled=!tk.checked};
+    o.querySelector('.mled-no').onclick=function(){o.remove()};
+    ok.onclick=function(){if(!tk.checked)return;o.remove();var j=++editJob;
+      editWait[j]=function(r){if(!r.ok){note(r.cancelled?'Not deleted.':'Could not delete: '+(r.error||'not allowed'));return}
+        var k=list.indexOf(x);if(k===current){try{activeMedia&&activeMedia.pause()}catch(e){}}
+        if(k>=0){list.splice(k,1);if(current>k)current--;else if(current===k)current=-1}saveList();renderList();note('🗑 Deleted '+x.name)};
+      note('Deleting…');try{EDIT.delete(x.key,j)}catch(e){delete editWait[j];note('Could not delete.')}};
+  }
   function playItem(i){
     var x=list[i];if(!x)return;current=i;renderList();
     if(x.file){openFiles([x.file]);if(files[0])files[0].__uri='';return}
@@ -3194,8 +3245,14 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     note('Added '+arr.length+' file'+(arr.length>1?'s':'')+' from the folder. Tap a name to play it.');
   };
   // a saved part or joined file goes into the list right after the file it came from
+  var cutListOn=true;try{cutListOn=localStorage.getItem('mmCutList')!=='0'}catch(e){}
+  function cutListUi(){var o=document.querySelector('#mlSort option[value="opt-cutlist"]');if(o)o.textContent=(cutListOn?'✓ ':'')+'Show saved parts in the list'}
+  cutListUi();
+  el('mlSort').addEventListener('change',function(){if(el('mlSort').value!=='opt-cutlist')return;el('mlSort').value='';cutListOn=!cutListOn;try{localStorage.setItem('mmCutList',cutListOn?'1':'0')}catch(e){}cutListUi();
+    note(cutListOn?'Saved parts will be added to the list.':'Saved parts will not be added to the list (they are still saved in Download).')});
   window.onNativeCutterSaved=function(info){
     if(!info||info.kind==='image')return;
+    if(!cutListOn){note('✓ Saved '+info.name);return}
     upsert({orig:info.uri,uri:info.uri,url:info.url,name:info.name,type:info.mime},true,current>=0?current+1:null);
     saveList();renderList();note('✓ Saved '+info.name);
   };
@@ -3268,6 +3325,10 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     // songs shorter than the minimum join the next one (or the previous one at the end)
     var merged=[];out.forEach(function(seg){merged.push(seg)});
     var changed=true;while(changed&&merged.length>1){changed=false;for(var m=0;m<merged.length;m++){if(merged[m][1]-merged[m][0]<opt.minSong){if(m<merged.length-1){merged[m+1][0]=merged[m][0];merged.splice(m,1)}else{merged[m-1][1]=merged[m][1];merged.splice(m,1)}changed=true;break}}}
+    // each song is saved from the middle of the silence before it to the middle of the silence after it,
+    // so no song loses its first or last moments (the first from the very start, the last to the very end)
+    for(var z=0;z<merged.length-1;z++){var mid=(merged[z][1]+merged[z+1][0])/2;merged[z][1]=mid;merged[z+1][0]=mid+0.01}
+    if(merged.length){merged[0][0]=0;merged[merged.length-1][1]=n*win}
     return {segs:merged,thr:thr};
   }
   window.__mmFindSongs=findSongs;
