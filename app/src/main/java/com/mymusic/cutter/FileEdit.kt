@@ -34,14 +34,31 @@ class FileEdit(private val activity: MainActivity, private val webView: WebView)
         if (u.scheme == "content") return u to null
         val path = if (u.scheme == "file") u.path else if (key.startsWith("/")) key else null
         path ?: return null to null
-        val f = File(path)
-        var ms: Uri? = null
-        try {
-            val vol = MediaStore.Files.getContentUri("external")
-            activity.contentResolver.query(vol, arrayOf(MediaStore.MediaColumns._ID), MediaStore.MediaColumns.DATA + "=?", arrayOf(f.absolutePath), null)?.use { c ->
-                if (c.moveToFirst()) ms = ContentUris.withAppendedId(vol, c.getLong(0))
-            }
-        } catch (_: Exception) {}
+        val f0 = File(path)
+        val f = try { f0.canonicalFile } catch (_: Exception) { f0 }
+        fun look(): Uri? {
+            var ms: Uri? = null
+            try {
+                val vol = MediaStore.Files.getContentUri("external")
+                val names = LinkedHashSet<String>().apply { add(f.absolutePath); add(f0.absolutePath)
+                    add(f.absolutePath.replaceFirst("/sdcard/", "/storage/emulated/0/")); add(f.absolutePath.replaceFirst("/storage/self/primary/", "/storage/emulated/0/")) }
+                for (n in names) {
+                    activity.contentResolver.query(vol, arrayOf(MediaStore.MediaColumns._ID), MediaStore.MediaColumns.DATA + "=?", arrayOf(n), null)?.use { c ->
+                        if (c.moveToFirst()) ms = ContentUris.withAppendedId(vol, c.getLong(0))
+                    }
+                    if (ms != null) break
+                }
+            } catch (_: Exception) {}
+            return ms
+        }
+        var ms = look()
+        if (ms == null && Build.VERSION.SDK_INT >= 29 && f.exists()) {
+            // not in the phone's media list yet: ask Android to add it, then use the item it gives back
+            val lock = java.util.concurrent.CountDownLatch(1); var got: Uri? = null
+            try { MediaScannerConnection.scanFile(activity, arrayOf(f.absolutePath), null) { _, u -> got = u; lock.countDown() } } catch (_: Exception) { lock.countDown() }
+            try { lock.await(6, java.util.concurrent.TimeUnit.SECONDS) } catch (_: Exception) {}
+            ms = got ?: look()
+        }
         return ms to f
     }
 

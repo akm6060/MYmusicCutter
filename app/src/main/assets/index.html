@@ -3188,7 +3188,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   function askRename(i){
     var x=list[i];if(!x)return;var pe=splitExt(x.name);
     var o=editBox('<b>Rename</b><input type="text" class="mled-in" spellcheck="false"><small>'+(isStored(x)?'The file in storage is renamed too.':'Only the name in this list changes.')+'</small><div class="mled-b"><button type="button" class="mled-no">Cancel</button><button type="button" class="mled-ok">Rename</button></div>');
-    var inp=o.querySelector('input');inp.value=pe[0];setTimeout(function(){inp.focus();inp.select()},50);
+    var inp=o.querySelector('input');inp.value=pe[0];inp.focus();inp.select();setTimeout(function(){inp.focus();inp.select()},60);
     function go(){var nn=inp.value.trim().replace(/[\\/:*?"<>|]/g,'');if(!nn||nn===pe[0]){o.remove();return}var full=nn+pe[1];o.remove();
       if(!isStored(x)||!EDIT){x.name=full;saveList();renderList();return}
       var j=++editJob;editWait[j]=function(r){if(!r.ok){note(r.cancelled?'Not renamed.':'Could not rename: '+(r.error||'not allowed'));return}
