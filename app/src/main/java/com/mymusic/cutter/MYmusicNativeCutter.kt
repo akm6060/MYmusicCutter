@@ -1178,6 +1178,9 @@ class MYmusicNativeCutter(
         }
         threads.forEach { it.join() }
         if (data.any { it == null }) return null
+        // MP3 and raw AAC files have no time index: a jump lands only roughly where asked, so every join must be
+        // confirmed by matching the sound, or the whole file is read from the start instead (slower but exact)
+        val trusted = indexedContainer(uri)
         // line the parts up: find the shift (within ±2 s) at which part p matches the end of part p-1
         val out = java.io.ByteArrayOutputStream((durUs / W).toInt() + 1000)
         var prevTail: FloatArray? = null
@@ -1196,8 +1199,9 @@ class MYmusicNativeCutter(
                     }
                     if (best > 0.8) shift = bestL
                     synchronized(fastInfo) { fastInfo.add("part $p: match %.2f at %d".format(best, bestL)) }
-                }
-            }
+                    if (!trusted && best <= 0.8) { synchronized(fastInfo) { fastInfo.add("no match: reading from the start") }; return null }
+                } else if (!trusted) { synchronized(fastInfo) { fastInfo.add("join in silence: reading from the start") }; return null }
+            } else if (p > 0 && !trusted) return null
             // part p starts a little late on its own timeline: the first moments come from the end of part p-1
             if (shift < 0 && tail != null) for (i in 0 until minOf(-shift, tail.size)) out.write(tail[i].toInt().coerceIn(0, 255))
             val from = maxOf(0, shift)
@@ -1210,6 +1214,15 @@ class MYmusicNativeCutter(
         return out.toByteArray()
     }
     private val fastInfo = ArrayList<String>()
+
+    /** true for files with a time index (MP4/M4A, WebM/MKV, Ogg/Opus, FLAC, WAV): a jump lands exactly */
+    private fun indexedContainer(uri: Uri): Boolean = try {
+        val head = ByteArray(12)
+        val n = (if (uri.scheme == "file") java.io.FileInputStream(uri.path ?: "") else context.contentResolver.openInputStream(uri))?.use { it.read(head) } ?: 0
+        n >= 12 && (String(head, 4, 4, Charsets.ISO_8859_1) == "ftyp" ||
+            (head[0] == 0x1A.toByte() && head[1] == 0x45.toByte() && head[2] == 0xDF.toByte() && head[3] == 0xA3.toByte()) ||
+            String(head, 0, 4, Charsets.ISO_8859_1) in setOf("OggS", "fLaC", "RIFF"))
+    } catch (_: Exception) { false }
 
     /** loudness (dB + 100) per 10 ms of [fromUs, toUs) (toUs < 0: to the end), on this part's own timeline */
     private fun readLevelsPart(uri: Uri, track: Int, fromUs: Long, toUs: Long, job: Int, done: java.util.concurrent.atomic.AtomicLong): FloatArray {
@@ -1558,7 +1571,7 @@ class MYmusicNativeCutter(
                             done.add(track); write = false
                         }
                     } else {
-                        write = timeUs >= startUs
+                        write = timeUs >= fromUs - 1_000L
                         if (toUs != Long.MAX_VALUE && timeUs >= toUs) { done.add(track); write = false }
                     }
                     if (write) {
