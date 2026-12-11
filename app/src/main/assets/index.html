@@ -3271,6 +3271,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     return {segs:merged,thr:thr};
   }
   window.__mmFindSongs=findSongs;
+  window.__mmMarks=function(){return marks.map(function(m){return m.type+Math.round(m.t*10)/10})};
 
   // ======================= Built-in file manager =======================
   var FB=window.MYmusicFiles,FM_KEY='mmFm_v1';

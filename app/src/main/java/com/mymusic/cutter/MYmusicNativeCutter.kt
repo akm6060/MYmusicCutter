@@ -1045,6 +1045,16 @@ class MYmusicNativeCutter(
                 var rate = if (fmt.containsKey(MediaFormat.KEY_SAMPLE_RATE)) fmt.getInteger(MediaFormat.KEY_SAMPLE_RATE) else 44100
                 var chans = if (fmt.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) fmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT) else 2
                 var isFloat = false
+                // long files: read in parts at the same time, one per core (much faster)
+                if (durUs >= 180_000_000L && Runtime.getRuntime().availableProcessors() >= 2) {
+                    val fast = try { fastLevels(uri, track, durUs, job) } catch (_: Throwable) { null }
+                    if (levelsJob != job) return@Thread
+                    if (fast != null) {
+                        val b64f = Base64.encodeToString(fast, Base64.NO_WRAP)
+                        sendJs("window.__mmLevels&&window.__mmLevels($job,{win:0.01,b64:${JSONObject.quote(b64f)}})")
+                        return@Thread
+                    }
+                }
                 val c = MediaCodec.createDecoderByType(fmt.getString(MediaFormat.KEY_MIME)!!)
                 codec = c
                 c.configure(fmt, null, null, 0)
@@ -1138,6 +1148,141 @@ class MYmusicNativeCutter(
         }.start()
         return true
     }
+
+    /**
+     * The same loudness map (one byte per 10 ms), read in parts at the same time on several cores.
+     * Each part starts 1 s early (the decoder needs a run-in) and reads 3 s past its end; the overlap is
+     * used to line each part up exactly with the one before (seeking in some MP3s is only approximate).
+     */
+    private fun fastLevels(uri: Uri, track: Int, durUs: Long, job: Int): ByteArray? {
+        val cores = Runtime.getRuntime().availableProcessors()
+        val parts = when { cores >= 8 -> 6; cores >= 6 -> 4; cores >= 4 -> 3; else -> 2 }.coerceAtMost(maxOf(2, (durUs / 60_000_000L).toInt()))
+        val W = 10_000L                                   // 10 ms
+        val partW = (durUs / parts / W).toInt()           // windows per part
+        val overW = 300                                   // 3 s overlap read past the end
+        val data = arrayOfNulls<FloatArray>(parts)        // per part: dB per window from its start (own timeline)
+        val done = java.util.concurrent.atomic.AtomicLong(0)
+        var lastPct = -1
+        val threads = (0 until parts).map { p ->
+            Thread {
+                try { data[p] = readLevelsPart(uri, track, p.toLong() * partW * W, if (p == parts - 1) -1L else (p + 1).toLong() * partW * W + overW * W, job, done) } catch (_: Throwable) {}
+            }.also { it.start() }
+        }
+        while (threads.any { it.isAlive }) {
+            Thread.sleep(150)
+            if (levelsJob != job) return null
+            val pct = (done.get() * 100 / maxOf(1L, durUs + (parts - 1) * overW * W)).toInt().coerceIn(0, 99)
+            if (pct != lastPct) { lastPct = pct; sendJs("window.__mmLevelsProgress&&window.__mmLevelsProgress($job,$pct)") }
+        }
+        threads.forEach { it.join() }
+        if (data.any { it == null }) return null
+        // line the parts up: find the shift (within ±2 s) at which part p matches the end of part p-1
+        val out = java.io.ByteArrayOutputStream((durUs / W).toInt() + 1000)
+        var prevTail: FloatArray? = null
+        for (p in 0 until parts) {
+            val d = data[p]!!
+            var shift = 0
+            val tail = prevTail
+            if (p > 0 && tail != null && tail.size >= 150) {
+                var best = 0.0; var bestL = 0
+                val m = tail.average(); var v = 0.0; for (x in tail) v += (x - m) * (x - m)
+                if (v / tail.size > 9.0) {                // only when the overlap has some ups and downs
+                    for (L in -200..200) {
+                        var s = 0.0; var a2 = 0.0; var b2 = 0.0; var n = 0
+                        for (i in tail.indices) { val j = i + L; if (j < 0 || j >= d.size) continue; val a = tail[i] - m; val b = d[j] - m; s += a * b; a2 += a * a; b2 += b * b; n++ }
+                        if (n > 100) { val c = s / Math.sqrt(a2 * b2 + 1e-9); if (c > best) { best = c; bestL = L } }
+                    }
+                    if (best > 0.8) shift = bestL
+                }
+            }
+            // part p starts a little late on its own timeline: the first moments come from the end of part p-1
+            if (shift < 0 && tail != null) for (i in 0 until minOf(-shift, tail.size)) out.write(tail[i].toInt().coerceIn(0, 255))
+            val from = maxOf(0, shift)
+            val until = if (p == parts - 1) d.size else minOf(d.size, partW + shift)
+            for (i in from until until) out.write(d[i].toInt().coerceIn(0, 255))
+            prevTail = if (p < parts - 1 && d.size > partW + shift) d.copyOfRange(partW + shift, minOf(d.size, partW + shift + overW)) else null
+        }
+        return out.toByteArray()
+    }
+
+    /** loudness (dB + 100) per 10 ms of [fromUs, toUs) (toUs < 0: to the end), on this part's own timeline */
+    private fun readLevelsPart(uri: Uri, track: Int, fromUs: Long, toUs: Long, job: Int, done: java.util.concurrent.atomic.AtomicLong): FloatArray {
+        val ex = MediaExtractor(); var codec: MediaCodec? = null
+        try {
+            if (uri.scheme == "file") ex.setDataSource(uri.path ?: "") else ex.setDataSource(context, uri, null)
+            ex.selectTrack(track)
+            val fmt = ex.getTrackFormat(track)
+            val runIn = if (fromUs > 0) 1_000_000L else 0L
+            if (fromUs > 0) ex.seekTo(fromUs - runIn, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+            var rate = if (fmt.containsKey(MediaFormat.KEY_SAMPLE_RATE)) fmt.getInteger(MediaFormat.KEY_SAMPLE_RATE) else 44100
+            var chans = if (fmt.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) fmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT) else 2
+            var isFloat = false
+            val c = MediaCodec.createDecoderByType(fmt.getString(MediaFormat.KEY_MIME)!!); codec = c
+            c.configure(fmt, null, null, 0); c.start()
+            val vals = FloatArrayList()
+            var winFrames = maxOf(1, rate / 100); var acc = 0.0; var accN = 0
+            var started = false; var firstUs = -1L; var skip = 0L     // frames of run-in still to drop
+            val info = MediaCodec.BufferInfo(); var inDone = false; var outDone = false
+            var shorts = ShortArray(0); var floats = FloatArray(0); var lastDone = 0L
+            while (levelsJob == job && !outDone) {
+                while (!inDone) {
+                    val ii = c.dequeueInputBuffer(0); if (ii < 0) break
+                    val ib = c.getInputBuffer(ii)!!
+                    val n = ex.readSampleData(ib, 0)
+                    if (n < 0 || (toUs >= 0 && ex.sampleTime > toUs + 200_000)) { c.queueInputBuffer(ii, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM); inDone = true }
+                    else { c.queueInputBuffer(ii, 0, n, ex.sampleTime, 0); ex.advance() }
+                }
+                var oi = c.dequeueOutputBuffer(info, 2000)
+                while (oi != MediaCodec.INFO_TRY_AGAIN_LATER) {
+                    if (oi == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                        val of = c.outputFormat
+                        if (of.containsKey(MediaFormat.KEY_SAMPLE_RATE)) rate = of.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                        if (of.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) chans = of.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+                        isFloat = of.containsKey("pcm-encoding") && of.getInteger("pcm-encoding") == 4
+                        winFrames = maxOf(1, rate / 100)
+                    } else if (oi >= 0) {
+                        val ob = c.getOutputBuffer(oi)
+                        if (ob != null && info.size > 0) {
+                            ob.position(info.offset); ob.limit(info.offset + info.size)
+                            val bb = ob.slice().order(java.nio.ByteOrder.nativeOrder())
+                            val ch = maxOf(1, chans)
+                            if (firstUs < 0) { firstUs = info.presentationTimeUs; skip = if (fromUs > 0) maxOf(0L, (fromUs - firstUs) * rate / 1_000_000L) else 0L }
+                            val total: Int
+                            if (isFloat) { val fb = bb.asFloatBuffer(); total = fb.remaining(); if (floats.size < total) floats = FloatArray(total); fb.get(floats, 0, total) }
+                            else { val sb = bb.asShortBuffer(); total = sb.remaining(); if (shorts.size < total) shorts = ShortArray(total); sb.get(shorts, 0, total) }
+                            val scale = if (isFloat) 1.0 / ch else 1.0 / (32768.0 * ch)
+                            var i = 0
+                            while (i + ch <= total) {
+                                if (skip > 0) { skip--; i += ch; continue }
+                                started = true
+                                var m = 0.0
+                                if (isFloat) for (k in 0 until ch) m += floats[i + k] else for (k in 0 until ch) m += shorts[i + k]
+                                val v = m * scale
+                                acc += v * v; accN++
+                                if (accN >= winFrames) { vals.add((dbByte(acc / accN)).toFloat()); acc = 0.0; accN = 0 }
+                                i += ch
+                            }
+                        }
+                        c.releaseOutputBuffer(oi, false)
+                        val now = maxOf(0L, info.presentationTimeUs - fromUs); done.addAndGet(now - lastDone); lastDone = now
+                        if ((info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) { outDone = true; break }
+                    }
+                    oi = c.dequeueOutputBuffer(info, 0)
+                }
+            }
+            if (levelsJob != job) throw IllegalStateException("stopped")
+            val wins = if (toUs >= 0) ((toUs - fromUs) / 10_000L).toInt() else Int.MAX_VALUE
+            return vals.toArray(minOf(wins, vals.size))
+        } finally {
+            try { codec?.stop() } catch (_: Exception) {}
+            try { codec?.release() } catch (_: Exception) {}
+            try { ex.release() } catch (_: Exception) {}
+        }
+    }
+
+    private class FloatArrayList { var a = FloatArray(1 shl 14); var size = 0
+        fun add(v: Float) { if (size == a.size) a = a.copyOf(a.size * 2); a[size++] = v }
+        fun toArray(n: Int) = a.copyOf(n) }
 
     private fun dbByte(meanSquare: Double): Int {
         val db = 10 * Math.log10(meanSquare + 1e-12)

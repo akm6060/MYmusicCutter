@@ -285,6 +285,21 @@ try:
 except Exception as ex:
     say("extras test error", repr(ex))
 
+# fast song finder (several cores): cassette (raw AAC) and a 7.6-minute VBR MP3 without a seek table
+for name, typ, expect in (("cassette.aac", "audio/aac", "songs at 0 / 129 / 258"), ("vbr3.mp3", "audio/mpeg", "s0 e150 s155 e305 s310 e460")):
+    try:
+        adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "file:///sdcard/Download/" + name, "-t", typ, "-n", "com.mymusic.cutter/.MainActivity")
+        time.sleep(8)
+        t0 = time.time(); js("document.getElementById('findSongs').click();document.getElementById('spFind').click();'ok'")
+        st = ""
+        for k in range(120):
+            time.sleep(0.5); st = js("document.getElementById('spStatus').textContent")
+            if st and ("Found" in st or "No songs" in st or "Could not" in st): break
+        say("fast finder", name, "in s", round(time.time() - t0, 1), st, "marks", js("JSON.stringify(window.__mmMarks())"), "| expected", expect)
+        js("document.getElementById('spClose').click();'ok'")
+    except Exception as ex:
+        say("fast finder error", repr(ex))
+
 # new formats: Opus sound and WebM video opened with "Open with"
 try:
     for f, t in (("tone.opus", "application/octet-stream"), ("clip.webm", "video/webm")):
