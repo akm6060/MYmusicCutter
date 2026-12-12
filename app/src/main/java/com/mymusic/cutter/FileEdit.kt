@@ -103,7 +103,8 @@ class FileEdit(private val activity: MainActivity, private val webView: WebView)
                 }
                 val n = activity.contentResolver.update(target, ContentValues().apply { put(MediaStore.MediaColumns.DISPLAY_NAME, p.newName) }, null, null)
                 val newKey = if (file != null) Uri.fromFile(File(file.parentFile, p.newName)).toString() else target.toString()
-                reply(p.job, out.put("ok", n > 0).put("key", newKey).put("name", p.newName)); return
+                val moved = file != null && !file.exists() && File(file.parentFile, p.newName).exists()
+                reply(p.job, out.put("ok", n > 0 || moved).put("key", newKey).put("name", p.newName)); return
             } catch (se: SecurityException) {
                 if (afterAllow) throw se
                 // ask Android for permission to change this one file (its own "Allow" box)
