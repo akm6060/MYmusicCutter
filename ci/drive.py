@@ -21,6 +21,27 @@ def shot(name):
     say("shot", name)
 
 pid = adb("shell", "pidof", "com.mymusic.cutter").strip()
+# ---- early: full file manager operations (run first, the emulator sometimes stops later)
+try:
+    # full file manager (All files access): rename, recycle bin, restore, copy
+    adb("shell", "appops", "set", "com.mymusic.cutter", "MANAGE_EXTERNAL_STORAGE", "allow"); time.sleep(1)
+    adb("push", "/tmp/vbr3.mp3", "/sdcard/Music/fm test.mp3")
+    js("window.__od={};window.__opsDone0=window.__opsDone;window.__opsDone=function(j,r){window.__od[j]=r;window.__opsDone0&&window.__opsDone0(j,r)};'ok'")
+    say("ops hasAll", js("MYmusicOps.hasAll()"))
+    js("MYmusicOps.rename('/storage/emulated/0/Music/fm test.mp3','fm renamed.mp3',801);'ok'"); time.sleep(2)
+    say("ops rename", js("JSON.stringify(window.__od[801])"), adb("shell", "ls", "/sdcard/Music/").replace("\n", " "))
+    js("MYmusicOps.trash(JSON.stringify(['/storage/emulated/0/Music/fm renamed.mp3']),802);'ok'"); time.sleep(2)
+    say("ops trash", js("JSON.stringify(window.__od[802])"), adb("shell", "ls", "/sdcard/Music/").replace("\n", " "))
+    js("MYmusicOps.binList(803);'ok'"); time.sleep(2); bl = js("JSON.stringify(window.__od[803])"); say("ops bin", bl[:300])
+    js("var it=(window.__od[803].items||[]);MYmusicOps.binAction(JSON.stringify(it.map(function(x){return x.id})),true,804);'ok'"); time.sleep(2)
+    say("ops restore", js("JSON.stringify(window.__od[804])"), adb("shell", "ls", "/sdcard/Music/").replace("\n", " "))
+    js("MYmusicOps.paste(JSON.stringify(['/storage/emulated/0/Music/fm renamed.mp3']),'/storage/emulated/0/Download',false,805);'ok'"); time.sleep(4)
+    say("ops copy", js("JSON.stringify(window.__od[805])"), "fm renamed.mp3" in adb("shell", "ls", "/sdcard/Download/"))
+    js("window.__opsDone=window.__opsDone0;'ok'")
+except Exception as ex:
+    say("ops test error", repr(ex))
+
+
 say("pid", pid)
 adb("forward", "tcp:9222", f"localabstract:webview_devtools_remote_{pid}")
 pages = json.load(urllib.request.urlopen("http://127.0.0.1:9222/json"))
@@ -202,26 +223,6 @@ for k in range(30):
     if n and ("Saved" in n or "failed" in n): break
 say("fallback note", n)
 say("fallback files", adb("shell", "ls -l '/sdcard/Download/Media Center/'*/*album*'/'"))
-
-# ---- early: full file manager operations (run first, the emulator sometimes stops later)
-try:
-    # full file manager (All files access): rename, recycle bin, restore, copy
-    adb("shell", "appops", "set", "com.mymusic.cutter", "MANAGE_EXTERNAL_STORAGE", "allow"); time.sleep(1)
-    adb("push", "/tmp/vbr3.mp3", "/sdcard/Music/fm test.mp3")
-    js("window.__od={};window.__opsDone0=window.__opsDone;window.__opsDone=function(j,r){window.__od[j]=r;window.__opsDone0&&window.__opsDone0(j,r)};'ok'")
-    say("ops hasAll", js("MYmusicOps.hasAll()"))
-    js("MYmusicOps.rename('/storage/emulated/0/Music/fm test.mp3','fm renamed.mp3',801);'ok'"); time.sleep(2)
-    say("ops rename", js("JSON.stringify(window.__od[801])"), adb("shell", "ls", "/sdcard/Music/").replace("\n", " "))
-    js("MYmusicOps.trash(JSON.stringify(['/storage/emulated/0/Music/fm renamed.mp3']),802);'ok'"); time.sleep(2)
-    say("ops trash", js("JSON.stringify(window.__od[802])"), adb("shell", "ls", "/sdcard/Music/").replace("\n", " "))
-    js("MYmusicOps.binList(803);'ok'"); time.sleep(2); bl = js("JSON.stringify(window.__od[803])"); say("ops bin", bl[:300])
-    js("var it=(window.__od[803].items||[]);MYmusicOps.binAction(JSON.stringify(it.map(function(x){return x.id})),true,804);'ok'"); time.sleep(2)
-    say("ops restore", js("JSON.stringify(window.__od[804])"), adb("shell", "ls", "/sdcard/Music/").replace("\n", " "))
-    js("MYmusicOps.paste(JSON.stringify(['/storage/emulated/0/Music/fm renamed.mp3']),'/storage/emulated/0/Download',false,805);'ok'"); time.sleep(4)
-    say("ops copy", js("JSON.stringify(window.__od[805])"), "fm renamed.mp3" in adb("shell", "ls", "/sdcard/Download/"))
-    js("window.__opsDone=window.__opsDone0;'ok'")
-except Exception as ex:
-    say("ops test error", repr(ex))
 
 # ---- downloads named ".mp3" that are really M4A (AAC) or WebM (Opus)
 for name in ["ytm4a.mp3", "ytwebm.mp3"]:
