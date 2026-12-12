@@ -1699,6 +1699,10 @@ html.light .mled{background:#fff;color:#1b1838;border-color:#c9cde6}html.light .
 html.light .fm-binp{background:var(--hl0,#f4f5fb)}
 .fm-binp[hidden],.fm-need[hidden]{display:none!important}
 .fm-binp .fm-list{flex:1;overflow:auto}
+.ml-ren{width:100%;font:600 15px system-ui,sans-serif;padding:4px 6px;border-radius:6px;border:1px solid #4d8bff;background:#0f1124;color:#fff}
+.ml-del{flex:none;min-width:40px;border-radius:8px;border:1px solid #d33;background:#b3261e;color:#fff;font-size:18px}
+.fm-menu button{text-align:left;padding:10px 12px;border-radius:9px;border:1px solid #3d4566;background:#232745;color:inherit;font:600 15px system-ui,sans-serif}
+html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
 </style>
 
 <button type="button" class="video-launch" id="videoLaunch" aria-label="Add audio or video folder" title="Add audio or video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H10l2 2h6.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M12 10v6M9 13h6"/></svg></button>
@@ -3214,7 +3218,52 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     host.addEventListener('contextmenu',function(e){if(e.target.closest(sel))e.preventDefault()});
     host.addEventListener('click',function(e){var b=e.target.closest(sel);if(b&&b.__lpUsed){b.__lpUsed=false;e.stopPropagation();e.preventDefault()}},true);
   }
-  longPress(el('mlItems'),'.ml-name',function(b){askRename(+b.closest('.ml-item').dataset.i)},function(b){askDelete(+b.closest('.ml-item').dataset.i)});
+  // playlist: short tap plays. Hold 0.3 s: the name turns into a text box (extension hidden) - type and press Enter, the
+  // file is renamed at once. Hold 0.3 s again: a 🗑 button appears - one tap moves the file to the recycle bin.
+  function hold300(host,sel,fn){var tm=null,it=null,x0=0,y0=0,touch=false;
+    function st(t,x,y){var b=t.closest(sel);if(!b)return;it=b;x0=x;y0=y;clearTimeout(tm);tm=setTimeout(function(){if(it){it.__lpUsed=true;try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}fn(it)}},300)}
+    function mv(x,y){if(it&&(Math.abs(x-x0)>14||Math.abs(y-y0)>14)){clearTimeout(tm);it=null}}
+    function en(){clearTimeout(tm);it=null}
+    host.addEventListener('touchstart',function(e){touch=true;var t=e.touches[0];st(e.target,t.clientX,t.clientY)},{passive:true});
+    host.addEventListener('touchmove',function(e){var t=e.touches[0];mv(t.clientX,t.clientY)},{passive:true});
+    host.addEventListener('touchend',en);host.addEventListener('touchcancel',en);
+    host.addEventListener('mousedown',function(e){if(!touch)st(e.target,e.clientX,e.clientY)});host.addEventListener('mouseup',function(){if(!touch)en()});
+    host.addEventListener('contextmenu',function(e){if(e.target.closest(sel))e.preventDefault()});
+    host.addEventListener('click',function(e){var b=e.target.closest(sel);if(b&&b.__lpUsed){b.__lpUsed=false;e.stopPropagation();e.preventDefault()}},true);
+  }
+  window.__mmHold300=hold300;
+  function plRenameFile(x,full,cb){
+    var OP=window.MYmusicOps,m=/^file:\/\/(\/.*)$/.exec(x.key||''),path=m?decodeURIComponent(m[1]):null,full2=false;try{full2=!!(OP&&OP.hasAll())}catch(e){}
+    if(path&&full2){var prev=window.__opsDone,j=++editJob;window.__opsDone=function(job,r){if(job!==800000+j){prev&&prev(job,r);return}window.__opsDone=prev;
+        if(r.ok)cb(fileUri(r.path),r.name||full);else toast('Could not rename: '+(r.error||''))};
+      try{OP.rename(path,full,800000+j)}catch(e){window.__opsDone=prev;toast('Could not rename.')}return}
+    if(!isStored(x)||!EDIT){cb(x.key,full);return}
+    var j2=++editJob;editWait[j2]=function(r){if(r.ok)cb(r.key||x.key,r.name||full);else toast(r.cancelled?'Not renamed.':'Could not rename: '+(r.error||'not allowed'))};
+    try{EDIT.rename(x.key,full,j2)}catch(e){delete editWait[j2];toast('Could not rename.')}
+  }
+  function plTrash(x,done){
+    var OP=window.MYmusicOps,m=/^file:\/\/(\/.*)$/.exec(x.key||''),path=m?decodeURIComponent(m[1]):null,full2=false;try{full2=!!(OP&&OP.hasAll())}catch(e){}
+    if(path&&full2){var prev=window.__opsDone,j=++editJob;window.__opsDone=function(job,r){if(job!==810000+j){prev&&prev(job,r);return}window.__opsDone=prev;
+        if(r.done&&r.done.length){toast('🗑 Moved to the recycle bin');done()}else toast('Could not delete: '+((r.failed&&r.failed[0])||r.error||''))};
+      try{OP.trash(JSON.stringify([path]),810000+j)}catch(e){window.__opsDone=prev}return}
+    if(!isStored(x)||!EDIT){done();return}
+    var j2=++editJob;editWait[j2]=function(r){if(r.ok){toast('🗑 Deleted');done()}else if(!r.cancelled)toast('Could not delete: '+(r.error||''))};
+    try{EDIT.delete(x.key,j2)}catch(e){delete editWait[j2]}
+  }
+  hold300(el('mlItems'),'.ml-name',function(b){
+    var row=b.closest('.ml-item'),i=+row.dataset.i,x=list[i];if(!x)return;
+    if(row.classList.contains('editing')){ // second hold: delete button
+      if(row.querySelector('.ml-del'))return;var d=document.createElement('button');d.type='button';d.className='ml-del';d.textContent='🗑';
+      d.onclick=function(e){e.stopPropagation();plTrash(x,function(){var k=list.indexOf(x);if(k<0)return;if(k===current){try{activeMedia&&activeMedia.pause()}catch(e){}current=-1}else if(current>k)current--;list.splice(k,1);saveList();renderList()})};
+      row.insertBefore(d,b.nextSibling);return}
+    row.classList.add('editing');var pe=splitExt(x.name),inp=document.createElement('input');inp.type='text';inp.className='ml-ren';inp.value=pe[0];inp.spellcheck=false;
+    b.querySelector('b').hidden=true;b.insertBefore(inp,b.firstChild);setTimeout(function(){inp.focus();inp.select()},30);
+    inp.addEventListener('click',function(e){e.stopPropagation()});
+    var doneEdit=false;function finish(save){if(doneEdit)return;doneEdit=true;var nn=inp.value.trim().replace(/[\\/:*?"<>|]/g,'');
+      if(!save||!nn||nn===pe[0]){renderList();return}var full=nn+pe[1];
+      plRenameFile(x,full,function(nk,nm){var old=x.key;list.forEach(function(y){if(y===x||(old&&y.key===old)){y.key=nk;y.name=nm;if(y.uri===old)y.uri=nk;if(y.orig===old)y.orig=nk}});saveList();renderList();toast('✓ '+nm)})}
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();finish(true)}else if(e.key==='Escape')finish(false)});
+  });
   var EDIT=window.MYmusicEdit,editJob=0,editWait={};
   window.__mmEditDone=function(job,r){var f=editWait[job];delete editWait[job];if(f)f(r||{})};
   function isStored(x){return x&&x.key&&!/^blob:|^https?:/.test(x.key)}
@@ -3515,10 +3564,10 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     if(!arr.length)return;
     if(!hasAll()){var media=arr.filter(function(x){return !x.dir});if(!media.length){fmNeedShow(true);return}
       window.__mmDeleteStored(media.map(function(x){return {key:fileUri(x.path),name:x.name}}),function(gone){if(gone.length){window.__mmListDeleted(gone);fmGo(fm.path)}});return}
-    window.__mmConfirm('Move to the recycle bin?',arr.map(function(x){return x.name}),'Yes, delete '+(arr.length>1?'these '+arr.length+' items':'this item')+' (you can restore it from ♻ Bin)','Delete',function(){
+    (function(){
       ops('trash',[JSON.stringify(arr.map(function(x){return x.path}))],function(r){
         var done=r.done||[];if(done.length)window.__mmListDeleted(done.map(fileUri));
-        window.__mmToast(done.length?'🗑 '+done.length+' moved to the recycle bin'+(r.failed&&r.failed.length?' · '+r.failed.length+' failed':''):'Could not delete: '+((r.failed&&r.failed[0])||r.error||''));fmGo(fm.path)})});
+        window.__mmToast(done.length?'🗑 '+done.length+' moved to the recycle bin'+(r.failed&&r.failed.length?' · '+r.failed.length+' failed':''):'Could not delete: '+((r.failed&&r.failed[0])||r.error||''));fmGo(fm.path)})})();
   }
   function fmClipSet(move){var a=selArr();if(!a.length)return;fmClip={paths:a.map(function(x){return x.path}),move:move};el('fmPaste').hidden=false;el('fmPaste').textContent='📋 '+(move?'Move':'Paste')+' '+a.length;window.__mmToast((move?'Move':'Copy')+' '+a.length+': open the target folder and tap 📋');fm.sel={};fmRender()}
   el('fmCopy').addEventListener('click',function(){fmClipSet(false)});el('fmCut').addEventListener('click',function(){fmClipSet(true)});
@@ -3531,7 +3580,17 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   try{fm.all=localStorage.getItem('mmFmAll')==='1'}catch(e){}
   el('fmAllFiles').checked=!!fm.all;try{FB&&FB.setShowAll&&FB.setShowAll(!!fm.all)}catch(e){}
   el('fmAllFiles').addEventListener('change',function(){fm.all=el('fmAllFiles').checked;try{localStorage.setItem('mmFmAll',fm.all?'1':'0')}catch(e){}try{FB.setShowAll(fm.all)}catch(e){}fmGo(fm.path)});
-  window.__mmLongPress(el('fmList'),'.fm-open',function(b){var r=b.closest('.fm-item');if(r&&r._x)fmRename(r._x)},function(b){var r=b.closest('.fm-item');if(r&&r._x)fmDelete([r._x])});
+  function fmMenu(x){var o=document.createElement('div');o.className='mled-ov';
+    o.innerHTML='<div class="mled fm-menu"><b></b><button data-a="cut">✂ Cut</button><button data-a="copy">⧉ Copy</button><button data-a="del">🗑 Delete</button><button data-a="ren">✎ Rename</button>'+(x.dir?'<button data-a="add">＋ Add folder to playlist</button>':(x.kind!=='file'?'<button data-a="play">▶ Play</button><button data-a="add">＋ Add to playlist</button>':''))+'<button data-a="info">ⓘ Properties</button></div>';
+    o.querySelector('b').textContent=x.name;document.body.appendChild(o);var t0=Date.now();
+    o.addEventListener('click',function(e){if(Date.now()-t0<350)return;var a=e.target.closest('button');if(e.target===o){o.remove();return}if(!a)return;o.remove();var act=a.dataset.a;
+      if(act==='cut'||act==='copy'){fm.sel={};fm.sel[x.path]=x;fmClipSet(act==='cut')}
+      else if(act==='del')fmDelete([x]);else if(act==='ren')fmRename(x);
+      else if(act==='add')fmAddPaths([x.path],x.name);
+      else if(act==='play'){var i=upsert({orig:fileUri(x.path),uri:fileUri(x.path),name:x.name,type:x.kind+'/file',size:x.size});saveList();fmClose();playItem(i)}
+      else if(act==='info')window.__mmToast(x.name+(x.dir?' · folder':' · '+(x.size>=1048576?(x.size/1048576).toFixed(1)+' MB':Math.round((x.size||0)/1024)+' KB'))+' · '+new Date(x.mtime||0).toLocaleString())});
+  }
+  window.__mmHold300(el('fmList'),'.fm-open',function(b){var r=b.closest('.fm-item');if(r&&r._x)fmMenu(r._x)});
   // recycle bin
   var binItems=[],binSel={};
   function binOpen(){el('fmBinP').hidden=false;binSel={};el('fmBinList').innerHTML='<div class="fm-msg">Reading…</div>';ops('binList',[],function(r){binItems=(r.items||[]).sort(function(a,b){return b.time-a.time});binRender()})}

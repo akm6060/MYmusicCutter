@@ -374,12 +374,10 @@ try:
     js("window.__ed=null;MYmusicEdit.delete('file:///sdcard/Music/renamed ok.mp3',901);'ok'")
     time.sleep(2); r2 = js("JSON.stringify(window.__ed)"); box = "" if r2 and r2 != "null" else tap_allow(); time.sleep(3)
     say("delete result", js("JSON.stringify(window.__ed)"), "| allow box:", box, "| files:", adb("shell", "ls", "/sdcard/Music/").replace("\n", " "))
-    # long press on a playlist row opens the rename box with the name selected and no extension
-    say("long press", js("""(function(){var b=document.querySelector('#mlItems .ml-name');if(!b)return 'no rows';var o={bubbles:true,clientX:5,clientY:5};
-      b.dispatchEvent(new MouseEvent('mousedown',o));return 'down'})()"""))
-    time.sleep(1.0)
-    say("rename box", js("""(function(){var b=document.querySelector('#mlItems .ml-name');b.dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));
-      var i=document.querySelector('.mled-in');var v=i?i.value+' | selected:'+(i.selectionEnd-i.selectionStart):'no box';var o=document.querySelector('.mled-ov');o&&o.remove();return v})()"""))
+    # hold 0.3 s on a playlist name: a text box (no extension); Enter renames the file at once
+    say("hold", js("""(function(){var b=document.querySelector('#mlItems .ml-name');if(!b)return 'no rows';b.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,clientX:5,clientY:5}));return 'down'})()"""))
+    time.sleep(0.6)
+    say("rename box", js("""(function(){document.querySelector('#mlItems .ml-name').dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));var i=document.querySelector('.ml-ren');return i?i.value:'no box'})()"""))
 except Exception as ex:
     say("playlist edit test error", repr(ex))
 
