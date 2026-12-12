@@ -1,0 +1,537 @@
+12:19:31
+Tasks: 309 total,   2 running, 307 sleeping,   0 stopped,   0 zombie
+  Mem:  4016092K total,  3011268K used,  1004824K free,   246864K buffers
+ Swap:  3012064K total,    91392K used,  2920672K free,  1625352K cached
+400%cpu  67%user   0%nice 133%sys   7%idle   0%iow   0%irq   0%sirq 207%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2567 u0_a141      10 -10  30G 245M 149M S  107   6.2   0:20.89 com.mymusic.cutter
+ 2878 shell        20   0  11G  37M  32M S 44.4   0.9   0:00.07 screencap -p
+  391 system       -3  -8  11G  29M  15M S 40.7   0.7   0:05.93 android.hardware.graphics.composer3-service.ranchu
+  364 media        20   0  11G  30M  17M S 11.1   0.7   0:02.15 android.hardware.media.c2@1.0-service-goldfish
+ 2882 shell        20   0  10G 5.0M 4.1M R  3.7   0.1   0:00.01 top -b -n 1
+ 2606 u0_i9000     10 -10 231G 183M 121M S  3.7   4.6   0:00.49 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  467 mediacodec   20   0  11G  36M  23M S  3.7   0.9   0:00.98 media.swcodec oid.media.swcodec/bin/mediaswcodec
+  415 system       -3  -8  11G  39M  25M S  3.7   1.0   0:09.45 surfaceflinger
+  407 audioserver  20   0  10G  27M  23M S  3.7   0.6   0:00.27 audioserver
+MemTotal:        4016092 kB
+MemFree:         1004824 kB
+MemAvailable:    2557620 kB
+Buffers:          246864 kB
+12:19:47
+Tasks: 307 total,   1 running, 306 sleeping,   0 stopped,   0 zombie
+  Mem:  4016092K total,  2996692K used,  1019400K free,   246912K buffers
+ Swap:  3012064K total,    93952K used,  2918112K free,  1640520K cached
+400%cpu  19%user   0%nice 169%sys   8%idle   0%iow   0%irq   4%sirq 200%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2567 u0_a141      10 -10  30G 247M 150M S  157   6.3   0:42.08 com.mymusic.cutter
+  391 system       -3  -8  11G  29M  15M S 42.3   0.7   0:10.02 android.hardware.graphics.composer3-service.ranchu
+  364 media        20   0  11G  30M  17M S 11.5   0.7   0:03.91 android.hardware.media.c2@1.0-service-goldfish
+ 2902 shell        20   0  10G 5.0M 4.2M R  3.8   0.1   0:00.01 top -b -n 1
+  464 wifi         20   0  10G 7.4M 6.1M S  3.8   0.1   0:00.02 wificond
+  415 system       -3  -8  11G  40M  25M S  3.8   1.0   0:09.65 surfaceflinger
+ 2903 shell        20   0  10G 3.5M 2.9M S  0.0   0.0   0:00.00 head -14
+ 2900 shell        20   0  10G 3.3M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 2652 u0_a103      20   0  29G 130M  85M S  0.0   3.3   0:00.05 com.android.webview:webview_apk
+MemTotal:        4016092 kB
+MemFree:         1018396 kB
+MemAvailable:    2586216 kB
+Buffers:          246916 kB
+12:20:03
+Tasks: 307 total,   4 running, 303 sleeping,   0 stopped,   0 zombie
+  Mem:  4016092K total,  3024804K used,   991288K free,   246940K buffers
+ Swap:  3012064K total,    93952K used,  2918112K free,  1640708K cached
+400%cpu  15%user   0%nice  89%sys 133%idle   0%iow   0%irq   0%sirq 163%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2567 u0_a141      10 -10  30G 250M 150M R 51.8   6.3   0:55.78 com.mymusic.cutter
+  391 system       -3  -8  11G  29M  15M S 25.9   0.7   0:13.92 android.hardware.graphics.composer3-service.ranchu
+  415 system       -3  -8  11G  40M  25M S  7.4   1.0   0:10.33 surfaceflinger
+ 2956 shell        20   0  10G 5.0M 4.2M R  3.7   0.1   0:00.01 top -b -n 1
+  407 audioserver  20   0  10G  27M  23M S  3.7   0.6   0:00.47 audioserver
+  354 audioserver  20   0  10G  14M  12M S  3.7   0.3   0:00.30 android.hardware.audio.service
+ 2957 shell        20   0  10G 3.5M 2.9M S  0.0   0.0   0:00.00 head -14
+ 2954 shell        20   0  10G 3.3M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 2652 u0_a103      20   0  29G 130M  85M S  0.0   3.3   0:00.05 com.android.webview:webview_apk
+MemTotal:        4016092 kB
+MemFree:         1016964 kB
+MemAvailable:    2584900 kB
+Buffers:          246940 kB
+12:20:18
+Tasks: 307 total,   1 running, 306 sleeping,   0 stopped,   0 zombie
+  Mem:  4016092K total,  3002148K used,  1013944K free,   246956K buffers
+ Swap:  3012064K total,    93952K used,  2918112K free,  1640528K cached
+400%cpu   4%user   0%nice  38%sys 315%idle   0%iow   0%irq   0%sirq  42%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  364 media        20   0  11G  30M  17M S 34.6   0.7   0:08.55 android.hardware.media.c2@1.0-service-goldfish
+ 2567 u0_a141      10 -10  30G 251M 150M S  7.6   6.3   0:57.41 com.mymusic.cutter
+ 2606 u0_i9000     10 -10 231G 192M 125M S  3.8   4.8   0:01.81 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+ 2559 shell        20   0  10G 3.7M 3.1M S  3.8   0.0   0:00.03 logcat -v time
+  451 logd         30  10  10G 4.1M 3.3M S  3.8   0.1   0:02.65 logcat -f /dev/hvc1 *:V
+   68 root         20   0    0    0    0 I  3.8   0.0   0:00.33 [kworker/1:2-virtio_vsock]
+ 2995 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 head -14
+ 2994 shell        20   0  10G 5.1M 4.3M R  0.0   0.1   0:00.01 top -b -n 1
+ 2992 shell        20   0  10G 3.4M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+MemTotal:        4016092 kB
+MemFree:         1011676 kB
+MemAvailable:    2579716 kB
+Buffers:          246956 kB
+12:20:33
+Tasks: 307 total,   4 running, 303 sleeping,   0 stopped,   0 zombie
+  Mem:  4016092K total,  2994596K used,  1021496K free,   246988K buffers
+ Swap:  3012064K total,    93952K used,  2918112K free,  1641004K cached
+400%cpu  26%user   4%nice 126%sys  44%idle   0%iow   0%irq   0%sirq 200%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2567 u0_a141      10 -10  30G 254M 152M S 51.8   6.4   1:01.16 com.mymusic.cutter
+  391 system       -3  -8  11G  29M  15M S 25.9   0.7   0:15.51 android.hardware.graphics.composer3-service.ranchu
+  870 u0_a117      20   0  14G 231M 129M R 22.2   5.8   0:08.01 com.android.systemui
+  415 system       -3  -8  11G  40M  25M S 18.5   1.0   0:11.03 surfaceflinger
+  362 system       16  -4  10G  15M  10M R 18.5   0.3   0:01.65 android.hardware.graphics.allocator@3.0-service.ranchu
+ 2606 u0_i9000     10 -10 231G 194M 125M S 11.1   4.9   0:02.43 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  534 system       18  -2  15G 356M 237M S  7.4   9.0   0:12.10 system_server
+ 3050 shell        20   0  10G 5.0M 4.2M R  3.7   0.1   0:00.01 top -b -n 1
+ 2205 root         20   0    0    0    0 I  3.7   0.0   0:00.09 [kworker/0:4-events]
+MemTotal:        4016092 kB
+MemFree:         1020488 kB
+MemAvailable:    2588664 kB
+Buffers:          246988 kB
+12:20:49
+Tasks: 307 total,   1 running, 306 sleeping,   0 stopped,   0 zombie
+  Mem:  4016092K total,  2974292K used,  1041800K free,   247004K buffers
+ Swap:  3012064K total,    93952K used,  2918112K free,  1641308K cached
+400%cpu  11%user   0%nice  74%sys 222%idle   0%iow   0%irq   0%sirq  93%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  364 media        20   0  11G  31M  17M S 66.6   0.7   0:24.52 android.hardware.media.c2@1.0-service-goldfish
+ 2567 u0_a141      10 -10  30G 256M 152M S 18.5   6.5   1:06.24 com.mymusic.cutter
+ 3096 shell        20   0  10G 5.1M 4.3M R  3.7   0.1   0:00.01 top -b -n 1
+  407 audioserver  20   0  10G  27M  23M S  3.7   0.6   0:00.75 audioserver
+   68 root         20   0    0    0    0 I  3.7   0.0   0:00.65 [kworker/1:2-virtio_vsock]
+   66 root         20   0    0    0    0 I  3.7   0.0   0:00.89 [kworker/u8:2-phy1]
+ 3097 shell        20   0  10G 3.6M 3.0M S  0.0   0.0   0:00.00 head -14
+ 3094 shell        20   0  10G 3.4M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 2652 u0_a103      20   0  29G 130M  85M S  0.0   3.3   0:00.05 com.android.webview:webview_apk
+MemTotal:        4016092 kB
+MemFree:         1041296 kB
+MemAvailable:    2609496 kB
+Buffers:          247004 kB
+12:21:04
+Tasks: 307 total,   2 running, 305 sleeping,   0 stopped,   0 zombie
+  Mem:  4016092K total,  2971004K used,  1045088K free,   247012K buffers
+ Swap:  3012064K total,    93184K used,  2918880K free,  1641788K cached
+400%cpu  19%user   0%nice  88%sys 192%idle   0%iow   0%irq   4%sirq  96%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  364 media        20   0  11G  31M  17M S 76.9   0.7   0:33.25 android.hardware.media.c2@1.0-service-goldfish
+ 2567 u0_a141      10 -10  30G 258M 152M S 19.2   6.5   1:11.09 com.mymusic.cutter
+ 2606 u0_i9000     10 -10 231G 190M 125M S  3.8   4.8   0:03.75 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  368 system       20   0  10G 6.9M 5.9M S  3.8   0.1   0:00.94 android.hardware.sensors-service.multihal
+   46 root         20   0    0    0    0 R  3.8   0.0   0:00.29 [kworker/2:1+virtio_vsock]
+ 3150 shell        20   0  10G 3.6M 2.9M S  0.0   0.0   0:00.00 head -14
+ 3149 shell        20   0  10G 4.9M 4.1M R  0.0   0.1   0:00.01 top -b -n 1
+ 3147 shell        20   0  10G 3.4M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 2652 u0_a103      20   0  29G 130M  85M S  0.0   3.3   0:00.05 com.android.webview:webview_apk
+MemTotal:        4016092 kB
+MemFree:         1043828 kB
+MemAvailable:    2612044 kB
+Buffers:          247012 kB
+12:21:20
+Tasks: 307 total,   3 running, 304 sleeping,   0 stopped,   0 zombie
+  Mem:  4016092K total,  2962732K used,  1053360K free,   247092K buffers
+ Swap:  3012064K total,    92928K used,  2919136K free,  1641996K cached
+400%cpu  15%user   0%nice 163%sys  19%idle   0%iow   0%irq   4%sirq 200%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2567 u0_a141      10 -10  30G 260M 153M S  129   6.6   1:17.63 com.mymusic.cutter
+  391 system       -3  -8  11G  29M  15M S 37.0   0.7   0:19.47 android.hardware.graphics.composer3-service.ranchu
+  364 media        20   0  11G  31M  17M S  7.4   0.7   0:34.44 android.hardware.media.c2@1.0-service-goldfish
+   66 root         20   0    0    0    0 I  7.4   0.0   0:01.02 [kworker/u8:2-phy1]
+ 3175 shell        20   0  10G 5.0M 4.2M R  3.7   0.1   0:00.01 top -b -n 1
+  467 mediacodec   20   0  11G  36M  23M S  3.7   0.9   0:01.58 media.swcodec oid.media.swcodec/bin/mediaswcodec
+  354 audioserver  20   0  10G  15M  13M S  3.7   0.3   0:00.41 android.hardware.audio.service
+ 3176 shell        20   0  10G 3.6M 2.9M S  0.0   0.0   0:00.00 head -14
+ 3173 shell        20   0  10G 3.4M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+MemTotal:        4016092 kB
+MemFree:         1053360 kB
+MemAvailable:    2621684 kB
+Buffers:          247092 kB
+12:21:35
+Tasks: 307 total,   1 running, 306 sleeping,   0 stopped,   0 zombie
+  Mem:  4016092K total,  2970688K used,  1045404K free,   247148K buffers
+ Swap:  3012064K total,    92928K used,  2919136K free,  1653952K cached
+400%cpu  23%user   0%nice 127%sys  31%idle   0%iow   0%irq   0%sirq 219%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2567 u0_a141      10 -10  30G 262M 154M S  142   6.6   1:37.02 com.mymusic.cutter
+  391 system       -3  -8  11G  29M  15M S 15.3   0.7   0:23.09 android.hardware.graphics.composer3-service.ranchu
+  364 media        20   0  11G  31M  17M S 15.3   0.7   0:36.21 android.hardware.media.c2@1.0-service-goldfish
+ 3186 shell        20   0  10G 5.0M 4.2M R 11.5   0.1   0:00.01 top -b -n 1
+ 2606 u0_i9000     10 -10 231G 191M 126M S 11.5   4.8   0:04.59 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  467 mediacodec   20   0  11G  37M  24M S  3.8   0.9   0:01.81 media.swcodec oid.media.swcodec/bin/mediaswcodec
+  368 system       20   0  10G 6.9M 5.9M S  3.8   0.1   0:01.16 android.hardware.sensors-service.multihal
+   67 root         20   0    0    0    0 I  3.8   0.0   0:01.33 [kworker/3:1-events]
+ 3187 shell        20   0  10G 3.6M 2.9M S  0.0   0.0   0:00.00 head -14
+MemTotal:        4016092 kB
+MemFree:         1044144 kB
+MemAvailable:    2624268 kB
+Buffers:          247148 kB
+12:21:50
+Tasks: 307 total,   1 running, 306 sleeping,   0 stopped,   0 zombie
+  Mem:  4016092K total,  2990064K used,  1026028K free,   247216K buffers
+ Swap:  3012064K total,    92928K used,  2919136K free,  1644676K cached
+400%cpu  33%user   0%nice 115%sys  56%idle   0%iow   0%irq   0%sirq 196%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2567 u0_a141      10 -10  30G 254M 154M S 96.2   6.4   1:54.56 com.mymusic.cutter
+  391 system       -3  -8  11G  29M  15M S 22.2   0.7   0:26.27 android.hardware.graphics.composer3-service.ranchu
+  467 mediacodec   20   0  11G  38M  24M S 11.1   0.9   0:02.73 media.swcodec oid.media.swcodec/bin/mediaswcodec
+ 2606 u0_i9000     10 -10 231G 194M 126M S  7.4   4.9   0:05.39 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+ 3230 shell        20   0  10G 4.9M 4.1M R  3.7   0.1   0:00.01 top -b -n 1
+  534 system       18  -2  15G 341M 237M S  3.7   8.6   0:13.95 system_server
+  415 system       -3  -8  11G  40M  25M S  3.7   1.0   0:13.20 surfaceflinger
+  354 audioserver  20   0  10G  15M  13M S  3.7   0.3   0:00.62 android.hardware.audio.service
+   10 root         20   0    0    0    0 I  3.7   0.0   0:00.77 [kworker/u8:1-phy1]
+MemTotal:        4016092 kB
+MemFree:         1025524 kB
+MemAvailable:    2611460 kB
+Buffers:          247216 kB
+12:22:06
+Tasks: 307 total,   2 running, 305 sleeping,   0 stopped,   0 zombie
+  Mem:  4016092K total,  3001908K used,  1014184K free,   247232K buffers
+ Swap:  3012064K total,    92928K used,  2919136K free,  1647176K cached
+400%cpu  36%user   0%nice 111%sys 100%idle   0%iow   0%irq   0%sirq 154%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2567 u0_a141      10 -10  30G 262M 157M S  114   6.6   2:13.69 com.mymusic.cutter
+  467 mediacodec   20   0  11G  41M  26M S 14.2   1.0   0:04.95 media.swcodec oid.media.swcodec/bin/mediaswcodec
+ 2606 u0_i9000     10 -10 231G 199M 127M S  7.1   5.0   0:06.42 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  391 system       -3  -8  11G  29M  15M S  7.1   0.7   0:28.62 android.hardware.graphics.composer3-service.ranchu
+ 3243 shell        20   0  10G 4.9M 4.1M R  3.5   0.1   0:00.01 top -b -n 1
+  368 system       20   0  10G 6.9M 5.9M S  3.5   0.1   0:01.47 android.hardware.sensors-service.multihal
+  354 audioserver  20   0  10G  15M  13M S  3.5   0.3   0:00.76 android.hardware.audio.service
+ 3244 shell        20   0  10G 3.5M 2.9M S  0.0   0.0   0:00.00 head -14
+ 3241 shell        20   0  10G 3.3M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+MemTotal:        4016092 kB
+MemFree:         1014184 kB
+MemAvailable:    2600148 kB
+Buffers:          247232 kB
+12:22:21
+Tasks: 307 total,   1 running, 306 sleeping,   0 stopped,   0 zombie
+  Mem:  4016092K total,  3001908K used,  1014184K free,   247256K buffers
+ Swap:  3012064K total,    92928K used,  2919136K free,  1649440K cached
+400%cpu  41%user   0%nice 130%sys  59%idle   0%iow   0%irq   0%sirq 170%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2567 u0_a141      10 -10  30G 268M 159M S  129   6.8   2:33.30 com.mymusic.cutter
+  467 mediacodec   20   0  11G  43M  28M S 22.2   1.1   0:06.87 media.swcodec oid.media.swcodec/bin/mediaswcodec
+  391 system       -3  -8  11G  29M  15M S 14.8   0.7   0:30.36 android.hardware.graphics.composer3-service.ranchu
+ 2606 u0_i9000     10 -10 231G 202M 128M S 11.1   5.1   0:08.02 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+ 3249 shell        20   0  10G 5.1M 4.2M R  3.7   0.1   0:00.01 top -b -n 1
+  415 system       -3  -8  11G  40M  25M S  3.7   1.0   0:13.85 surfaceflinger
+  354 audioserver  20   0  10G  15M  13M S  3.7   0.3   0:00.88 android.hardware.audio.service
+ 3250 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 head -14
+ 3247 shell        20   0  10G 3.3M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+MemTotal:        4016092 kB
+MemFree:         1014184 kB
+MemAvailable:    2600168 kB
+Buffers:          247256 kB
+12:22:37
+Tasks: 307 total,   2 running, 305 sleeping,   0 stopped,   0 zombie
+  Mem:  4016092K total,  3001908K used,  1014184K free,   247288K buffers
+ Swap:  3012064K total,    92928K used,  2919136K free,  1651376K cached
+400%cpu  39%user   0%nice 121%sys  68%idle   0%iow   0%irq   0%sirq 171%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2567 u0_a141      10 -10  30G 273M 161M S  128   6.9   2:52.89 com.mymusic.cutter
+  467 mediacodec   20   0  11G  45M  30M S 14.2   1.1   0:08.68 media.swcodec oid.media.swcodec/bin/mediaswcodec
+ 2606 u0_i9000     10 -10 231G 200M 128M S 10.7   5.0   0:09.60 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  391 system       -3  -8  11G  29M  15M S 10.7   0.7   0:32.21 android.hardware.graphics.composer3-service.ranchu
+ 3255 shell        20   0  10G 4.9M 4.1M R  3.5   0.1   0:00.01 top -b -n 1
+  415 system       -3  -8  11G  40M  25M S  3.5   1.0   0:14.20 surfaceflinger
+  354 audioserver  20   0  10G  15M  13M S  3.5   0.3   0:01.00 android.hardware.audio.service
+   50 root         20   0    0    0    0 I  3.5   0.0   0:00.99 [kworker/1:1-virtio_vsock]
+   10 root         20   0    0    0    0 I  3.5   0.0   0:01.18 [kworker/u8:1-phy1]
+MemTotal:        4016092 kB
+MemFree:         1014184 kB
+MemAvailable:    2600180 kB
+Buffers:          247288 kB
+12:22:52
+Tasks: 307 total,   2 running, 305 sleeping,   0 stopped,   0 zombie
+  Mem:  4016092K total,  3001908K used,  1014184K free,   247312K buffers
+ Swap:  3012064K total,    92672K used,  2919392K free,  1650212K cached
+400%cpu  21%user   7%nice 100%sys  75%idle   0%iow   0%irq   0%sirq 196%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2567 u0_a141      10 -10  30G 277M 160M R  100   7.0   3:12.89 com.mymusic.cutter
+ 2606 u0_i9000     10 -10 231G 202M 128M S 10.7   5.1   0:11.14 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  391 system       -3  -8  11G  29M  15M S 10.7   0.7   0:34.08 android.hardware.graphics.composer3-service.ranchu
+ 3265 shell        20   0  10G 5.1M 4.3M R  3.5   0.1   0:00.01 top -b -n 1
+  467 mediacodec   20   0  11G  43M  29M S  3.5   1.0   0:10.33 media.swcodec oid.media.swcodec/bin/mediaswcodec
+ 3266 shell        20   0  10G 3.6M 2.9M S  0.0   0.0   0:00.00 head -14
+ 3263 shell        20   0  10G 3.3M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 2652 u0_a103      20   0  29G 130M  85M S  0.0   3.3   0:00.05 com.android.webview:webview_apk
+ 2595 u0_a103      20   0  13G 102M  54M S  0.0   2.5   0:00.07 com.android.webview:webview_service
+MemTotal:        4016092 kB
+MemFree:         1014184 kB
+MemAvailable:    2600288 kB
+Buffers:          247312 kB
+12:23:08
+12:23:33
+12:23:58
+12:24:23
+error: closed
+12:24:40
+adb: device 'emulator-5554' not found
+12:24:55
+adb: device 'emulator-5554' not found
+12:25:10
+adb: device 'emulator-5554' not found
+12:25:25
+adb: device 'emulator-5554' not found
+12:25:40
+adb: device 'emulator-5554' not found
+12:25:55
+adb: device 'emulator-5554' not found
+12:26:10
+adb: device 'emulator-5554' not found
+12:26:25
+adb: device 'emulator-5554' not found
+12:26:40
+adb: device 'emulator-5554' not found
+12:26:55
+adb: device 'emulator-5554' not found
+12:27:10
+adb: device 'emulator-5554' not found
+12:27:25
+adb: device 'emulator-5554' not found
+12:27:40
+adb: device 'emulator-5554' not found
+12:27:55
+adb: device 'emulator-5554' not found
+12:28:10
+adb: device 'emulator-5554' not found
+12:28:25
+adb: device 'emulator-5554' not found
+12:28:40
+adb: device 'emulator-5554' not found
+12:28:55
+adb: device 'emulator-5554' not found
+12:29:10
+adb: device 'emulator-5554' not found
+12:29:25
+adb: device 'emulator-5554' not found
+12:29:40
+adb: device 'emulator-5554' not found
+12:29:55
+adb: device 'emulator-5554' not found
+12:30:10
+adb: device 'emulator-5554' not found
+12:30:25
+adb: device 'emulator-5554' not found
+12:30:40
+adb: device 'emulator-5554' not found
+12:30:55
+adb: device 'emulator-5554' not found
+12:31:10
+adb: device 'emulator-5554' not found
+12:31:25
+adb: device 'emulator-5554' not found
+12:31:40
+adb: device 'emulator-5554' not found
+12:31:55
+adb: device 'emulator-5554' not found
+12:32:10
+adb: device 'emulator-5554' not found
+12:32:25
+adb: device 'emulator-5554' not found
+12:32:40
+adb: device 'emulator-5554' not found
+12:32:55
+adb: device 'emulator-5554' not found
+12:33:10
+adb: device 'emulator-5554' not found
+12:33:25
+adb: device 'emulator-5554' not found
+12:33:40
+adb: device 'emulator-5554' not found
+12:33:55
+adb: device 'emulator-5554' not found
+12:34:10
+adb: device 'emulator-5554' not found
+12:34:25
+adb: device 'emulator-5554' not found
+12:34:40
+adb: device 'emulator-5554' not found
+12:34:55
+adb: device 'emulator-5554' not found
+12:35:10
+adb: device 'emulator-5554' not found
+12:35:25
+adb: device 'emulator-5554' not found
+12:35:40
+adb: device 'emulator-5554' not found
+12:35:55
+adb: device 'emulator-5554' not found
+12:36:10
+adb: device 'emulator-5554' not found
+12:36:25
+adb: device 'emulator-5554' not found
+12:36:40
+adb: device 'emulator-5554' not found
+12:36:55
+adb: device 'emulator-5554' not found
+12:37:10
+adb: device 'emulator-5554' not found
+12:37:25
+adb: device 'emulator-5554' not found
+12:37:40
+adb: device 'emulator-5554' not found
+12:37:55
+adb: device 'emulator-5554' not found
+12:38:10
+adb: device 'emulator-5554' not found
+12:38:25
+adb: device 'emulator-5554' not found
+12:38:40
+adb: device 'emulator-5554' not found
+12:38:55
+adb: device 'emulator-5554' not found
+12:39:10
+adb: device 'emulator-5554' not found
+12:39:25
+adb: device 'emulator-5554' not found
+12:39:40
+adb: device 'emulator-5554' not found
+12:39:55
+adb: device 'emulator-5554' not found
+12:40:10
+adb: device 'emulator-5554' not found
+12:40:25
+adb: device 'emulator-5554' not found
+12:40:40
+adb: device 'emulator-5554' not found
+12:40:55
+adb: device 'emulator-5554' not found
+12:41:10
+adb: device 'emulator-5554' not found
+12:41:25
+adb: device 'emulator-5554' not found
+12:41:40
+adb: device 'emulator-5554' not found
+12:41:56
+adb: device 'emulator-5554' not found
+12:42:11
+adb: device 'emulator-5554' not found
+12:42:26
+adb: device 'emulator-5554' not found
+12:42:41
+adb: device 'emulator-5554' not found
+12:42:56
+adb: device 'emulator-5554' not found
+12:43:11
+adb: device 'emulator-5554' not found
+12:43:26
+adb: device 'emulator-5554' not found
+12:43:41
+adb: device 'emulator-5554' not found
+12:43:56
+adb: device 'emulator-5554' not found
+12:44:11
+adb: device 'emulator-5554' not found
+12:44:26
+adb: device 'emulator-5554' not found
+12:44:41
+adb: device 'emulator-5554' not found
+12:44:56
+adb: device 'emulator-5554' not found
+12:45:11
+adb: device 'emulator-5554' not found
+12:45:26
+adb: device 'emulator-5554' not found
+12:45:41
+adb: device 'emulator-5554' not found
+12:45:56
+adb: device 'emulator-5554' not found
+12:46:11
+adb: device 'emulator-5554' not found
+12:46:26
+adb: device 'emulator-5554' not found
+12:46:41
+adb: device 'emulator-5554' not found
+12:46:56
+adb: device 'emulator-5554' not found
+12:47:11
+adb: device 'emulator-5554' not found
+12:47:26
+adb: device 'emulator-5554' not found
+12:47:41
+adb: device 'emulator-5554' not found
+12:47:56
+adb: device 'emulator-5554' not found
+12:48:11
+adb: device 'emulator-5554' not found
+12:48:26
+adb: device 'emulator-5554' not found
+12:48:41
+adb: device 'emulator-5554' not found
+12:48:56
+adb: device 'emulator-5554' not found
+12:49:11
+adb: device 'emulator-5554' not found
+12:49:26
+adb: device 'emulator-5554' not found
+12:49:41
+adb: device 'emulator-5554' not found
+12:49:56
+adb: device 'emulator-5554' not found
+12:50:11
+adb: device 'emulator-5554' not found
+12:50:26
+adb: device 'emulator-5554' not found
+12:50:41
+adb: device 'emulator-5554' not found
+12:50:56
+adb: device 'emulator-5554' not found
+12:51:11
+adb: device 'emulator-5554' not found
+12:51:26
+adb: device 'emulator-5554' not found
+12:51:41
+adb: device 'emulator-5554' not found
+12:51:56
+adb: device 'emulator-5554' not found
+12:52:11
+adb: device 'emulator-5554' not found
+12:52:26
+adb: device 'emulator-5554' not found
+12:52:41
+adb: device 'emulator-5554' not found
+12:52:56
+adb: device 'emulator-5554' not found
+12:53:11
+adb: device 'emulator-5554' not found
+12:53:26
+adb: device 'emulator-5554' not found
+12:53:41
+adb: device 'emulator-5554' not found
+12:53:56
+adb: device 'emulator-5554' not found
+12:54:11
+adb: device 'emulator-5554' not found
+12:54:26
+adb: device 'emulator-5554' not found
+12:54:41
+adb: device 'emulator-5554' not found
+12:54:56
+adb: device 'emulator-5554' not found
+12:55:11
+adb: device 'emulator-5554' not found
+12:55:26
+adb: device 'emulator-5554' not found
+12:55:41
+adb: device 'emulator-5554' not found
+12:55:56
+adb: device 'emulator-5554' not found
+12:56:11
+adb: device 'emulator-5554' not found
+12:56:26
+adb: device 'emulator-5554' not found
+12:56:41
+adb: device 'emulator-5554' not found
+12:56:56
+adb: device 'emulator-5554' not found
+12:57:11
+adb: device 'emulator-5554' not found
+12:57:26
+adb: device 'emulator-5554' not found
+12:57:41
+adb: device 'emulator-5554' not found
