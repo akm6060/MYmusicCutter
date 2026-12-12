@@ -3335,7 +3335,19 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     var changed=true;while(changed&&merged.length>1){changed=false;for(var m=0;m<merged.length;m++){if(merged[m][1]-merged[m][0]<opt.minSong){if(m<merged.length-1){merged[m+1][0]=merged[m][0];merged.splice(m,1)}else{merged[m-1][1]=merged[m][1];merged.splice(m,1)}changed=true;break}}}
     // each song is saved from the middle of the silence before it to the middle of the silence after it,
     // so no song loses its first or last moments (the first from the very start, the last to the very end)
-    for(var z=0;z<merged.length-1;z++){var mid=(merged[z][1]+merged[z+1][0])/2;merged[z][1]=mid;merged[z+1][0]=mid+0.01}
+    // The "quiet" stretch found above often begins inside the fading end of a song and ends inside the soft start of
+    // the next one, so its middle can fall in a fade. Find the real silence inside it instead: the quietest level in
+    // the gap, the longest stretch staying within 6 dB of that level, and cut in the middle of that stretch.
+    var k2=Math.max(1,Math.round(0.05/win)),fine=new Float32Array(n),a2=0,q2=[];
+    for(var j2=0;j2<n;j2++){var p2=Math.pow(10,(db[j2]>-99?db[j2]:-100)/10);q2.push(p2);a2+=p2;if(q2.length>k2)a2-=q2.shift();fine[Math.max(0,j2-(k2>>1))]=10*Math.log10(a2/q2.length+1e-12)}
+    function quietMid(t0,t1){
+      var a=Math.max(0,Math.floor(t0/win)),b=Math.min(n,Math.ceil(t1/win));if(b-a<3)return (t0+t1)/2;
+      var mn=1e9;for(var i=a;i<b;i++)if(fine[i]<mn)mn=fine[i];
+      var lim=mn+6,best=-1,bestLen=0,run=-1;
+      for(var i2=a;i2<=b;i2++){var ok=i2<b&&fine[i2]<=lim;if(ok&&run<0)run=i2;if(!ok&&run>=0){if(i2-run>bestLen){bestLen=i2-run;best=run}run=-1}}
+      return best<0?(t0+t1)/2:(best+bestLen/2)*win;
+    }
+    for(var z=0;z<merged.length-1;z++){var mid=quietMid(merged[z][1],merged[z+1][0]);merged[z][1]=mid;merged[z+1][0]=mid+0.01}
     if(merged.length){merged[0][0]=0;merged[merged.length-1][1]=n*win}
     return {segs:merged,thr:thr};
   }

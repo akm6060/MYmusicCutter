@@ -223,6 +223,20 @@ for name in ["ytm4a.mp3", "ytwebm.mp3"]:
         if n and ("parts" in n or "failed" in n or "None" in n): break
     say(name, "save:", n)
 say("saved files", adb("shell", "ls -lR '/sdcard/Download/Media Center/'"))
+# where each saved part really starts and ends: pull the parts and measure their sound (expected: songs 0-125,
+# 130-255, 260-385 s, so cuts at 127.5 and 257.5 s: every part starts and ends with about 2.5 s of silence)
+try:
+    import subprocess, glob, os
+    pd = "/tmp/pulled_parts"; os.makedirs(pd, exist_ok=True)
+    adb("pull", "/sdcard/Download/Media Center/", pd)
+    for f in sorted(glob.glob(pd + "/**/*yt*", recursive=True)):
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-i", f, "-af", "silencedetect=n=-50dB:d=0.3", "-f", "null", "-"], capture_output=True, text=True, timeout=120).stderr
+        sil = [l.split("] ")[-1] for l in r.splitlines() if "silence_" in l]
+        dur = [l.strip() for l in r.splitlines() if "Duration" in l][:1]
+        say("part sound", os.path.basename(f), dur, sil)
+except Exception as ex:
+    say("part sound error", repr(ex))
+
 # a cut Opus part (now .opus, not .webm) must seek at once
 try:
     ls = adb("shell", "ls -R '/sdcard/Download/Media Center/'")
