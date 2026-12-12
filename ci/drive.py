@@ -355,9 +355,9 @@ try:
     say("delete result", js("JSON.stringify(window.__ed)"), "| allow box:", box, "| files:", adb("shell", "ls", "/sdcard/Music/").replace("\n", " "))
     # long press on a playlist row opens the rename box with the name selected and no extension
     say("long press", js("""(function(){var b=document.querySelector('#mlItems .ml-name');if(!b)return 'no rows';var o={bubbles:true,clientX:5,clientY:5};
-      b.dispatchEvent(new PointerEvent('pointerdown',o));return 'down'})()"""))
+      b.dispatchEvent(new MouseEvent('mousedown',o));return 'down'})()"""))
     time.sleep(1.0)
-    say("rename box", js("""(function(){var b=document.querySelector('#mlItems .ml-name');b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));
+    say("rename box", js("""(function(){var b=document.querySelector('#mlItems .ml-name');b.dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));
       var i=document.querySelector('.mled-in');var v=i?i.value+' | selected:'+(i.selectionEnd-i.selectionStart):'no box';var o=document.querySelector('.mled-ov');o&&o.remove();return v})()"""))
 except Exception as ex:
     say("playlist edit test error", repr(ex))

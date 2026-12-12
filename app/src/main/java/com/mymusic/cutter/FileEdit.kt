@@ -83,6 +83,19 @@ class FileEdit(private val activity: MainActivity, private val webView: WebView)
                 val nu = DocumentsContract.renameDocument(activity.contentResolver, src, p.newName)
                 reply(p.job, out.put("ok", nu != null).put("key", (nu ?: src).toString()).put("name", p.newName)); return
             }
+            // first the plain way (works on Android 9 and older, and for files the app may change directly)
+            if (file != null && file.exists() && !afterAllow) {
+                if (p.op == "delete") {
+                    if (file.isFile && file.delete()) { scan(file.absolutePath); reply(p.job, out.put("ok", true)); return }
+                } else {
+                    val dest = File(file.parentFile, p.newName)
+                    if (dest.exists()) { reply(p.job, out.put("ok", false).put("error", "A file with that name already exists.")); return }
+                    if (file.renameTo(dest)) {
+                        scan(file.absolutePath); scan(dest.absolutePath)
+                        reply(p.job, out.put("ok", true).put("key", Uri.fromFile(dest).toString()).put("name", p.newName)); return
+                    }
+                }
+            }
             // Android 9 and older: plain files
             if (Build.VERSION.SDK_INT < 29 && file != null) {
                 if (p.op == "delete") {

@@ -399,7 +399,7 @@ struct Engine {
     static constexpr int HFN = 2048;
     std::vector<float> hfBuf, hfRe, hfIm, hfWin; std::vector<double> hfAvg; int hfPos = 0, hfBlocks = 0;
     // Mach3 bass: low band split off, deep boost, gently compressed so it stays tight
-    Biquad m3Lp1, m3Lp2, m3Hp1, m3Hp2, m3Sub; double m3Env = 0, m3G = 1, m3A = 0, m3R = 0;
+    Biquad m3Lp1, m3Lp2, m3Hp1, m3Hp2, m3Sub, m3Pk; double m3Env = 0, m3G = 1, m3A = 0, m3R = 0;
     // headphone crossfeed: low/mid part of each side, slightly later, into the other ear
     Biquad xfLp; Delay xfD[2]; int xfDelay = 13;
     // exciter: treble band gently saturated, only the new harmonics mixed back in
@@ -474,7 +474,7 @@ struct Engine {
         vvHp.highpass(sr, 200, -3.01); vvLp.lowpass(sr, 7000, -3.01); vvXlp.lowpass(sr, 3000, -3.01);
         vvT = std::max(1, (int)std::lround(0.00025 * sr)); vvD.init(vvT + 8);
         wow.init(sr); wowOn = false;
-        tbHp.highpass(sr, 40, -3.01); tbHp2 = tbHp; tbLp.lowpass(sr, 100, -3.01); tbLp2 = tbLp; tbHHp.highpass(sr, 80, -3.01); tbHHp2 = tbHHp; tbHLp.lowpass(sr, 300, -3.01); tbHLp2 = tbHLp; tbDcA = 1 - std::exp(-1.0 / (0.05 * sr)); tbEA = 1 - std::exp(-1.0 / (0.001 * sr)); tbER = 1 - std::exp(-1.0 / (0.2 * sr)); tbDesigned = -1; dsw.init(sr); dswOn = false;
+        tbHp.highpass(sr, 30, -3.01); tbHp2 = tbHp; tbLp.lowpass(sr, 80, -3.01); tbLp2 = tbLp; tbHHp.highpass(sr, 70, -3.01); tbHHp2 = tbHHp; tbHLp.lowpass(sr, 240, -3.01); tbHLp2 = tbHLp; tbDcA = 1 - std::exp(-1.0 / (0.05 * sr)); tbEA = 1 - std::exp(-1.0 / (0.001 * sr)); tbER = 1 - std::exp(-1.0 / (0.2 * sr)); tbDesigned = -1; dsw.init(sr); dswOn = false;
         levAtt = std::exp(-1.0 / (0.008 * sr)); levRel = std::exp(-1.0 / (0.3 * sr)); levEnv = 0;
         lvSc.lowshelf(sr, 150, -6.0);   // bass counts a little less (no pumping), but is still heard
         lvMsA = 1 - std::exp(-1.0 / (0.040 * sr));                                   // loudness: 40 ms average
@@ -506,7 +506,7 @@ struct Engine {
         for (int i = 0; i < HFN; i++) hfWin[i] = 0.5f - 0.5f * std::cos(2 * M_PI * i / (HFN - 1));
         hfPos = 0; hfBlocks = 0; hfFc = 0; hfEa = tc(0.01); hfKs = tc(0.02);
         hfDc.highpass(sr, 400, -3.01);
-        m3Lp1.lowpass(sr, 120, -3.01); m3Lp2 = m3Lp1; m3Hp1.highpass(sr, 120, -3.01); m3Hp2 = m3Hp1; m3Sub.highpass(sr, 28, -3.01);
+        m3Lp1.lowpass(sr, 120, -3.01); m3Lp2 = m3Lp1; m3Hp1.highpass(sr, 120, -3.01); m3Hp2 = m3Hp1; m3Sub.highpass(sr, 30, -3.01); m3Pk.peaking(sr, 60, 0.6, 0); m3G = 0;
         m3A = tc(0.03); m3R = tc(0.35);   // slow enough not to bend the bass wave
         xfLp.lowpass(sr, 700, -3.01); xfDelay = (int)std::lround(0.0003 * sr);
         for (int c = 0; c < 2; c++) xfD[c].init(xfDelay + 4);
@@ -523,7 +523,7 @@ struct Engine {
         Biquad *all[] = {&rumble, &hum, &bass, &bassR[0], &bassR[1], &bassR[2], &bassR[3], &clarity, &hiss, &tDc, &tLo, &tHi, &bxLp, &bxHp, &bxTop, &ms0, &ms1, &ms2, &vxShadow, &vxRear,
                          &nrHp, &nrHp2, &nrLp, &nrLp2, &bdHp, &bdHp2, &bdLp, &bdLp2, &bbDet, &bbShelf, &bbLow, &wHpS, &wAmbHp, &wAmbLp, &wBass,
                          &hfSrcHp1, &hfSrcHp2, &hfSrcLp1, &hfSrcLp2, &hfGenHp1, &hfGenHp2, &hfGenLp, &hfDc,
-                         &m3Lp1, &m3Lp2, &m3Hp1, &m3Hp2, &m3Sub, &xfLp, &exHp, &exHp2, &exLp, &exOut, &exOut2,
+                         &m3Lp1, &m3Lp2, &m3Hp1, &m3Hp2, &m3Sub, &m3Pk, &xfLp, &exHp, &exHp2, &exLp, &exOut, &exOut2,
                          &loudLo, &loudHi, &spHp1, &spHp2, &svLp1, &svLp2, &svHp1, &svHp2, &svTop, &dsHp, &p2sHp, &p2sLp};
         for (auto *b : all) b->reset();
         wow.reset(); dsw.reset();
@@ -540,7 +540,7 @@ struct Engine {
         lh = lt = lw = 0; lg = 1; lHold = 0; lAct = 0; levEnv = 0; lvSc.reset(); lvMs = lvFast = lvSlow = lvUp = lvGain = 0; tPrev[0] = tPrev[1] = 0; anPos = 0;
         nrEnv = 0; nrFloor = 1e-3; nrG = 1; nrBlk = 0; nrN = 0; bdEnv = 0; bdG = 1; bbEnv = bbSlow = 0; bbG = 0; bbDesigned = -99;
         for (int c = 0; c < 2; c++) { if (!bbDL[c].b.empty()) bbDL[c].clear(); hfEnvS[c] = hfEnvG[c] = hfK[c] = 0; }
-        m3Env = 0; m3G = 1;
+        m3Env = 0; m3G = -1;
         for (int c = 0; c < 2; c++) if (!xfD[c].b.empty()) xfD[c].clear();
         if (!wDel.b.empty()) wDel.clear();
     }
@@ -972,20 +972,21 @@ struct Engine {
         // Mach3 bass: the band below 120 Hz (Linkwitz-Riley split, so the rest is untouched) is lifted up to
         // +12 dB (BBE's chip: 15 dB), sub-sonic rumble removed, and gently compressed so the bass stays deep and tight, never boomy.
         if (S[28] > 0.01f) {
-            const double boost = dbToGain(12.0 * S[28] / 100.0), T = 0.22;
+            // BBE Mach 3 Bass: the chosen bass frequency ("Freq Set" 60 Hz) is accentuated over a wide "Response"
+            // (about 1.5 octaves) by up to +12 dB, as a smooth minimum-phase boost (no crossover, no phase dips).
+            // A slow protect lowers the boost only when the 30-120 Hz band would get loud, so it never overloads.
+            const double full = 12.0 * S[28] / 100.0, T = 0.22;
+            double pk = 0;
             for (int j = 0; j < n; j++) {
-                float lo[2], hi[2], in2[2] = {Lb[j], Rb[j]};
-                for (int c = 0; c < 2; c++) {
-                    lo[c] = (float)(m3Sub.run(m3Lp2.run(m3Lp1.run(in2[c], c), c), c) * boost);
-                    hi[c] = m3Hp2.run(m3Hp1.run(in2[c], c), c);
-                }
-                double e = std::max(std::fabs(lo[0]), std::fabs(lo[1]));
-                m3Env += (e - m3Env) * (e > m3Env ? m3A : m3R);
-                double tg = m3Env > T ? std::pow(T / m3Env, 0.5) : 1.0;   // 2:1 above the threshold
-                tg = std::max(tg, 1.0 / boost);                                   // never below the original bass
-                m3G += (tg - m3G) * (tg < m3G ? m3A : m3R);
-                Lb[j] = hi[0] + (float)(lo[0] * m3G); Rb[j] = hi[1] + (float)(lo[1] * m3G);
+                float bl = m3Sub.run(m3Lp2.run(m3Lp1.run(Lb[j], 0), 0), 0), br = m3Sub.run(m3Lp2.run(m3Lp1.run(Rb[j], 1), 1), 1);
+                pk = std::max(pk, (double)std::max(std::fabs(bl), std::fabs(br)));
             }
+            double e = pk * dbToGain(full);
+            m3Env += (e - m3Env) * (e > m3Env ? 1 - std::pow(1 - m3A, n) : 1 - std::pow(1 - m3R, n));
+            double tg = m3Env > T ? std::pow(T / m3Env, 0.5) : 1.0;          // 2:1 above the threshold
+            double gdb = std::max(0.0, full + 20 * std::log10(std::max(tg, 1e-3)));
+            if (std::fabs(gdb - m3G) > 0.05) { m3G = gdb; m3Pk.peaking(sr, 60, 0.6, gdb); }
+            for (int j = 0; j < n; j++) { Lb[j] = m3Pk.run(Lb[j], 0); Rb[j] = m3Pk.run(Rb[j], 1); }
         }
         // MP3 enhance: finds where a low-bit-rate encoder cut the treble off (about 11 kHz at 64 kbps,
         // 16 kHz at 128 kbps) and rebuilds the missing octave from the band just below it.
@@ -1140,17 +1141,23 @@ struct Engine {
         if (S[69] > 0.01f) {
             // the upper half of the slider rises gently, so 60-100 % stays musical
             const float k = S[69] / 100.f, amt = (float)((1 - std::exp(-2.0 * k)) / (1 - std::exp(-2.0)));
-            if (std::fabs(S[69] - tbDesigned) > 0.5f) { tbLift.peaking(sr, 60, 0.9, 2.5 * amt); tbDesigned = S[69]; }
-            const float g = 1.3f * amt;
+            // As DTS TruBass HD (US 9,712,916), speaker size 80 Hz:
+            //  - equaliser path: a band boost centred on the speaker size (up to +6 dB)
+            //  - harmonics path: the bass below the speaker size is driven 13 dB above its own peak level and only
+            //    its positive peaks are rounded off (even + odd overtones, as TruBass), the overtones are lifted by
+            //    an inverted equal-loudness curve and kept below 3x the speaker size, then mixed in
+            if (std::fabs(S[69] - tbDesigned) > 0.5f) { tbLift.peaking(sr, 80, 0.8, 6.0 * amt); tbDesigned = S[69]; }
+            const double G = 4.4668;   // +13 dB over the measured headroom
+            const float g = 4.4f * amt;   // octave overtone about 10 dB under the bass note at 100 %, as TruBass
             for (int j = 0; j < n; j++) {
-                float lo = tbLp2.run(tbLp.run(tbHp2.run(tbHp.run(0.5f * (Lb[j] + Rb[j]), 0), 0), 0), 0);   // only the bass notes (steep 40-100 Hz), so nothing else gets roughened
-                // overtones 2x (octave) and 3x (fifth above it) of the bass note, the two most consonant ones:
-                // the bass is scaled to its own level, shaped by Chebyshev curves, then scaled back
+                float lo = tbLp2.run(tbLp.run(tbHp2.run(tbHp.run(0.5f * (Lb[j] + Rb[j]), 0), 0), 0), 0);
                 double a = std::fabs(lo); tbEnv += (a - tbEnv) * (a > tbEnv ? tbEA : tbER);
-                double e = std::max(tbEnv, 1e-5), x = std::max(-1.0, std::min(1.0, lo / e)), x2 = x * x;
-                double r = e * (0.85 * (2 * x2 - 1) + 0.4 * (4 * x2 * x - 3 * x));
+                double e = std::max(tbEnv, 1e-5), v = lo / e * G;
+                // positive peaks rounded (smooth knee from 0.6 to 1), negative half left as it is
+                double c = v <= 0.6 ? v : 0.6 + 0.4 * std::tanh((v - 0.6) / 0.4);
+                double r = (c - v) / G * e;                 // only what the rounding added: the overtones
                 tbDc += (r - tbDc) * tbDcA;
-                float h = tbHLp2.run(tbHLp.run(tbHHp2.run(tbHHp.run((float)(r - tbDc), 0), 0), 0), 0);   // overtones kept below 300 Hz: warm, not buzzy
+                float h = tbHLp2.run(tbHLp.run(tbHHp2.run(tbHHp.run((float)(r - tbDc), 0), 0), 0), 0);
                 Lb[j] = tbLift.run(Lb[j], 0) + g * h; Rb[j] = tbLift.run(Rb[j], 1) + g * h;
             }
         }
