@@ -353,6 +353,21 @@ try:
     js("window.__ed=null;MYmusicEdit.delete('file:///sdcard/Music/renamed ok.mp3',901);'ok'")
     time.sleep(2); r2 = js("JSON.stringify(window.__ed)"); box = "" if r2 and r2 != "null" else tap_allow(); time.sleep(3)
     say("delete result", js("JSON.stringify(window.__ed)"), "| allow box:", box, "| files:", adb("shell", "ls", "/sdcard/Music/").replace("\n", " "))
+    # full file manager (All files access): rename, recycle bin, restore, copy
+    adb("shell", "appops", "set", "com.mymusic.cutter", "MANAGE_EXTERNAL_STORAGE", "allow"); time.sleep(1)
+    adb("push", "/tmp/vbr3.mp3", "/sdcard/Music/fm test.mp3")
+    js("window.__od={};window.__opsDone0=window.__opsDone;window.__opsDone=function(j,r){window.__od[j]=r;window.__opsDone0&&window.__opsDone0(j,r)};'ok'")
+    say("ops hasAll", js("MYmusicOps.hasAll()"))
+    js("MYmusicOps.rename('/storage/emulated/0/Music/fm test.mp3','fm renamed.mp3',801);'ok'"); time.sleep(2)
+    say("ops rename", js("JSON.stringify(window.__od[801])"), adb("shell", "ls", "/sdcard/Music/").replace("\n", " "))
+    js("MYmusicOps.trash(JSON.stringify(['/storage/emulated/0/Music/fm renamed.mp3']),802);'ok'"); time.sleep(2)
+    say("ops trash", js("JSON.stringify(window.__od[802])"), adb("shell", "ls", "/sdcard/Music/").replace("\n", " "))
+    js("MYmusicOps.binList(803);'ok'"); time.sleep(2); bl = js("JSON.stringify(window.__od[803])"); say("ops bin", bl[:300])
+    js("var it=(window.__od[803].items||[]);MYmusicOps.binAction(JSON.stringify(it.map(function(x){return x.id})),true,804);'ok'"); time.sleep(2)
+    say("ops restore", js("JSON.stringify(window.__od[804])"), adb("shell", "ls", "/sdcard/Music/").replace("\n", " "))
+    js("MYmusicOps.paste(JSON.stringify(['/storage/emulated/0/Music/fm renamed.mp3']),'/storage/emulated/0/Download',false,805);'ok'"); time.sleep(4)
+    say("ops copy", js("JSON.stringify(window.__od[805])"), "fm renamed.mp3" in adb("shell", "ls", "/sdcard/Download/"))
+    js("window.__opsDone=window.__opsDone0;'ok'")
     # long press on a playlist row opens the rename box with the name selected and no extension
     say("long press", js("""(function(){var b=document.querySelector('#mlItems .ml-name');if(!b)return 'no rows';var o={bubbles:true,clientX:5,clientY:5};
       b.dispatchEvent(new MouseEvent('mousedown',o));return 'down'})()"""))

@@ -111,6 +111,7 @@ class MainActivity : Activity() {
         webView.addJavascriptInterface(FileBrowser(this, webView), "MYmusicFiles")
         fileEdit = FileEdit(this, webView)
         webView.addJavascriptInterface(fileEdit!!, "MYmusicEdit")
+        webView.addJavascriptInterface(FileOps(this, webView), "MYmusicOps")
         val root = FrameLayout(this)
         root.setBackgroundColor(Color.rgb(5, 6, 16))
         root.addView(videoDirect)

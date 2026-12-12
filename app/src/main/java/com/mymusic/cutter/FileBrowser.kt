@@ -73,6 +73,11 @@ class FileBrowser(private val activity: MainActivity, private val webView: WebVi
         return arr.toString()
     }
 
+    @Volatile private var showAll = false
+    /** true: the browser lists every file (full file manager), not only audio/video */
+    @JavascriptInterface
+    fun setShowAll(on: Boolean) { showAll = on }
+
     /** One folder: its sub-folders and its audio/video files (answer goes to window.__fmList). */
     @JavascriptInterface
     fun list(path: String, job: Int, showHidden: Boolean) {
@@ -92,7 +97,7 @@ class FileBrowser(private val activity: MainActivity, private val webView: WebVi
                         items.put(JSONObject().put("name", name).put("path", f.absolutePath).put("dir", true)
                             .put("mtime", f.lastModified()).put("count", f.list()?.size ?: 0))
                     } else {
-                        val k = kindOf(name) ?: return@forEach
+                        val k = kindOf(name) ?: (if (showAll) "file" else return@forEach)
                         items.put(JSONObject().put("name", name).put("path", f.absolutePath).put("dir", false)
                             .put("mtime", f.lastModified()).put("size", f.length()).put("kind", k))
                     }

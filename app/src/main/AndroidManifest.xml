@@ -4,7 +4,9 @@
     <!-- Only needed on Android 9 and older, to save into the public Movies/Music/Pictures folders. -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
-        android:maxSdkVersion="28" />
+        android:maxSdkVersion="29" />
+    <!-- File manager (rename, delete, copy, move, recycle bin) on Android 11 and newer: "All files access". -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <!-- Only asked for when an old file manager sends a file:// path (Android 12 and older). -->
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"

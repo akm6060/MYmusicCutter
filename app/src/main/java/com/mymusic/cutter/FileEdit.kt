@@ -39,14 +39,21 @@ class FileEdit(private val activity: MainActivity, private val webView: WebView)
         fun look(): Uri? {
             var ms: Uri? = null
             try {
-                val vol = MediaStore.Files.getContentUri("external")
+                // Android's "Allow" box only accepts items of the audio / video / image / download lists, not the general file list
+                val cols = ArrayList<Uri>().apply {
+                    add(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI); add(MediaStore.Video.Media.EXTERNAL_CONTENT_URI); add(MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
+                    if (Build.VERSION.SDK_INT >= 29) add(MediaStore.Downloads.EXTERNAL_CONTENT_URI)
+                    add(MediaStore.Files.getContentUri("external"))
+                }
                 val names = LinkedHashSet<String>().apply { add(f.absolutePath); add(f0.absolutePath)
                     add(f.absolutePath.replaceFirst("/sdcard/", "/storage/emulated/0/")); add(f.absolutePath.replaceFirst("/storage/self/primary/", "/storage/emulated/0/")) }
-                for (n in names) {
-                    activity.contentResolver.query(vol, arrayOf(MediaStore.MediaColumns._ID), MediaStore.MediaColumns.DATA + "=?", arrayOf(n), null)?.use { c ->
-                        if (c.moveToFirst()) ms = ContentUris.withAppendedId(vol, c.getLong(0))
-                    }
-                    if (ms != null) break
+                outer@ for (vol in cols) for (n in names) {
+                    try {
+                        activity.contentResolver.query(vol, arrayOf(MediaStore.MediaColumns._ID), MediaStore.MediaColumns.DATA + "=?", arrayOf(n), null)?.use { c ->
+                            if (c.moveToFirst()) ms = ContentUris.withAppendedId(vol, c.getLong(0))
+                        }
+                    } catch (_: Exception) {}
+                    if (ms != null) break@outer
                 }
             } catch (_: Exception) {}
             return ms
@@ -57,7 +64,7 @@ class FileEdit(private val activity: MainActivity, private val webView: WebView)
             val lock = java.util.concurrent.CountDownLatch(1); var got: Uri? = null
             try { MediaScannerConnection.scanFile(activity, arrayOf(f.absolutePath), null) { _, u -> got = u; lock.countDown() } } catch (_: Exception) { lock.countDown() }
             try { lock.await(6, java.util.concurrent.TimeUnit.SECONDS) } catch (_: Exception) {}
-            ms = got ?: look()
+            ms = look() ?: got
         }
         return ms to f
     }

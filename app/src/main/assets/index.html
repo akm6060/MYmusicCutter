@@ -1690,6 +1690,15 @@ html.light .mled{background:#fff;color:#1b1838;border-color:#c9cde6}html.light .
 #mmToast.on{opacity:1}
 .ml-name,.fm-open{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .fm-item.lp1 .fm-open{background:#2b6cff33;box-shadow:inset 0 0 0 2px #4d8bff}.fm-item.lp3 .fm-open{background:#ff3b3b33;box-shadow:inset 0 0 0 2px #ff5a5a}
+.fm-tools{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:4px 0;font-size:12.5px}
+.fm-tools .sp{flex:1}.fm-tools label{display:flex;align-items:center;gap:4px}
+.fm-tools button{min-width:34px;padding:5px 7px;border-radius:8px;border:1px solid var(--hk3,#2a2c48);background:transparent;color:inherit;font-size:14px}
+.fm-tools button:disabled{opacity:.35}
+.fm-need{font-size:12.5px;padding:6px 8px;border-radius:8px;background:#ffb02022;border:1px solid #ffb02066;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fm-binp{position:absolute;inset:0;z-index:5;background:var(--hkb,#0b0c18);display:flex;flex-direction:column;padding:inherit}
+html.light .fm-binp{background:var(--hl0,#f4f5fb)}
+.fm-binp[hidden],.fm-need[hidden]{display:none!important}
+.fm-binp .fm-list{flex:1;overflow:auto}
 </style>
 
 <button type="button" class="video-launch" id="videoLaunch" aria-label="Add audio or video folder" title="Add audio or video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H10l2 2h6.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M12 10v6M9 13h6"/></svg></button>
@@ -1797,7 +1806,7 @@ html.light .mled{background:#fff;color:#1b1838;border-color:#c9cde6}html.light .
     <div class="fs-row" id="fsRow"></div>
   </div>
   <section class="fm" id="fm" hidden aria-label="File manager">
-    <header class="fm-top"><button type="button" id="fmClose" aria-label="Close">✕</button><b>Add to playlist</b><span class="sp"></span>
+    <header class="fm-top"><button type="button" id="fmClose" aria-label="Close">✕</button><b>Files</b><span class="sp"></span>
       <button type="button" id="fmTheme" aria-label="Colour theme">🎨</button><button type="button" id="fmOpts" aria-label="Sort and view options" aria-expanded="false">⇅ Sort / View ▾</button></header>
     <div class="fm-roots" id="fmRoots"></div>
     <div class="fm-path"><button type="button" id="fmUp" aria-label="Up one folder">⬆</button><div class="fm-crumbs" id="fmCrumbs"></div></div>
@@ -1809,10 +1818,16 @@ html.light .mled{background:#fff;color:#1b1838;border-color:#c9cde6}html.light .
       <div class="fm-opt"><label><input type="checkbox" id="fmFoldersFirst"> Folders first</label><label><input type="checkbox" id="fmHidden"> Hidden files</label></div>
     </div>
     <div class="fm-search"><input type="text" id="fmFilter" placeholder="Filter by name…" autocomplete="off"></div>
+    <div class="fm-tools"><label><input type="checkbox" id="fmAllFiles"> All files</label><span class="sp"></span>
+      <button type="button" id="fmNewDir" aria-label="New folder">📁＋</button><button type="button" id="fmCopy" aria-label="Copy" disabled>⧉</button><button type="button" id="fmCut" aria-label="Move" disabled>✂</button><button type="button" id="fmPaste" aria-label="Paste here" hidden>📋</button><button type="button" id="fmRen" aria-label="Rename" disabled>✎</button><button type="button" id="fmDel" aria-label="Delete (to recycle bin)" disabled>🗑</button><button type="button" id="fmBin" aria-label="Recycle bin">♻ Bin</button></div>
+    <div class="fm-need" id="fmNeed" hidden>Rename, delete, copy and move need <b>All files access</b>. <button type="button" class="fm-primary" id="fmNeedBtn">Allow</button></div>
     <div class="fm-list" id="fmList"></div>
+    <div class="fm-binp" id="fmBinP" hidden><header class="fm-top"><button type="button" id="fmBinClose" aria-label="Close">✕</button><b>♻ Recycle bin</b><span class="sp"></span><label><input type="checkbox" id="fmBinAll"> All</label></header>
+      <div class="fm-list" id="fmBinList"></div>
+      <footer class="fm-foot"><span id="fmBinInfo"></span><span class="sp"></span><button type="button" id="fmBinRestore" disabled>↩ Restore</button><button type="button" id="fmBinPurge" class="mled-del" disabled>Delete forever</button><button type="button" id="fmBinEmpty">Empty bin</button></footer></div>
     <footer class="fm-foot"><label class="fm-all"><input type="checkbox" id="fmAll"> All</label><span id="fmSelCount"></span><span class="sp"></span>
       <label class="fm-sub"><input type="checkbox" id="fmRec" checked> Sub-folders</label>
-      <button type="button" id="fmRen" aria-label="Rename the selected file" disabled>✎</button><button type="button" id="fmDel" aria-label="Delete the selected files" disabled>🗑</button><button type="button" id="fmAddHere">Add this folder</button><button type="button" id="fmAddSel" class="fm-primary">Add ✓</button></footer>
+      <button type="button" id="fmAddHere">Add this folder</button><button type="button" id="fmAddSel" class="fm-primary">Add ✓</button></footer>
   </section>
   <section class="songs-panel" id="songsPanel" hidden>
     <div class="sp-card">
@@ -3189,7 +3204,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
       tm1=setTimeout(function(){it&&it.classList.add('lp1')},500);tm3=setTimeout(function(){if(it){it.classList.remove('lp1');it.classList.add('lp3');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}},3000)}
     function move(x,y){if(it&&(Math.abs(x-x0)>14||Math.abs(y-y0)>14)){clear();it=null}}
     function end(){if(!it)return;var b=it,dt=Date.now()-t0;clear();it=null;
-      if(dt>=3000){b.__lpUsed=true;onLong(b)}else if(dt>=500){b.__lpUsed=true;onShort(b)}}
+      if(dt>=3000){b.__lpUsed=true;setTimeout(function(){onLong(b)},350)}else if(dt>=500){b.__lpUsed=true;setTimeout(function(){onShort(b)},350)}}
     host.addEventListener('touchstart',function(e){touch=true;var t=e.touches[0];start(e.target,t.clientX,t.clientY)},{passive:true});
     host.addEventListener('touchmove',function(e){var t=e.touches[0];move(t.clientX,t.clientY)},{passive:true});
     host.addEventListener('touchend',end);host.addEventListener('touchcancel',function(){clear();it=null});
@@ -3205,7 +3220,17 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   function isStored(x){return x&&x.key&&!/^blob:|^https?:/.test(x.key)}
   function splitExt(n){var m=/^(.*?)(\.[A-Za-z0-9]{1,5})$/.exec(n||'');return m?[m[1],m[2]]:[n||'','']}
   function editBox(html){var o=document.createElement('div');o.className='mled-ov';o.innerHTML='<div class="mled">'+html+'</div>';document.body.appendChild(o);
-    o.addEventListener('click',function(e){if(e.target===o)o.remove()});return o}
+    var t0=Date.now();o.addEventListener('click',function(e){if(Date.now()-t0<600){e.stopPropagation();e.preventDefault();return}if(e.target===o)o.remove()},true);return o}
+  // a name box (text selected) and a ticked confirmation, shared by the playlist and the file browser
+  function askName(title,val,done){var o=editBox('<b></b><input type="text" class="mled-in" spellcheck="false"><div class="mled-b"><button type="button" class="mled-no">Cancel</button><button type="button" class="mled-ok">OK</button></div>');
+    o.querySelector('b').textContent=title;var inp=o.querySelector('input');inp.value=val;inp.focus();inp.select();setTimeout(function(){inp.focus();inp.select()},60);
+    function go(){var nn=inp.value.trim().replace(/[\\/:*?"<>|]/g,'');o.remove();if(nn&&nn!==val)done(nn)}
+    o.querySelector('.mled-ok').onclick=go;o.querySelector('.mled-no').onclick=function(){o.remove()};inp.addEventListener('keydown',function(e){if(e.key==='Enter')go()})}
+  function confirmTick(title,names,tickText,btn,done){var o=editBox('<b></b><p class="mled-name"></p><label class="mled-tick"><input type="checkbox"> <span></span></label><div class="mled-b"><button type="button" class="mled-no">Cancel</button><button type="button" class="mled-ok mled-del" disabled></button></div>');
+    o.querySelector('b').textContent=title;o.querySelector('.mled-name').textContent=names.slice(0,6).join(', ')+(names.length>6?' … ('+names.length+')':'');o.querySelector('.mled-tick span').textContent=tickText;
+    var tk=o.querySelector('input'),ok=o.querySelector('.mled-ok');ok.textContent=btn;tk.checked=false;tk.onchange=function(){ok.disabled=!tk.checked};
+    o.querySelector('.mled-no').onclick=function(){o.remove()};ok.onclick=function(){if(!tk.checked)return;o.remove();done()}}
+  window.__mmAskName=askName;window.__mmConfirm=confirmTick;
   function toast(t){var d=el('mmToast');if(!d){d=document.createElement('div');d.id='mmToast';document.body.appendChild(d)}d.textContent=t;d.classList.add('on');clearTimeout(d.__t);d.__t=setTimeout(function(){d.classList.remove('on')},2600);try{note(t)}catch(e){}}
   // rename a stored file: box with the name selected, extension hidden. done(newKey,newName)
   function renameStored(key,name,stored,done){
@@ -3222,6 +3247,17 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   }
   // delete stored files after a ticked confirmation. items: [{key,name}], done(list of deleted keys)
   function deleteStored(items,done){
+    var OP=window.MYmusicOps,full=false;try{full=!!(OP&&OP.hasAll())}catch(e){}
+    var paths=items.map(function(x){var m=/^file:\/\/(\/.*)$/.exec(x.key||'');return m?decodeURIComponent(m[1]):null});
+    if(full&&paths.every(function(p){return p})){
+      confirmTick('Move to the recycle bin?',items.map(function(x){return x.name}),'Yes, delete '+(items.length>1?'these '+items.length+' files':'this file')+' (restore from ♻ Bin in Files)','Delete',function(){
+        var j=++editJob;window.__opsDone0=window.__opsDone0||null;
+        var key='pl'+j;toast('Deleting…');
+        var prev=window.__opsDone;window.__opsDone=function(job,r){if(job!==900000+j){prev&&prev(job,r);return}window.__opsDone=prev;
+          var gone=(r.done||[]).map(function(p){var k=paths.indexOf(p);return k>=0?items[k].key:null}).filter(function(k){return k});
+          toast(gone.length?'🗑 Moved to the recycle bin':'Could not delete: '+((r.failed&&r.failed[0])||r.error||''));done(gone)};
+        try{OP.trash(JSON.stringify(paths),900000+j)}catch(e){window.__opsDone=prev;toast('Could not delete.')}});
+      return}
     var o=editBox('<b>Delete from storage?</b><p class="mled-name"></p><label class="mled-tick"><input type="checkbox"> Yes, delete '+(items.length>1?'these '+items.length+' files':'this file')+' from the phone</label><div class="mled-b"><button type="button" class="mled-no">Cancel</button><button type="button" class="mled-ok mled-del" disabled>Delete</button></div>');
     o.querySelector('.mled-name').textContent=items.map(function(x){return x.name}).slice(0,6).join(', ')+(items.length>6?' …':'');
     var tk=o.querySelector('input'),ok=o.querySelector('.mled-ok');tk.onchange=function(){ok.disabled=!tk.checked};
@@ -3393,6 +3429,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     var ok=false;try{ok=FB.hasPermission()}catch(e){}
     if(!ok){fmMsg('To browse your folders, allow the app to read music and videos.<br><button type="button" class="fm-primary" id="fmAllow">Allow access</button>');el('fmAllow').onclick=function(){try{FB.requestPermission()}catch(e){}};return}
     try{fm.roots=JSON.parse(FB.roots())}catch(e){fm.roots=[]}
+    fmNeedShow(!!OPS&&!hasAll());
     fmRenderRoots();
     var start=fm.path&&fm.roots.some(function(r){return fm.path.indexOf(r.path)===0})?fm.path:(fm.roots[0]&&fm.roots[0].path);
     if(start)fmGo(start);else fmMsg('No storage was found.');
@@ -3444,7 +3481,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     if(!arr.length){fmMsg(fm.items.length?'Nothing matches.':'No folders or audio/video files here.');fmCount();return}
     arr.forEach(function(x){
       var row=document.createElement('div');row.className='fm-item'+(x.dir?' dir':' '+x.kind)+(fm.sel[x.path]?' on':'');row.dataset.path=x.path;
-      var icon=x.dir?'📁':(x.kind==='audio'?'♪':'▶');
+      var icon=x.dir?'📁':(x.kind==='audio'?'♪':x.kind==='file'?'📄':'▶');
       var info=x.dir?(x.count+' item'+(x.count===1?'':'s')):fmSize(x.size||0);
       row.innerHTML='<label class="fm-chk"><input type="checkbox"'+(fm.sel[x.path]?' checked':'')+'></label><button type="button" class="fm-open"><span class="fm-ic">'+icon+'</span><span class="fm-txt"><b></b><small></small></span><span class="fm-meta"></span></button>';
       row.querySelector('b').textContent=x.name;
@@ -3454,19 +3491,67 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     });
     fmCount();
   }
-  function fmCount(){var n=Object.keys(fm.sel).length;el('fmSelCount').textContent=n?n+' selected':'';el('fmAddSel').disabled=!n;el('fmRen').disabled=n!==1;el('fmDel').disabled=!n||Object.keys(fm.sel).some(function(k){return fm.sel[k].dir});
+  function fmCount(){var n=Object.keys(fm.sel).length;el('fmSelCount').textContent=n?n+' selected':'';el('fmAddSel').disabled=!n;el('fmRen').disabled=n!==1;el('fmDel').disabled=!n;el('fmCopy').disabled=!n;el('fmCut').disabled=!n;
     var vis=fmVisible();el('fmAll').checked=vis.length>0&&vis.every(function(x){return fm.sel[x.path]});}
-  // rename / delete in the file browser: long press a name (½ s rename, 3 s delete) or tick and use ✎ / 🗑
-  function fmRename(x){window.__mmRenameStored(fileUri(x.path),x.name,true,function(nk,nn){window.__mmListRenamed(fileUri(x.path),nk,nn);fmGo(fm.path)})}
-  function fmDelete(arr){arr=arr.filter(function(x){return !x.dir});if(!arr.length){window.__mmToast('Folders cannot be deleted here.');return}
-    window.__mmDeleteStored(arr.map(function(x){return {key:fileUri(x.path),name:x.name}}),function(gone){if(gone.length){window.__mmListDeleted(gone);fmGo(fm.path)}})}
+  // ---- full file manager: rename, delete to recycle bin, copy / move, new folder, recycle bin
+  var OPS=window.MYmusicOps,opsJob=0,opsWait={},fmClip=null;
+  window.__opsDone=function(job,r){if(job<0){var p=opsWait[-job+'p'];if(p)p(r);return}var f=opsWait[job];delete opsWait[job];delete opsWait[job+'p'];if(f)f(r||{})};
+  function ops(fn,args,done,prog){if(!OPS){window.__mmToast('Works in the Android app.');return}var j=++opsJob;opsWait[j]=function(r){if(r.needAll){fmNeedShow(true);window.__mmToast(r.error)}done(r)};if(prog)opsWait[j+'p']=prog;try{OPS[fn].apply(OPS,args.concat([j]))}catch(e){delete opsWait[j];window.__mmToast('Could not do that.')}}
+  function hasAll(){try{return !!(OPS&&OPS.hasAll())}catch(e){return false}}
+  function fmNeedShow(on){el('fmNeed').hidden=!on}
+  el('fmNeedBtn').addEventListener('click',function(){try{OPS.requestAll()}catch(e){}});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&!el('fm').hidden){var h=hasAll();if(h&&!el('fmNeed').hidden){fmNeedShow(false);window.__mmToast('✓ All files access is on.')}}});
+  function selArr(){return Object.keys(fm.sel).map(function(k){return fm.sel[k]})}
+  function fmRename(x){
+    if(!hasAll()){ // without full access only media files can be renamed (Android asks)
+      if(x.dir){fmNeedShow(true);return}
+      window.__mmRenameStored(fileUri(x.path),x.name,true,function(nk,nn){window.__mmListRenamed(fileUri(x.path),nk,nn);fmGo(fm.path)});return}
+    var pe=x.dir?[x.name,'']:(/^(.*?)(\.[A-Za-z0-9]{1,5})$/.exec(x.name)||[0,x.name,'']).slice(1);
+    window.__mmAskName('Rename',pe[0],function(nn){var full=nn+pe[1];
+      ops('rename',[x.path,full],function(r){if(!r.ok){window.__mmToast('Could not rename: '+(r.error||''));return}
+        window.__mmToast('✓ Renamed to '+full);window.__mmListRenamed(fileUri(x.path),fileUri(r.path),full);fmGo(fm.path)})});
+  }
+  function fmDelete(arr){
+    if(!arr.length)return;
+    if(!hasAll()){var media=arr.filter(function(x){return !x.dir});if(!media.length){fmNeedShow(true);return}
+      window.__mmDeleteStored(media.map(function(x){return {key:fileUri(x.path),name:x.name}}),function(gone){if(gone.length){window.__mmListDeleted(gone);fmGo(fm.path)}});return}
+    window.__mmConfirm('Move to the recycle bin?',arr.map(function(x){return x.name}),'Yes, delete '+(arr.length>1?'these '+arr.length+' items':'this item')+' (you can restore it from ♻ Bin)','Delete',function(){
+      ops('trash',[JSON.stringify(arr.map(function(x){return x.path}))],function(r){
+        var done=r.done||[];if(done.length)window.__mmListDeleted(done.map(fileUri));
+        window.__mmToast(done.length?'🗑 '+done.length+' moved to the recycle bin'+(r.failed&&r.failed.length?' · '+r.failed.length+' failed':''):'Could not delete: '+((r.failed&&r.failed[0])||r.error||''));fmGo(fm.path)})});
+  }
+  function fmClipSet(move){var a=selArr();if(!a.length)return;fmClip={paths:a.map(function(x){return x.path}),move:move};el('fmPaste').hidden=false;el('fmPaste').textContent='📋 '+(move?'Move':'Paste')+' '+a.length;window.__mmToast((move?'Move':'Copy')+' '+a.length+': open the target folder and tap 📋');fm.sel={};fmRender()}
+  el('fmCopy').addEventListener('click',function(){fmClipSet(false)});el('fmCut').addEventListener('click',function(){fmClipSet(true)});
+  el('fmPaste').addEventListener('click',function(){if(!fmClip)return;var c=fmClip;window.__mmToast((c.move?'Moving':'Copying')+'…');
+    ops('paste',[JSON.stringify(c.paths),fm.path,c.move],function(r){window.__mmToast(r.ok?'✓ '+r.count+' '+(c.move?'moved':'copied')+(r.failed&&r.failed.length?' · '+r.failed.length+' failed':''):'Could not: '+((r.failed&&r.failed[0])||r.error||''));
+      if(c.move&&r.ok)window.__mmListDeleted(c.paths.map(fileUri));fmClip=null;el('fmPaste').hidden=true;fmGo(fm.path)},function(p){window.__mmToast((c.move?'Moving ':'Copying ')+p.progress+' / '+p.of)})});
+  el('fmNewDir').addEventListener('click',function(){window.__mmAskName('New folder','New folder',function(nn){ops('mkdir',[fm.path,nn],function(r){window.__mmToast(r.ok?'✓ Folder made':'Could not: '+(r.error||''));fmGo(fm.path)})})});
+  el('fmRen').addEventListener('click',function(){var a=selArr();if(a.length===1)fmRename(a[0])});
+  el('fmDel').addEventListener('click',function(){fmDelete(selArr())});
+  try{fm.all=localStorage.getItem('mmFmAll')==='1'}catch(e){}
+  el('fmAllFiles').checked=!!fm.all;try{FB&&FB.setShowAll&&FB.setShowAll(!!fm.all)}catch(e){}
+  el('fmAllFiles').addEventListener('change',function(){fm.all=el('fmAllFiles').checked;try{localStorage.setItem('mmFmAll',fm.all?'1':'0')}catch(e){}try{FB.setShowAll(fm.all)}catch(e){}fmGo(fm.path)});
   window.__mmLongPress(el('fmList'),'.fm-open',function(b){var r=b.closest('.fm-item');if(r&&r._x)fmRename(r._x)},function(b){var r=b.closest('.fm-item');if(r&&r._x)fmDelete([r._x])});
-  el('fmRen').addEventListener('click',function(){var k=Object.keys(fm.sel);if(k.length===1)fmRename(fm.sel[k[0]])});
-  el('fmDel').addEventListener('click',function(){fmDelete(Object.keys(fm.sel).map(function(k){return fm.sel[k]}))});
+  // recycle bin
+  var binItems=[],binSel={};
+  function binOpen(){el('fmBinP').hidden=false;binSel={};el('fmBinList').innerHTML='<div class="fm-msg">Reading…</div>';ops('binList',[],function(r){binItems=(r.items||[]).sort(function(a,b){return b.time-a.time});binRender()})}
+  function binRender(){var h=el('fmBinList');h.innerHTML='';if(!binItems.length){h.innerHTML='<div class="fm-msg">The recycle bin is empty.</div>'}
+    binItems.forEach(function(x){var row=document.createElement('div');row.className='fm-item'+(binSel[x.id]?' on':'');
+      row.innerHTML='<label class="fm-chk"><input type="checkbox"'+(binSel[x.id]?' checked':'')+'></label><span class="fm-open"><span class="fm-ic">'+(x.dir?'📁':'📄')+'</span><span class="fm-txt"><b></b><small></small></span></span>';
+      row.querySelector('b').textContent=x.name;row.querySelector('small').textContent=(x.dir?'folder':fmSize(x.size||0))+' · '+fmDate(x.time)+' · from '+(x.orig||'').replace(/\/[^\/]*$/,'');
+      row.querySelector('input').onchange=function(){if(this.checked)binSel[x.id]=1;else delete binSel[x.id];binCount()};h.appendChild(row)});binCount()}
+  function binCount(){var n=Object.keys(binSel).length;el('fmBinRestore').disabled=!n;el('fmBinPurge').disabled=!n;el('fmBinInfo').textContent=binItems.length+' item'+(binItems.length===1?'':'s')+(n?' · '+n+' selected':'');el('fmBinAll').checked=n>0&&n===binItems.length}
+  el('fmBin').addEventListener('click',binOpen);el('fmBinClose').addEventListener('click',function(){el('fmBinP').hidden=true;fmGo(fm.path)});
+  el('fmBinAll').addEventListener('change',function(){binSel={};if(el('fmBinAll').checked)binItems.forEach(function(x){binSel[x.id]=1});binRender()});
+  el('fmBinRestore').addEventListener('click',function(){ops('binAction',[JSON.stringify(Object.keys(binSel)),true],function(r){window.__mmToast(r.ok?'↩ '+r.count+' restored':'Could not restore');binOpen()})});
+  function purge(ids,label){if(!ids.length)return;window.__mmConfirm('Delete forever?',[label],'Yes, delete for good (cannot be undone)','Delete forever',function(){ops('binAction',[JSON.stringify(ids),false],function(r){window.__mmToast(r.ok?'Deleted '+r.count+' for good':'Could not delete');binOpen()})})}
+  el('fmBinPurge').addEventListener('click',function(){var ids=Object.keys(binSel);purge(ids,ids.length+' item'+(ids.length>1?'s':''))});
+  el('fmBinEmpty').addEventListener('click',function(){purge(binItems.map(function(x){return x.id}),'all '+binItems.length+' items in the bin')});
   el('fmList').addEventListener('click',function(e){
     var row=e.target.closest('.fm-item');if(!row)return;var x=row._x;
     if(e.target.closest('.fm-chk')){var cb=row.querySelector('input');if(e.target!==cb)return;if(cb.checked)fm.sel[x.path]=x;else delete fm.sel[x.path];row.classList.toggle('on',cb.checked);fmCount();return}
     if(x.dir){fmGo(x.path);return}
+    if(x.kind==='file'){window.__mmToast('Not an audio or video file.');return}
     // a file: add it to the playlist and play it
     var i=upsert({orig:fileUri(x.path),uri:fileUri(x.path),name:x.name,type:x.kind+'/file',size:x.size});saveList();fmClose();playItem(i);
   });
@@ -3484,7 +3569,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     };
     try{FB.collect(JSON.stringify(paths),el('fmRec').checked,job)}catch(e){note('Could not add.')}
   }
-  el('fmAddSel').addEventListener('click',function(){var ps=Object.keys(fm.sel);fmAddPaths(ps,ps.length+' selected item'+(ps.length>1?'s':''))});
+  el('fmAddSel').addEventListener('click',function(){var ps=Object.keys(fm.sel).filter(function(k){return fm.sel[k].dir||fm.sel[k].kind!=='file'});fmAddPaths(ps,ps.length+' selected item'+(ps.length>1?'s':''))});
   el('fmAddHere').addEventListener('click',function(){if(fm.path)fmAddPaths([fm.path],'this folder')});
   // sort and view options
   function fmOptsShow(on){el('fmOptsPanel').hidden=!on;el('fmOpts').textContent=on?'⇅ Sort / View ▴':'⇅ Sort / View ▾';el('fmOpts').setAttribute('aria-expanded',on?'true':'false')}
