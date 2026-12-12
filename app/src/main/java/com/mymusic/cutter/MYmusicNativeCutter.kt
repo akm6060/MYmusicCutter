@@ -1163,7 +1163,7 @@ class MYmusicNativeCutter(
         val parts = when { cores >= 8 -> 6; cores >= 6 -> 4; cores >= 4 -> 3; else -> 2 }.coerceAtMost(maxOf(2, (durUs / 60_000_000L).toInt()))
         val W = 10_000L                                   // 10 ms
         val partW = (durUs / parts / W).toInt()           // windows per part
-        val overW = 300                                   // 3 s overlap read past the end
+        val overW = 1200                                  // 12 s overlap read past the end (finds jumps that land up to 9 s off)
         val data = arrayOfNulls<FloatArray>(parts)        // per part: dB per window from its start (own timeline)
         val done = java.util.concurrent.atomic.AtomicLong(0)
         var lastPct = -1
@@ -1190,18 +1190,18 @@ class MYmusicNativeCutter(
             val d = data[p]!!
             var shift = 0
             val tail = prevTail
-            if (p > 0 && tail != null && tail.size >= 150) {
+            if (p > 0 && tail != null && tail.size >= 400) {
                 var best = 0.0; var bestL = 0
                 val m = tail.average(); var v = 0.0; for (x in tail) v += (x - m) * (x - m)
                 if (v / tail.size > 9.0) {                // only when the overlap has some ups and downs
-                    for (L in -200..200) {
+                    for (L in -900..900) {
                         var s = 0.0; var a2 = 0.0; var b2 = 0.0; var n = 0
                         for (i in tail.indices) { val j = i + L; if (j < 0 || j >= d.size) continue; val a = tail[i] - m; val b = d[j] - m; s += a * b; a2 += a * a; b2 += b * b; n++ }
-                        if (n > 100) { val c = s / Math.sqrt(a2 * b2 + 1e-9); if (c > best) { best = c; bestL = L } }
+                        if (n >= 300) { val c = s / Math.sqrt(a2 * b2 + 1e-9); if (c > best) { best = c; bestL = L } }
                     }
                     if (best > 0.8) shift = bestL
                     synchronized(fastInfo) { fastInfo.add("part $p: match %.2f at %d".format(best, bestL)) }
-                    if (!trusted && best <= 0.8) { synchronized(fastInfo) { fastInfo.add("no match: reading from the start") }; return null }
+                    if (best <= 0.8) { synchronized(fastInfo) { fastInfo.add("no match: reading from the start") }; return null }
                 } else if (!trusted) { synchronized(fastInfo) { fastInfo.add("join in silence: reading from the start") }; return null }
             } else if (p > 0 && !trusted) return null
             // part p starts a little late on its own timeline: the first moments come from the end of part p-1

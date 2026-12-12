@@ -320,7 +320,7 @@ except Exception as ex:
     say("extras test error", repr(ex))
 
 # fast song finder (several cores): cassette (raw AAC) and a 7.6-minute VBR MP3 without a seek table
-for name, typ, expect in (("cassette.aac", "audio/aac", "mid-silence: s0 e~127 s~127 e~256 s~256 end"), ("vbr3.mp3", "audio/mpeg", "s0 e152.5 s152.5 e307.5 s307.5 e460")):
+for name, typ, expect in (("ytwebm.mp3", "audio/webm", "s0 e127.5 s127.5 e257.5 s257.5 e390"), ("cassette.aac", "audio/aac", "mid-silence: s0 e~127 s~127 e~256 s~256 end"), ("vbr3.mp3", "audio/mpeg", "s0 e152.5 s152.5 e307.5 s307.5 e460")):
     try:
         adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "file:///sdcard/Download/" + name, "-t", typ, "-n", "com.mymusic.cutter/.MainActivity")
         time.sleep(8)
