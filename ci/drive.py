@@ -223,6 +223,26 @@ for name in ["ytm4a.mp3", "ytwebm.mp3"]:
         if n and ("parts" in n or "failed" in n or "None" in n): break
     say(name, "save:", n)
 say("saved files", adb("shell", "ls -lR '/sdcard/Download/Media Center/'"))
+# a cut Opus part (now .opus, not .webm) must seek at once
+try:
+    ls = adb("shell", "ls -R '/sdcard/Download/Media Center/'")
+    op = [l.strip() for l in ls.splitlines() if l.strip().endswith(".opus")]
+    say("opus parts", op[:3], "| webm parts:", [l for l in ls.splitlines() if l.strip().endswith(".webm")][:3])
+    if op:
+        found = adb("shell", "find '/sdcard/Download/Media Center/' -name '" + op[0] + "'").strip().splitlines()[0]
+        adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "file://" + found.replace(" ", "%20"), "-t", "audio/ogg", "-n", "com.mymusic.cutter/.MainActivity")
+        time.sleep(6)
+        js("window.__pl=0;var m=document.querySelector('#videoSeek');'ok'")
+        say("opus part state", js(STATE))
+        js("var b=document.getElementById('videoPlay');if(b.textContent.indexOf('▶')>=0)b.click();'ok'"); time.sleep(2)
+        for frac in (0.7, 0.2, 0.9):
+            js("window.__sk=performance.now();window.__sd=0;var am=window.__mmActive?window.__mmActive():null;var s=document.getElementById('videoSeek');s.value=%d;s.dispatchEvent(new Event('input'));s.dispatchEvent(new Event('change'));'ok'" % int(frac * 1000))
+            seq = []
+            for k in range(12):
+                time.sleep(0.25); seq.append(js("document.getElementById('videoCurrent').textContent"))
+            say("opus seek to", frac, "of", js("document.getElementById('videoDuration').textContent"), "positions every 0.25 s:", " ".join(seq))
+except Exception as ex:
+    say("opus part test error", repr(ex))
 
 # ---- A-B repeat on the cassette: marks from the song finder, loop the first song
 adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "file:///sdcard/Download/cassette.aac", "-t", "audio/aac", "-n", "com.mymusic.cutter/.MainActivity")

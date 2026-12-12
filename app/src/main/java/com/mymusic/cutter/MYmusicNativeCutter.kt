@@ -699,14 +699,16 @@ class MYmusicNativeCutter(
                 }
                 else -> {
                     val plan = probeContainer(source, isAudio)
-                    val ext = if (plan.webm) ".webm" else if (isAudio) extFor(name, ".m4a") else extFor(name, ".mp4")
+                    val sound = isAudio || plan.soundOnly
+                    val ext = when { plan.ogg -> ".opus"; plan.webm && sound -> ".weba"; plan.webm -> ".webm"; isAudio -> extFor(name, ".m4a"); else -> extFor(name, ".mp4") }
                     val mime = when {
-                        plan.webm && isAudio -> "audio/webm"
+                        plan.ogg -> "audio/ogg"
+                        plan.webm && sound -> "audio/webm"
                         plan.webm -> "video/webm"
                         isAudio -> "audio/mp4"
                         else -> "video/mp4"
                     }
-                    val t = createOutput(if (isAudio) Kind.AUDIO else Kind.VIDEO, name, ext, mime); target = t
+                    val t = createOutput(if (sound && (plan.webm || isAudio)) Kind.AUDIO else Kind.VIDEO, name, ext, mime); target = t
                     muxCut(source, t, plan, ranges, maxOf(totalUs, 1L)); finishOutput(t)
                 }
             }
@@ -875,8 +877,8 @@ class MYmusicNativeCutter(
                         kind = if (isAudio) "audio" else "video"
                         val first = plans[0]
                         require(plans.all { it.webm == first.webm }) { "MP4 and WebM files cannot be joined together." }
-                        val ext = if (first.webm) ".webm" else if (isAudio) extFor(name, ".m4a") else extFor(name, ".mp4")
-                        val mime = when { first.webm && isAudio -> "audio/webm"; first.webm -> "video/webm"; isAudio -> "audio/mp4"; else -> "video/mp4" }
+                        val ext = when { first.ogg && plans.all { it.ogg } -> ".opus"; first.webm && isAudio -> ".weba"; first.webm -> ".webm"; isAudio -> extFor(name, ".m4a"); else -> extFor(name, ".mp4") }
+                        val mime = when { ext == ".opus" -> "audio/ogg"; first.webm && isAudio -> "audio/webm"; first.webm -> "video/webm"; isAudio -> "audio/mp4"; else -> "video/mp4" }
                         val t = createOutput(if (isAudio) Kind.AUDIO else Kind.VIDEO, name, ext, mime); target = t
                         joinContainers(sources, plans, t)
                         saved = finishOutput(t)
@@ -909,7 +911,7 @@ class MYmusicNativeCutter(
     private fun joinContainers(sources: List<Source>, plans: List<ContainerPlan>, t: OutputTarget) {
         val first = plans[0]
         val muxer = MediaMuxer(t.pfd.fileDescriptor,
-            if (first.webm) MediaMuxer.OutputFormat.MUXER_OUTPUT_WEBM else MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+            muxerFormat(if (plans.all { it.ogg }) first else ContainerPlan(first.formats, first.rotation, first.maxInput, first.webm, false)))
         var started = false
         try {
             // one output track per kind (video, audio), taken from the first file
@@ -1426,9 +1428,23 @@ class MYmusicNativeCutter(
 
     // ---------------------------------------------------------------- MP4 / M4A / WebM
 
+    /**
+     * ogg: a sound-only Opus part is saved as an .opus (Ogg) file. Android's WebM writer puts no seek index (Cues)
+     * into a sound-only file, so a player must read such a part from the start to reach any point: that made the
+     * seek slider wait many seconds. Ogg needs no index (Android 10+); older phones get a sound-only .weba file.
+     */
     private class ContainerPlan(
-        val formats: LinkedHashMap<Int, MediaFormat>, val rotation: Int, val maxInput: Int, val webm: Boolean
-    )
+        val formats: LinkedHashMap<Int, MediaFormat>, val rotation: Int, val maxInput: Int, val webm: Boolean,
+        val ogg: Boolean = false
+    ) {
+        val soundOnly get() = formats.values.all { (it.getString(MediaFormat.KEY_MIME) ?: "").startsWith("audio/") }
+    }
+
+    private fun muxerFormat(plan: ContainerPlan): Int = when {
+        plan.ogg && Build.VERSION.SDK_INT >= 29 -> MediaMuxer.OutputFormat.MUXER_OUTPUT_OGG
+        plan.webm -> MediaMuxer.OutputFormat.MUXER_OUTPUT_WEBM
+        else -> MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4
+    }
 
     /** Checks the tracks before anything is created, so unsupported files fail without leaving a file. */
     private fun probeContainer(source: Source, audioOnly: Boolean): ContainerPlan {
@@ -1474,14 +1490,15 @@ class MYmusicNativeCutter(
                     ", which Android cannot save without re-encoding. MP3, WAV, AAC/M4A, MP4 (H.264/H.265) and WebM work."
             }
         }
-        return ContainerPlan(trackFormats, rotation, maxInput, webm)
+        val ogg = webm && Build.VERSION.SDK_INT >= 29 && mimes.size == 1 && mimes[0] == MediaFormat.MIMETYPE_AUDIO_OPUS
+        return ContainerPlan(trackFormats, rotation, maxInput, webm, ogg)
     }
 
     /** Copies the selected parts straight into the final output file. */
     private fun muxCut(source: Source, t: OutputTarget, plan: ContainerPlan, ranges: List<LongArray>, totalUs: Long) {
         val muxer = MediaMuxer(
             t.pfd.fileDescriptor,
-            if (plan.webm) MediaMuxer.OutputFormat.MUXER_OUTPUT_WEBM else MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4
+            muxerFormat(plan)
         )
         var started = false
         var wroteAny = false
