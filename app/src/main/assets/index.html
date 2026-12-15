@@ -1811,7 +1811,7 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
   </div>
   <section class="fm" id="fm" hidden aria-label="File manager">
     <header class="fm-top"><button type="button" id="fmClose" aria-label="Close">✕</button><b>Files</b><span class="sp"></span>
-      <button type="button" id="fmAkfm" aria-label="Open AK FileManager">📂 AK FM</button><button type="button" id="fmTheme" aria-label="Colour theme">🎨</button><button type="button" id="fmOpts" aria-label="Sort and view options" aria-expanded="false">⇅ Sort / View ▾</button></header>
+      <button type="button" id="fmTheme" aria-label="Colour theme">🎨</button><button type="button" id="fmOpts" aria-label="Sort and view options" aria-expanded="false">⇅ Sort / View ▾</button></header>
     <div class="fm-roots" id="fmRoots"></div>
     <div class="fm-path"><button type="button" id="fmUp" aria-label="Up one folder">⬆</button><div class="fm-crumbs" id="fmCrumbs"></div></div>
     <div class="fm-opts" id="fmOptsPanel" hidden>
@@ -3570,7 +3570,6 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
         window.__mmToast(done.length?'🗑 '+done.length+' moved to the recycle bin'+(r.failed&&r.failed.length?' · '+r.failed.length+' failed':''):'Could not delete: '+((r.failed&&r.failed[0])||r.error||''));fmGo(fm.path)})})();
   }
   function fmClipSet(move){var a=selArr();if(!a.length)return;fmClip={paths:a.map(function(x){return x.path}),move:move};el('fmPaste').hidden=false;el('fmPaste').textContent='📋 '+(move?'Move':'Paste')+' '+a.length;window.__mmToast((move?'Move':'Copy')+' '+a.length+': open the target folder and tap 📋');fm.sel={};fmRender()}
-  el('fmAkfm').addEventListener('click',function(){try{window.MYmusicOps.openFileManager()}catch(e){window.__mmToast('AK FileManager could not open.')}});
   el('fmCopy').addEventListener('click',function(){fmClipSet(false)});el('fmCut').addEventListener('click',function(){fmClipSet(true)});
   el('fmPaste').addEventListener('click',function(){if(!fmClip)return;var c=fmClip;window.__mmToast((c.move?'Moving':'Copying')+'…');
     ops('paste',[JSON.stringify(c.paths),fm.path,c.move],function(r){window.__mmToast(r.ok?'✓ '+r.count+' '+(c.move?'moved':'copied')+(r.failed&&r.failed.length?' · '+r.failed.length+' failed':''):'Could not: '+((r.failed&&r.failed[0])||r.error||''));

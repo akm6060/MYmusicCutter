@@ -39,14 +39,6 @@
         </intent>
     </queries>
 
-    <!-- AK FileManager (built in) -->
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
-    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
-    <uses-permission android:name="android.permission.USE_FINGERPRINT" />
-    <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT" />
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <application
         android:allowBackup="false"
         android:label="Ak Media Center"
@@ -54,27 +46,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:requestLegacyExternalStorage="true"
         android:theme="@android:style/Theme.Material.NoActionBar"
-        android:largeHeap="true"
         android:usesCleartextTraffic="true">
-        <!-- AK FileManager v3.8, built in: every feature (encryption, recycle bin, cloud, FTP, zip, search, viewers) -->
-        <activity
-            android:name="com.ak.filemanager.MainActivity"
-            android:exported="false"
-            android:label="AK FileManager"
-            android:theme="@style/AKDark0"
-            android:launchMode="singleTask"
-            android:taskAffinity="com.mymusic.cutter.akfm"
-            android:configChanges="density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|keyboardHidden|keyboard"
-            android:windowSoftInputMode="adjustResize" />
-        <service
-            android:name="com.ak.filemanager.FtpService"
-            android:exported="false"
-            android:foregroundServiceType="dataSync" />
-        <provider
-            android:name="com.ak.filemanager.FileProvider"
-            android:exported="false"
-            android:authorities="com.mymusic.cutter.akfm.files"
-            android:grantUriPermissions="true" />
         <service
             android:name=".PlaybackService"
             android:exported="false"

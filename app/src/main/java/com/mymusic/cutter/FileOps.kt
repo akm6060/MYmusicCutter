@@ -108,17 +108,10 @@ class FileOps(private val activity: MainActivity, private val webView: WebView) 
         return File(m?.value ?: Environment.getExternalStorageDirectory().absolutePath)
     }
 
-    // Recycle bin shared with the built-in AK FileManager: "<storage>/.AKRecycle/<id>" plus a ".index" file with one
-    // line per item: id <tab> original path <tab> time. Items deleted here show in AK FileManager's bin and the other way round.
-    private fun binDir(root: File) = File(root, ".AKRecycle").also { if (!it.exists()) { it.mkdirs(); try { File(it, ".nomedia").createNewFile() } catch (_: Exception) {} } }
-    private fun readBinIndex(bin: File): LinkedHashMap<String, Array<String>> {
-        val m = LinkedHashMap<String, Array<String>>()
-        try { File(bin, ".index").forEachLine { l -> val p = l.split('\t'); if (p.size >= 3) m[p[0]] = arrayOf(p[1], p[2]) } } catch (_: Exception) {}
-        return m
-    }
-    private fun writeBinIndex(bin: File, m: Map<String, Array<String>>) {
-        File(bin, ".index").writeText(m.entries.joinToString("") { it.key + "\t" + it.value[0] + "\t" + it.value[1] + "\n" })
-    }
+    private fun binDir(root: File) = File(root, ".AKMediaBin").also { if (!it.exists()) { it.mkdirs(); try { File(it, ".nomedia").createNewFile() } catch (_: Exception) {} } }
+
+    private fun readIndex(bin: File): JSONArray = try { JSONArray(File(bin, "index.json").readText()) } catch (_: Exception) { JSONArray() }
+    private fun writeIndex(bin: File, a: JSONArray) { File(bin, "index.json").writeText(a.toString()) }
 
     private fun roots(): List<File> {
         val out = LinkedHashSet<String>()
@@ -142,13 +135,16 @@ class FileOps(private val activity: MainActivity, private val webView: WebView) 
                     try {
                         val bin = binDir(volumeRoot(f))
                         if (f.absolutePath.startsWith(bin.absolutePath)) throw IllegalStateException("already in the bin")
-                        val id = System.currentTimeMillis().toString() + "_" + Integer.toHexString(java.util.Random().nextInt(1048575))
-                        val dest = File(bin, id)
+                        val id = System.currentTimeMillis().toString(36) + i.toString(36)
+                        val dest = File(bin, id + "__" + f.name)
+                        val size = sizeOf(f); val isDir = f.isDirectory
                         var ok = f.renameTo(dest)
                         if (!ok) { ok = copyAny(f, dest) && deleteAny(f) }
                         if (!ok) throw IllegalStateException("Android did not allow it")
-                        java.io.FileOutputStream(File(bin, ".index"), true).use { it.write((id + "\t" + f.absolutePath + "\t" + System.currentTimeMillis() + "\n").toByteArray()) }
-                        scan(f.absolutePath)
+                        val idx = readIndex(bin)
+                        idx.put(JSONObject().put("id", id).put("name", f.name).put("orig", f.absolutePath).put("time", System.currentTimeMillis()).put("size", size).put("dir", isDir).put("bin", dest.absolutePath))
+                        writeIndex(bin, idx)
+                        if (isDir) scan(f.absolutePath) else scan(f.absolutePath)
                         done.put(f.absolutePath)
                     } catch (e: Exception) { failed.put(f.name + ": " + (e.message ?: "error")) }
                 }
@@ -178,21 +174,17 @@ class FileOps(private val activity: MainActivity, private val webView: WebView) 
             val all = JSONArray()
             try {
                 for (r in roots()) {
-                    val bin = File(r, ".AKRecycle"); if (!bin.isDirectory) continue
-                    val idx = readBinIndex(bin)
-                    for (f in bin.listFiles() ?: emptyArray()) {
-                        if (f.name == ".index" || f.name == ".nomedia") continue
-                        val e = idx[f.name]; val orig = e?.get(0) ?: File(r, f.name).absolutePath
-                        all.put(JSONObject().put("id", r.absolutePath + "|" + f.name).put("name", orig.substringAfterLast('/')).put("orig", orig)
-                            .put("time", e?.get(1)?.toLongOrNull() ?: f.lastModified()).put("size", sizeOf(f)).put("dir", f.isDirectory).put("bin", f.absolutePath))
-                    }
+                    val bin = File(r, ".AKMediaBin"); if (!bin.isDirectory) continue
+                    val idx = readIndex(bin); val keep = JSONArray()
+                    for (i in 0 until idx.length()) { val o = idx.getJSONObject(i); if (File(o.getString("bin")).exists()) { keep.put(o); all.put(o) } }
+                    if (keep.length() != idx.length()) writeIndex(bin, keep)
                 }
             } catch (_: Exception) {}
             reply(job, JSONObject().put("ok", true).put("items", all))
         }
     }
 
-    /** ids ("<storage>|<id>"): put back (restore=true) or delete for good. */
+    /** ids: put back (restore=true) or delete for good. */
     @JavascriptInterface
     fun binAction(idsJson: String, restore: Boolean, job: Int) {
         exec.execute {
@@ -200,28 +192,24 @@ class FileOps(private val activity: MainActivity, private val webView: WebView) 
             val ids = JSONArray(idsJson).let { a -> (0 until a.length()).map { a.getString(it) }.toSet() }
             var n = 0; val failed = JSONArray()
             for (r in roots()) {
-                val bin = File(r, ".AKRecycle"); if (!bin.isDirectory) continue
-                val idx = readBinIndex(bin); var changed = false
-                for (f in bin.listFiles() ?: emptyArray()) {
-                    if (r.absolutePath + "|" + f.name !in ids) continue
-                    val orig = idx[f.name]?.get(0) ?: File(r, f.name).absolutePath
-                    val ok = if (restore) {
-                        var dest = File(orig); dest.parentFile?.mkdirs()
+                val bin = File(r, ".AKMediaBin"); if (!bin.isDirectory) continue
+                val idx = readIndex(bin); val keep = JSONArray()
+                for (i in 0 until idx.length()) {
+                    val o = idx.getJSONObject(i)
+                    if (o.getString("id") !in ids) { keep.put(o); continue }
+                    val src = File(o.getString("bin"))
+                    if (restore) {
+                        var dest = File(o.getString("orig")); dest.parentFile?.mkdirs()
                         if (dest.exists()) { val dot = dest.name.lastIndexOf('.'); val b = if (dot > 0) dest.name.substring(0, dot) else dest.name; val e = if (dot > 0) dest.name.substring(dot) else ""; var k = 2; while (File(dest.parentFile, "$b ($k)$e").exists()) k++; dest = File(dest.parentFile, "$b ($k)$e") }
-                        (f.renameTo(dest) || (copyAny(f, dest) && deleteAny(f))).also { if (it) { if (dest.isDirectory) scanTree(dest) else scan(dest.absolutePath) } }
-                    } else deleteAny(f)
-                    if (ok) { n++; idx.remove(f.name); changed = true } else failed.put(orig.substringAfterLast('/'))
+                        if (src.renameTo(dest) || (copyAny(src, dest) && deleteAny(src))) { n++; if (dest.isDirectory) scanTree(dest) else scan(dest.absolutePath) } else { keep.put(o); failed.put(o.getString("name")) }
+                    } else {
+                        if (deleteAny(src)) n++ else { keep.put(o); failed.put(o.getString("name")) }
+                    }
                 }
-                if (changed) writeBinIndex(bin, idx)
+                writeIndex(bin, keep)
             }
             reply(job, JSONObject().put("ok", n > 0).put("count", n).put("failed", failed))
         }
-    }
-
-    /** Opens the built-in AK FileManager (all its features: encryption, bin, cloud, FTP, zip, search...). */
-    @JavascriptInterface
-    fun openFileManager() {
-        try { activity.startActivity(android.content.Intent().setClassName(activity.packageName, "com.ak.filemanager.MainActivity").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
     }
 
     // ------------------------------------------------------------------ copy / move

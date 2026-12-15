@@ -11,8 +11,8 @@ android {
         applicationId "com.mymusic.cutter"
         minSdk 26
         targetSdk 35
-        versionCode 85
-        versionName "8.0"
+        versionCode 84
+        versionName "7.9"
         ndk {
             abiFilters "arm64-v8a", "armeabi-v7a"   // phones; x86_64 only in the emulator test build
         }
@@ -73,29 +73,4 @@ dependencies {
     implementation "androidx.media3:media3-effect:1.5.0"
     // FFmpeg audio decoders (AC3, E-AC3, DTS, TrueHD, ...) for films whose sound the phone cannot decode
     implementation "org.jellyfin.media3:media3-ffmpeg-decoder:1.5.0+1"
-}
-
-// AK FileManager v3.8 is built in as its own ready-made code file (app/akfm/akfm.dex). After the app is packed,
-// that file is added to the APK next to the app's own code, then the APK is aligned and signed again.
-def addAkFm = { File apk ->
-    if (!apk.exists()) return
-    def sdk = android.sdkDirectory
-    def bt = new File(sdk, "build-tools/" + android.buildToolsVersion)
-    def tmp = new File(apk.parentFile, "akfm-tmp"); tmp.deleteDir(); tmp.mkdirs()
-    def n = 0
-    new java.util.zip.ZipFile(apk).withCloseable { z -> z.entries().each { if (it.name ==~ /classes\d*\.dex/) n++ } }
-    def dexName = "classes" + (n + 1) + ".dex"
-    java.nio.file.Files.copy(file("akfm/akfm.dex").toPath(), new File(tmp, dexName).toPath())
-    exec { workingDir tmp; commandLine "zip", "-q", apk.absolutePath, dexName }
-    def aligned = new File(tmp, "aligned.apk")
-    exec { commandLine new File(bt, "zipalign").absolutePath, "-f", "-p", "4", apk.absolutePath, aligned.absolutePath }
-    exec { commandLine new File(bt, "apksigner").absolutePath, "sign", "--ks", file("akmedia.jks").absolutePath, "--ks-pass", "pass:akmedia1", "--key-pass", "pass:akmedia1", "--ks-key-alias", "akmedia", "--out", apk.absolutePath, aligned.absolutePath }
-    tmp.deleteDir()
-    println "AK FileManager added as " + dexName
-}
-tasks.matching { it.name == "assembleRelease" || it.name == "assembleDebug" }.configureEach { t ->
-    t.doLast {
-        def dir = new File(buildDir, "outputs/apk/" + (t.name == "assembleRelease" ? "release" : "debug"))
-        dir.listFiles()?.findAll { it.name.endsWith(".apk") }?.each { addAkFm(it) }
-    }
 }
