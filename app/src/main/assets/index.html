@@ -250,6 +250,12 @@ input[type=range]::-webkit-slider-runnable-track{box-shadow:inset 0 1px 2px #000
 .prog .knob{background:var(--capg,linear-gradient(180deg,#fbfbfb 0,#dcdcdc 38%,#9c9c9c 47%,#7a7a7a 53%,#c9c9c9 62%,#f1f1f1 100%))!important;box-shadow:0 0 0 1px var(--capb,#2e2e2e),0 2px 3px #000b!important}
 .lvl .bar{background:var(--slot,#3a3766)!important;box-shadow:inset 0 1px 2px #0006,0 1px 0 var(--rim,#ffffff26)}
 .tg #eqAuto:not(.full),.tg #audioEqAuto:not(.full){color:#fff}
+.bshape{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;padding:0 0 6px 8px;font-size:11px;opacity:.95}
+.bshape label{display:grid;grid-template-columns:auto 1fr 42px;align-items:center;gap:4px}
+.bshape output{font-size:11px;text-align:right}
+.bshape .bw{grid-column:1/3;display:flex;gap:4px}
+.bshape .bw button{flex:1;padding:3px 0;border-radius:7px;border:1px solid var(--line,#3d4566);background:transparent;color:inherit;font:600 11px system-ui,sans-serif}
+.bshape .bw button.on{background:var(--acc,#4d8bff);color:#fff;border-color:transparent}
 </style>
 </head>
 <body>
@@ -618,8 +624,8 @@ el('btnBrowse').addEventListener('click',openBrowser);
 
 // ================================================================ sound (same engine and settings as Ak Media Center)
 var EQ_F20=[40,60,80,100,120,140,160,180,200,220,300,500,1000,2000,3000,4000,6000,8000,10000,13000];
-var FX_KEYS=['trubass','deswirl','wowfix','viva','virtual','dialog','width','bassx','level','tapenr','bdec','bbe','hfr','mach3','exciter','xfeed','preamp'];
-function eqNeutral(){return {bands:[0,0,0,0,0,0,0,0],bass:0,clarity:0,virtual:0,hiss:0,click:0,hum:0,rumble:0,tube:0,warmth:50,dialog:0,width:100,bassx:0,level:0,tapenr:0,bdec:0,bbe:0,hfr:0,mach3:0,viva:0,wowfix:0,deswirl:0,trubass:0,exciter:0,xfeed:0,preamp:0,bassHz:100,bassLoHz:30,eqMode:20,b10:[0,0,0,0,0,0,0,0,0,0],b20:EQ_F20.map(function(){return 0}),mode:'off'}}
+var FX_KEYS=['tbF','tbH','tbW','m3F','m3H','m3W','trubass','deswirl','wowfix','viva','virtual','dialog','width','bassx','level','tapenr','bdec','bbe','hfr','mach3','exciter','xfeed','preamp'];
+function eqNeutral(){return {tbF:80,tbH:100,tbW:2,m3F:60,m3H:0,m3W:2,bands:[0,0,0,0,0,0,0,0],bass:0,clarity:0,virtual:0,hiss:0,click:0,hum:0,rumble:0,tube:0,warmth:50,dialog:0,width:100,bassx:0,level:0,tapenr:0,bdec:0,bbe:0,hfr:0,mach3:0,viva:0,wowfix:0,deswirl:0,trubass:0,exciter:0,xfeed:0,preamp:0,bassHz:100,bassLoHz:30,eqMode:20,b10:[0,0,0,0,0,0,0,0,0,0],b20:EQ_F20.map(function(){return 0}),mode:'off'}}
 function eqCopy(s){var o=eqNeutral();if(!s)return o;FX_KEYS.forEach(function(k){var v=+s[k];if(s[k]!=null&&isFinite(v))o[k]=v});if(typeof s.mode==='string')o.mode=s.mode;
   if(Array.isArray(s.b20)&&s.b20.length===20)o.b20=s.b20.map(function(v){v=+v;return isFinite(v)?Math.max(-20,Math.min(20,Math.round(v))):0});
   o.preamp=Math.max(-20,Math.min(20,o.preamp||0));return o}
@@ -669,7 +675,7 @@ function hsMake(inp,bi,dbl){
         hsPaint(inp);if(navigator.vibrate)try{navigator.vibrate(30)}catch(_){}
         if(typeof eqStatus==='function')eqStatus(locks[lk]?'Locked (green): the Auto enhancer will not move this slider in any song. Long-press again to unlock.':'Unlocked: the Auto enhancer may set this slider again.')},600)}});
   w.addEventListener('pointermove',function(e){if(drag&&pid!=null&&e.pointerId!==pid)return;w.__lpLast=e.clientX;if(!drag)return;if(Math.abs(e.clientX-(w.__lpX||e.clientX))>6)clearTimeout(w.__lp);e.preventDefault();var r=w.getBoundingClientRect();if(r.width<KW+20)return;var p=(e.clientX-off-r.left-KW/2)/(r.width-KW),st=+inp.step||1;
-    p=Math.max(0,Math.min(1,p));if(lastP>=0&&Math.abs(p-lastP)>0.45&&!(w.__pend>=0&&Math.abs(p-w.__pend)<0.1)){w.__pend=p;return}w.__pend=-1;lastP=p;put(+inp.min+Math.round(p*(inp.max-inp.min)/st)*st)});
+    p=Math.max(0,Math.min(1,p));if(lastP>=0&&Math.abs(p-lastP)>0.2){if(w.__pend>=0&&Math.abs(p-w.__pend)<0.06)w.__pendN++;else{w.__pend=p;w.__pendN=1}if(w.__pendN<3)return;p=lastP+Math.max(-0.25,Math.min(0.25,p-lastP))}w.__pend=-1;lastP=p;put(+inp.min+Math.round(p*(inp.max-inp.min)/st)*st)});
   function end(e){if(e&&pid!=null&&e.pointerId!==pid&&e.type!=='lostpointercapture')return;clearTimeout(w.__lp);if(!drag)return;pid=null;drag=false;w.classList.remove('drag');inp.dispatchEvent(new Event('change'))}
   w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);w.addEventListener('lostpointercapture',end);
   hsPaint(inp)}
@@ -708,13 +714,24 @@ var CINEMA_KEYS=['dialog','width','bassx','level','virtual'];
 var CINEMA={off:{dialog:0,width:100,bassx:0,level:0,virtual:0},music:{dialog:0,width:130,bassx:30,level:20,virtual:25},movie:{dialog:35,width:140,bassx:40,level:35,virtual:55},voice:{dialog:70,width:90,bassx:0,level:45,virtual:0},night:{dialog:45,width:100,bassx:0,level:80,virtual:15}};
 function slHtml(a){return a.map(function(p){return '<div class="sl"><span>'+p[1]+'<small>'+p[2]+'</small></span><input type="range" data-k="'+p[0]+'" min="'+(p[3]||0)+'" max="'+(p[4]||100)+'" step="5" value="0"><output id="o_'+p[0]+'">0%</output></div>'}).join('')}
 el('studio').innerHTML=slHtml(STUDIO);el('cinema').innerHTML=slHtml(CIN);
-document.querySelectorAll('.sl input').forEach(function(inp){hsMake(inp,false,null)});hsMake(el('eqPreamp'),true,null);
+// True bass / Mach3: centre frequency, overtones and width, in one compact row under each slider
+[['trubass','tb'],['mach3','m3']].forEach(function(z){var inp=document.querySelector('.sl input[data-k="'+z[0]+'"]');if(!inp)return;var row=inp.closest('.sl'),p=z[1];
+  var d=document.createElement('div');d.className='bshape';d.innerHTML='<label>Centre<input type="range" data-bs="'+p+'F" min="35" max="160" step="5" value="80"><output id="bo_'+p+'F">80 Hz</output></label>'+
+    '<label>Overtones<input type="range" data-bs="'+p+'H" min="0" max="100" step="5" value="0"><output id="bo_'+p+'H">0%</output></label>'+
+    '<span class="bw">'+['Narrow','Medium','Wide'].map(function(t,i){return '<button type="button" data-bw="'+p+'W" data-v="'+(i+1)+'">'+t+'</button>'}).join('')+'</span>';
+  row.parentNode.insertBefore(d,row.nextSibling)});
+function bshapeUi(){document.querySelectorAll('.bshape input[data-bs]').forEach(function(i){var k=i.getAttribute('data-bs'),v=eqState[k];if(v==null)v=eqNeutral()[k];i.value=v;hsPaint(i);el('bo_'+k).textContent=v+(/F$/.test(k)?' Hz':'%')});
+  document.querySelectorAll('.bshape [data-bw]').forEach(function(b){var k=b.getAttribute('data-bw'),v=eqState[k]||2;b.classList.toggle('on',+b.getAttribute('data-v')===v)})}
+window.__bshapeUi=bshapeUi;
+document.querySelectorAll('.sl input').forEach(function(inp){hsMake(inp,false,null)});
+document.querySelectorAll('.bshape input[data-bs]').forEach(function(inp){hsMake(inp,false,null);inp.addEventListener('input',function(){eqState[inp.getAttribute('data-bs')]=+inp.value;bshapeUi();eqChanged()})});
+document.querySelectorAll('.bshape [data-bw]').forEach(function(b){b.addEventListener('click',function(){eqState[b.getAttribute('data-bw')]=+b.getAttribute('data-v');bshapeUi();eqChanged()})});hsMake(el('eqPreamp'),true,null);
 function rFill(inp){hsPaint(inp)}
 document.querySelectorAll('.sl input').forEach(function(inp){inp.addEventListener('input',function(){var k=inp.getAttribute('data-k');eqState[k]=+inp.value;if(CINEMA_KEYS.indexOf(k)>=0)eqState.mode='custom';eqRefreshUi();eqChanged()})});
 document.querySelectorAll('#modes [data-mode]').forEach(function(b){b.addEventListener('click',function(){var m=b.getAttribute('data-mode'),p=CINEMA[m];CINEMA_KEYS.forEach(function(k){eqState[k]=p[k]});eqState.mode=m;eqRefreshUi();eqChanged();if(m!=='off')eqStatus('Surround: '+b.textContent+'. Best with earphones; the sliders show what it set.')})});
 el('eqPreamp').addEventListener('input',function(){eqState.preamp=+el('eqPreamp').value;eqRefreshUi();eqChanged()});
 
-function eqRefreshUi(){
+function eqRefreshUi(){if(window.__bshapeUi)try{window.__bshapeUi()}catch(e){}
   for(var i=0;i<20;i++)bandPaint(i);
   if(typeof afxUi==='function'&&el('afVs').__hs)afxUi();if(typeof aoUi==='function')aoUi();
   var pr=el('eqPreamp');pr.value=eqState.preamp;pr.disabled=eqHeadroom;rFill(pr);el('preRow').classList.toggle('auto',eqHeadroom);

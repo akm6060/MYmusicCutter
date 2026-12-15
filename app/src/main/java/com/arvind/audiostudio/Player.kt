@@ -166,7 +166,7 @@ class Player(private val activity: MainActivity, private val webView: WebView) {
     @JavascriptInterface
     fun setSound(json: String) {
         val o = try { JSONObject(json) } catch (_: Exception) { return }
-        val p = FloatArray(70)
+        val p = FloatArray(76)
         val bands = o.optJSONArray("bands")
         for (i in 0 until 8) p[i] = (bands?.optDouble(i, 0.0) ?: 0.0).toFloat()
         val keys = arrayOf("bass", "clarity", "virtual", "hiss", "click", "hum", "rumble", "tube")
@@ -209,6 +209,13 @@ class Player(private val activity: MainActivity, private val webView: WebView) {
         p[67] = o.optDouble("wowfix", 0.0).toFloat().coerceIn(0f, 100f)   // wow & flutter fix
         p[68] = o.optDouble("deswirl", 0.0).toFloat().coerceIn(0f, 100f)   // de-swirl
         p[69] = o.optDouble("trubass", 0.0).toFloat().coerceIn(0f, 100f)   // True bass
+        // bass shape: centre Hz (35-160), overtones % (sent +1, 0 = default), width 1 narrow / 2 medium / 3 wide
+        p[70] = o.optDouble("tbF", 80.0).toFloat().coerceIn(35f, 160f)
+        p[71] = o.optDouble("tbH", 100.0).toFloat().coerceIn(0f, 100f) + 1f
+        p[72] = o.optDouble("tbW", 2.0).toFloat().coerceIn(1f, 3f)
+        p[73] = o.optDouble("m3F", 60.0).toFloat().coerceIn(35f, 160f)
+        p[74] = o.optDouble("m3H", 0.0).toFloat().coerceIn(0f, 100f) + 1f
+        p[75] = o.optDouble("m3W", 2.0).toFloat().coerceIn(1f, 3f)
         FxNative.setParams(p)
     }
 

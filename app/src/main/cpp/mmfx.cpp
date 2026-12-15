@@ -20,7 +20,8 @@
 
 namespace {
 
-constexpr int NPARAM = 70;   // 69 True bass (0-100)
+constexpr int NPARAM = 76;   // 70-72 True bass centre Hz (0 = 80) / overtones % + 1 (0 = 100 %) / width 0..3 (0 = medium); 73-75 the same for Mach3 bass (defaults 60 Hz, 0 %, medium)
+// (earlier:) NPARAM was 70;   // 69 True bass (0-100)
 // (earlier:) NPARAM was 69;   // 68 de-swirl (0-100)
 // (earlier:) NPARAM was 68;   // 67 wow & flutter fix (0-100)
 // (earlier:) NPARAM was 67;   // 66 Mega bass (0/1, faded)
@@ -399,7 +400,8 @@ struct Engine {
     static constexpr int HFN = 2048;
     std::vector<float> hfBuf, hfRe, hfIm, hfWin; std::vector<double> hfAvg; int hfPos = 0, hfBlocks = 0;
     // Mach3 bass: low band split off, deep boost, gently compressed so it stays tight
-    Biquad m3Lp1, m3Lp2, m3Hp1, m3Hp2, m3Sub, m3Pk; double m3Env = 0, m3G = 1, m3A = 0, m3R = 0;
+    Biquad m3Lp1, m3Lp2, m3Hp1, m3Hp2, m3Sub, m3Pk, m3hLp, m3hLp2, m3hHp, m3hHp2, m3hTop, m3hTop2;
+    double m3Shape = -1, m3hDesigned = -1, m3hEnv = 0, m3hDc = 0, tbFDesigned = -1; double m3Env = 0, m3G = 1, m3A = 0, m3R = 0;
     // headphone crossfeed: low/mid part of each side, slightly later, into the other ear
     Biquad xfLp; Delay xfD[2]; int xfDelay = 13;
     // exciter: treble band gently saturated, only the new harmonics mixed back in
@@ -428,7 +430,7 @@ struct Engine {
     // True bass (SRS TruBass style): the low bass (40-120 Hz) is turned into its upper harmonics
     // (100-320 Hz) which are mixed in, so the ear hears the deep note even on earphones and speakers
     // that cannot play it, plus a small real lift at 60 Hz
-    Biquad tbHp, tbLp, tbHHp, tbHLp, tbLift, tbHp2, tbLp2, tbHHp2, tbHLp2; double tbDc = 0, tbDcA = 0, tbEnv = 0, tbEA = 0, tbER = 0; float tbDesigned = -1;
+    Biquad tbHp, tbLp, tbHHp, tbHLp, tbLift, tbHp2, tbLp2, tbHHp2, tbHLp2; double tbDc = 0, tbDcA = 0, tbEnv = 0, tbEA = 0, tbER = 0; double tbDesigned = -1;
     WowFix wow; bool wowOn = false;
     DeSwirl dsw; bool dswOn = false;
     // Mega bass (Sony style): about +9 dB around 60 Hz, broad and warm, with a high-pass at 25 Hz so
@@ -474,7 +476,7 @@ struct Engine {
         vvHp.highpass(sr, 200, -3.01); vvLp.lowpass(sr, 7000, -3.01); vvXlp.lowpass(sr, 3000, -3.01);
         vvT = std::max(1, (int)std::lround(0.00025 * sr)); vvD.init(vvT + 8);
         wow.init(sr); wowOn = false;
-        tbHp.highpass(sr, 30, -3.01); tbHp2 = tbHp; tbLp.lowpass(sr, 80, -3.01); tbLp2 = tbLp; tbHHp.highpass(sr, 70, -3.01); tbHHp2 = tbHHp; tbHLp.lowpass(sr, 240, -3.01); tbHLp2 = tbHLp; tbDcA = 1 - std::exp(-1.0 / (0.05 * sr)); tbEA = 1 - std::exp(-1.0 / (0.001 * sr)); tbER = 1 - std::exp(-1.0 / (0.2 * sr)); tbDesigned = -1; dsw.init(sr); dswOn = false;
+        tbHp.highpass(sr, 30, -3.01); tbHp2 = tbHp; tbLp.lowpass(sr, 80, -3.01); tbLp2 = tbLp; tbHHp.highpass(sr, 70, -3.01); tbHHp2 = tbHHp; tbHLp.lowpass(sr, 240, -3.01); tbHLp2 = tbHLp; tbDcA = 1 - std::exp(-1.0 / (0.05 * sr)); tbEA = 1 - std::exp(-1.0 / (0.001 * sr)); tbER = 1 - std::exp(-1.0 / (0.2 * sr)); tbDesigned = -1; tbFDesigned = -1; m3hDesigned = -1; dsw.init(sr); dswOn = false;
         levAtt = std::exp(-1.0 / (0.008 * sr)); levRel = std::exp(-1.0 / (0.3 * sr)); levEnv = 0;
         lvSc.lowshelf(sr, 150, -6.0);   // bass counts a little less (no pumping), but is still heard
         lvMsA = 1 - std::exp(-1.0 / (0.040 * sr));                                   // loudness: 40 ms average
@@ -506,7 +508,7 @@ struct Engine {
         for (int i = 0; i < HFN; i++) hfWin[i] = 0.5f - 0.5f * std::cos(2 * M_PI * i / (HFN - 1));
         hfPos = 0; hfBlocks = 0; hfFc = 0; hfEa = tc(0.01); hfKs = tc(0.02);
         hfDc.highpass(sr, 400, -3.01);
-        m3Lp1.lowpass(sr, 120, -3.01); m3Lp2 = m3Lp1; m3Hp1.highpass(sr, 120, -3.01); m3Hp2 = m3Hp1; m3Sub.highpass(sr, 30, -3.01); m3Pk.peaking(sr, 60, 0.6, 0); m3G = 0;
+        m3Lp1.lowpass(sr, 120, -3.01); m3Lp2 = m3Lp1; m3Hp1.highpass(sr, 120, -3.01); m3Hp2 = m3Hp1; m3Sub.highpass(sr, 30, -3.01); m3Pk.peaking(sr, 60, 0.6, 0); m3G = 0; m3Shape = -1;
         m3A = tc(0.03); m3R = tc(0.35);   // slow enough not to bend the bass wave
         xfLp.lowpass(sr, 700, -3.01); xfDelay = (int)std::lround(0.0003 * sr);
         for (int c = 0; c < 2; c++) xfD[c].init(xfDelay + 4);
@@ -772,7 +774,7 @@ struct Engine {
                 if (P55 != P[55]) { P55 = P[55]; if (P55 < 0.5f) hrTarget = 1; }
                 for (int i = 0; i < NPARAM; i++) {
                     if (i == 21 || i == 22 || i == 33 || i == 55) continue;
-                    if (i >= 59 && i <= 62) { S[i] = P[i]; continue; }   // on/off switches
+                    if ((i >= 59 && i <= 62) || i >= 70) { S[i] = P[i]; continue; }   // on/off switches, bass shape settings
                     S[i] += (P[i] - S[i]) * smoothK;
                     if (std::fabs(S[i] - P[i]) < 1e-3f) S[i] = P[i];
                     if (std::fabs(S[i] - C[i]) > 1e-3f) changed = true;
@@ -969,6 +971,10 @@ struct Engine {
                 }
             }
         }
+        // bass shape settings (centre frequency, overtones, width) of True bass and Mach3 bass
+        auto qOf = [](float w, double narrow, double mid, double wide) { int k = (int)std::lround(w); return k == 1 ? narrow : k == 3 ? wide : mid; };
+        const double tbF = S[70] >= 35 ? std::min(160.0, (double)S[70]) : 80.0, tbH = S[71] >= 1 ? (S[71] - 1) / 100.0 : 1.0, tbQ = qOf(S[72], 1.5, 0.8, 0.45);
+        const double m3F = S[73] >= 35 ? std::min(160.0, (double)S[73]) : 60.0, m3H = S[74] >= 1 ? (S[74] - 1) / 100.0 : 0.0, m3Q = qOf(S[75], 1.2, 0.6, 0.35);
         // Mach3 bass: the band below 120 Hz (Linkwitz-Riley split, so the rest is untouched) is lifted up to
         // +12 dB (BBE's chip: 15 dB), sub-sonic rumble removed, and gently compressed so the bass stays deep and tight, never boomy.
         if (S[28] > 0.01f) {
@@ -985,8 +991,25 @@ struct Engine {
             m3Env += (e - m3Env) * (e > m3Env ? 1 - std::pow(1 - m3A, n) : 1 - std::pow(1 - m3R, n));
             double tg = m3Env > T ? std::pow(T / m3Env, 0.5) : 1.0;          // 2:1 above the threshold
             double gdb = std::max(0.0, full + 20 * std::log10(std::max(tg, 1e-3)));
-            if (std::fabs(gdb - m3G) > 0.05) { m3G = gdb; m3Pk.peaking(sr, 60, 0.6, gdb); }
-            for (int j = 0; j < n; j++) { Lb[j] = m3Pk.run(Lb[j], 0); Rb[j] = m3Pk.run(Rb[j], 1); }
+            const double shape = m3F * 10 + m3Q;
+            if (std::fabs(gdb - m3G) > 0.05 || std::fabs(shape - m3Shape) > 1e-6) { m3G = gdb; m3Shape = shape; m3Pk.peaking(sr, m3F, m3Q, gdb); }
+            if (m3H > 0.001 && std::fabs(m3F - m3hDesigned) > 0.5) {
+                m3hLp.lowpass(sr, m3F, -3.01); m3hLp2 = m3hLp; m3hHp.highpass(sr, m3F * 0.875, -3.01); m3hHp2 = m3hHp; m3hTop.lowpass(sr, m3F * 3, -3.01); m3hTop2 = m3hTop; m3hDesigned = m3F;
+            }
+            const float hg = (float)(3.0 * (S[28] / 100.0) * m3H);
+            for (int j = 0; j < n; j++) {
+                float h = 0;
+                if (hg > 0) {   // overtones of the bass note, made the same way as True bass
+                    float lo = m3hLp2.run(m3hLp.run(0.5f * (Lb[j] + Rb[j]), 0), 0);
+                    double a = std::fabs(lo); m3hEnv += (a - m3hEnv) * (a > m3hEnv ? tbEA : tbER);
+                    double e = std::max(m3hEnv, 1e-5), v = lo / e * 4.4668;
+                    double c = v <= 0.6 ? v : 0.6 + 0.4 * std::tanh((v - 0.6) / 0.4);
+                    double r = (c - v) / 4.4668 * e;
+                    m3hDc += (r - m3hDc) * tbDcA;
+                    h = hg * m3hTop2.run(m3hTop.run(m3hHp2.run(m3hHp.run((float)(r - m3hDc), 0), 0), 0), 0);
+                }
+                Lb[j] = m3Pk.run(Lb[j], 0) + h; Rb[j] = m3Pk.run(Rb[j], 1) + h;
+            }
         }
         // MP3 enhance: finds where a low-bit-rate encoder cut the treble off (about 11 kHz at 64 kbps,
         // 16 kHz at 128 kbps) and rebuilds the missing octave from the band just below it.
@@ -1146,9 +1169,17 @@ struct Engine {
             //  - harmonics path: the bass below the speaker size is driven 13 dB above its own peak level and only
             //    its positive peaks are rounded off (even + odd overtones, as TruBass), the overtones are lifted by
             //    an inverted equal-loudness curve and kept below 3x the speaker size, then mixed in
-            if (std::fabs(S[69] - tbDesigned) > 0.5f) { tbLift.peaking(sr, 80, 0.8, 6.0 * amt); tbDesigned = S[69]; }
+            const double key = S[69] + tbF * 1000 + tbQ * 1e7;
+            if (std::fabs(key - tbDesigned) > 0.5) {
+                tbLift.peaking(sr, tbF, tbQ, 6.0 * amt);
+                if (std::fabs(tbF - tbFDesigned) > 0.5) {   // bass taken up to the centre, overtones up to 3x the centre
+                    tbLp.lowpass(sr, tbF, -3.01); tbLp2 = tbLp; tbHHp.highpass(sr, tbF * 0.875, -3.01); tbHHp2 = tbHHp; tbHLp.lowpass(sr, tbF * 3, -3.01); tbHLp2 = tbHLp;
+                    tbHp.highpass(sr, std::min(30.0, tbF * 0.5), -3.01); tbHp2 = tbHp; tbFDesigned = tbF;
+                }
+                tbDesigned = key;
+            }
             const double G = 4.4668;   // +13 dB over the measured headroom
-            const float g = 4.4f * amt;   // octave overtone about 10 dB under the bass note at 100 %, as TruBass
+            const float g = (float)(4.4 * amt * tbH);   // overtones slider (100 % = octave overtone about 10 dB under the bass note, as TruBass)
             for (int j = 0; j < n; j++) {
                 float lo = tbLp2.run(tbLp.run(tbHp2.run(tbHp.run(0.5f * (Lb[j] + Rb[j]), 0), 0), 0), 0);
                 double a = std::fabs(lo); tbEnv += (a - tbEnv) * (a > tbEnv ? tbEA : tbER);
