@@ -244,6 +244,16 @@ for name in ["ytm4a.mp3", "ytwebm.mp3"]:
         if n and ("parts" in n or "failed" in n or "None" in n): break
     say(name, "save:", n)
 say("saved files", adb("shell", "ls -lR '/sdcard/Download/Media Center/'"))
+# built-in AK FileManager opens
+try:
+    js("MYmusicOps.openFileManager();'ok'"); time.sleep(5)
+    say("akfm", adb("shell", "dumpsys activity activities | grep -m2 -E 'topResumedActivity|mResumedActivity'").strip())
+    adb("shell", "screencap", "-p", "/sdcard/akfm.png"); adb("pull", "/sdcard/akfm.png", OUT + "/akfm.png")
+    say("akfm crash", adb("shell", "logcat -d -s AndroidRuntime:E | tail -5"))
+    adb("shell", "input", "keyevent", "4"); time.sleep(2)
+except Exception as ex:
+    say("akfm test error", repr(ex))
+
 # where each saved part really starts and ends: pull the parts and measure their sound (expected: songs 0-125,
 # 130-255, 260-385 s, so cuts at 127.5 and 257.5 s: every part starts and ends with about 2.5 s of silence)
 try:
