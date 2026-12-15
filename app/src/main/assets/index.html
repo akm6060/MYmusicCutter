@@ -1703,6 +1703,12 @@ html.light .fm-binp{background:var(--hl0,#f4f5fb)}
 .ml-del{flex:none;min-width:40px;border-radius:8px;border:1px solid #d33;background:#b3261e;color:#fff;font-size:18px}
 .fm-menu button{text-align:left;padding:10px 12px;border-radius:9px;border:1px solid #3d4566;background:#232745;color:inherit;font:600 15px system-ui,sans-serif}
 html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
+#audioEqPage .bshape{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;padding:0 0 6px 8px;font-size:11px;opacity:.95}
+#audioEqPage .bshape label{display:grid;grid-template-columns:auto 1fr 42px;align-items:center;gap:4px}
+#audioEqPage .bshape output{font-size:11px;text-align:right}
+#audioEqPage .bshape .bw{grid-column:1/3;display:flex;gap:4px}
+#audioEqPage .bshape .bw button{flex:1;padding:3px 0;border-radius:7px;border:1px solid var(--line,#3d4566);background:transparent;color:inherit;font:600 11px system-ui,sans-serif}
+#audioEqPage .bshape .bw button.on{background:var(--acc,#4d8bff);color:#fff;border-color:transparent}
 </style>
 
 <button type="button" class="video-launch" id="videoLaunch" aria-label="Add audio or video folder" title="Add audio or video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H10l2 2h6.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M12 10v6M9 13h6"/></svg></button>
@@ -2401,8 +2407,8 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
   var eqPage=el('audioEqPage'),A=null;
   function eqRouteMedia(){}
   var EQ_F20=[40,60,80,100,120,140,160,180,200,220,300,500,1000,2000,3000,4000,6000,8000,10000,13000];
-  var FX_KEYS=['trubass','deswirl','wowfix','viva','virtual','dialog','width','bassx','level','tapenr','bdec','bbe','hfr','mach3','exciter','xfeed','preamp'];
-  function eqNeutral(){return {bands:[0,0,0,0,0,0,0,0],bass:0,clarity:0,virtual:0,hiss:0,click:0,hum:0,rumble:0,tube:0,warmth:50,dialog:0,width:100,bassx:0,level:0,tapenr:0,bdec:0,bbe:0,hfr:0,mach3:0,viva:0,wowfix:0,deswirl:0,trubass:0,exciter:0,xfeed:0,preamp:0,bassHz:100,bassLoHz:30,eqMode:20,b10:[0,0,0,0,0,0,0,0,0,0],b20:EQ_F20.map(function(){return 0}),mode:'off'}}
+  var FX_KEYS=['tbF','tbH','tbW','m3F','m3H','m3W','trubass','deswirl','wowfix','viva','virtual','dialog','width','bassx','level','tapenr','bdec','bbe','hfr','mach3','exciter','xfeed','preamp'];
+  function eqNeutral(){return {tbF:80,tbH:100,tbW:2,m3F:60,m3H:0,m3W:2,bands:[0,0,0,0,0,0,0,0],bass:0,clarity:0,virtual:0,hiss:0,click:0,hum:0,rumble:0,tube:0,warmth:50,dialog:0,width:100,bassx:0,level:0,tapenr:0,bdec:0,bbe:0,hfr:0,mach3:0,viva:0,wowfix:0,deswirl:0,trubass:0,exciter:0,xfeed:0,preamp:0,bassHz:100,bassLoHz:30,eqMode:20,b10:[0,0,0,0,0,0,0,0,0,0],b20:EQ_F20.map(function(){return 0}),mode:'off'}}
   var EQ_F8=[70,150,400,1000,2400,5000,7000,10000],EQ_F10=[60,100,240,500,1000,1800,3400,5700,9000,13000];
   function eqSpread(src,F){return EQ_F20.map(function(f){if(f<=F[0])return +src[0]||0;if(f>=F[F.length-1])return +src[F.length-1]||0;for(var i=0;i<F.length-1;i++)if(f<=F[i+1]){var t=Math.log(f/F[i])/Math.log(F[i+1]/F[i]);return Math.round((+src[i]||0)+((+src[i+1]||0)-(+src[i]||0))*t)}return 0})}
   function eqCopy(s){var o=eqNeutral();if(!s)return o;if(s.eqMode!=null&&s.eqMode!==20){var z=s.eqMode===10&&Array.isArray(s.b10)&&s.b10.length===10?eqSpread(s.b10,EQ_F10):(Array.isArray(s.bands)&&s.bands.length===8?eqSpread(s.bands,EQ_F8):null);s=Object.assign({},s);if(z)s.b20=z}FX_KEYS.forEach(function(k){var v=+s[k];if(s[k]!=null&&isFinite(v))o[k]=v});if(typeof s.mode==='string')o.mode=s.mode;
@@ -2454,7 +2460,7 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
         hsPaint(inp);if(navigator.vibrate)try{navigator.vibrate(30)}catch(_){}
         if(typeof eqStatus==='function')eqStatus(locks[lk]?'Locked (green): the Auto enhancer will not move this slider in any song. Long-press again to unlock.':'Unlocked: the Auto enhancer may set this slider again.')},600)}});
     w.addEventListener('pointermove',function(e){if(drag&&pid!=null&&e.pointerId!==pid)return;w.__lpLast=e.clientX;if(!drag)return;if(Math.abs(e.clientX-(w.__lpX||e.clientX))>6)clearTimeout(w.__lp);e.preventDefault();var r=w.getBoundingClientRect();if(r.width<KW+20)return;var p=(e.clientX-off-r.left-KW/2)/(r.width-KW),st=+inp.step||1;
-      p=Math.max(0,Math.min(1,p));if(lastP>=0&&Math.abs(p-lastP)>0.45&&!(w.__pend>=0&&Math.abs(p-w.__pend)<0.1)){w.__pend=p;return}w.__pend=-1;lastP=p;put(+inp.min+Math.round(p*(inp.max-inp.min)/st)*st)});
+      p=Math.max(0,Math.min(1,p));if(lastP>=0&&Math.abs(p-lastP)>0.2){if(w.__pend>=0&&Math.abs(p-w.__pend)<0.06)w.__pendN++;else{w.__pend=p;w.__pendN=1}if(w.__pendN<3)return;p=lastP+Math.max(-0.25,Math.min(0.25,p-lastP))}w.__pend=-1;lastP=p;put(+inp.min+Math.round(p*(inp.max-inp.min)/st)*st)});
     function end(e){if(e&&pid!=null&&e.pointerId!==pid&&e.type!=='lostpointercapture')return;clearTimeout(w.__lp);if(!drag)return;pid=null;drag=false;w.classList.remove('drag');inp.dispatchEvent(new Event('change'))}
     w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);w.addEventListener('lostpointercapture',end);
     hsPaint(inp)}
@@ -2493,13 +2499,25 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
   var CINEMA={off:{dialog:0,width:100,bassx:0,level:0,virtual:0},music:{dialog:0,width:130,bassx:30,level:20,virtual:25},movie:{dialog:35,width:140,bassx:40,level:35,virtual:55},voice:{dialog:70,width:90,bassx:0,level:45,virtual:0},night:{dialog:45,width:100,bassx:0,level:80,virtual:15}};
   function slHtml(a){return a.map(function(p){return '<div class="sl"><span>'+p[1]+'<small>'+p[2]+'</small></span><input type="range" data-k="'+p[0]+'" min="'+(p[3]||0)+'" max="'+(p[4]||100)+'" step="5" value="0"><output id="o_'+p[0]+'">0%</output></div>'}).join('')}
   el('studio').innerHTML=slHtml(STUDIO);el('cinema').innerHTML=slHtml(CIN);
-  document.querySelectorAll('.sl input').forEach(function(inp){hsMake(inp,false,null)});hsMake(el('eqPreamp'),true,null);
+  // True bass / Mach3: centre frequency, overtones and width, in one compact row under each slider
+  [['trubass','tb'],['mach3','m3']].forEach(function(z){var inp=document.querySelector('.sl input[data-k="'+z[0]+'"]');if(!inp)return;var row=inp.closest('.sl'),p=z[1];
+    var d=document.createElement('div');d.className='bshape';d.innerHTML='<label>Centre<input type="range" data-bs="'+p+'F" min="35" max="160" step="5" value="80"><output id="bo_'+p+'F">80 Hz</output></label>'+
+      '<label>Overtones<input type="range" data-bs="'+p+'H" min="0" max="100" step="5" value="0"><output id="bo_'+p+'H">0%</output></label>'+
+      '<span class="bw">'+['Narrow','Medium','Wide'].map(function(t,i){return '<button type="button" data-bw="'+p+'W" data-v="'+(i+1)+'">'+t+'</button>'}).join('')+'</span>';
+    row.parentNode.insertBefore(d,row.nextSibling)});
+  function bshapeUi(){document.querySelectorAll('.bshape input[data-bs]').forEach(function(i){var k=i.getAttribute('data-bs'),v=eqState[k];if(v==null)v=eqNeutral()[k];i.value=v;hsPaint(i);el('bo_'+k).textContent=v+(/F$/.test(k)?' Hz':'%')});
+    document.querySelectorAll('.bshape [data-bw]').forEach(function(b){var k=b.getAttribute('data-bw'),v=eqState[k]||2;b.classList.toggle('on',+b.getAttribute('data-v')===v)})}
+  window.__bshapeUi=bshapeUi;
+  document.querySelectorAll('.sl input').forEach(function(inp){hsMake(inp,false,null)});
+  document.querySelectorAll('.bshape input[data-bs]').forEach(function(inp){hsMake(inp,false,null);inp.addEventListener('input',function(){eqState[inp.getAttribute('data-bs')]=+inp.value;bshapeUi();eqChanged()})});
+  document.querySelectorAll('.bshape [data-bw]').forEach(function(b){b.addEventListener('click',function(){eqState[b.getAttribute('data-bw')]=+b.getAttribute('data-v');bshapeUi();eqChanged()})});hsMake(el('eqPreamp'),true,null);
   function rFill(inp){hsPaint(inp)}
   document.querySelectorAll('.sl input').forEach(function(inp){inp.addEventListener('input',function(){var k=inp.getAttribute('data-k');eqState[k]=+inp.value;if(CINEMA_KEYS.indexOf(k)>=0)eqState.mode='custom';eqRefreshUi();eqChanged()})});
   document.querySelectorAll('#modes [data-mode]').forEach(function(b){b.addEventListener('click',function(){var m=b.getAttribute('data-mode'),p=CINEMA[m];CINEMA_KEYS.forEach(function(k){eqState[k]=p[k]});eqState.mode=m;eqRefreshUi();eqChanged();if(m!=='off')eqStatus('Surround: '+b.textContent+'. Best with earphones; the sliders show what it set.')})});
   el('eqPreamp').addEventListener('input',function(){eqState.preamp=+el('eqPreamp').value;eqRefreshUi();eqChanged()});
 
   function eqRefreshUi(){
+    if(window.__bshapeUi)try{window.__bshapeUi()}catch(e){}
     for(var i=0;i<20;i++)bandPaint(i);
     if(typeof afxUi==='function'&&el('afVs').__hs)afxUi();if(typeof aoUi==='function')aoUi();
     var pr=el('eqPreamp');pr.value=eqState.preamp;pr.disabled=eqHeadroom;rFill(pr);el('preRow').classList.toggle('auto',eqHeadroom);
