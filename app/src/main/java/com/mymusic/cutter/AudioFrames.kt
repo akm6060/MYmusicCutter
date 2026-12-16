@@ -134,6 +134,20 @@ class Mp3Header(
     }
 }
 
+/**
+ * Places in a file (time, byte position, frame format) noted while one part is saved, so the next part of the same
+ * file can jump straight there instead of reading the whole file again from the start. Saving many songs from one
+ * long MP3 / AAC file then reads the file only about once in total.
+ */
+class FrameResume(val key: String) {
+    val time = ArrayList<Double>(); val off = ArrayList<Long>(); val fmt = ArrayList<IntArray>()
+    var xing: ByteArray? = null; var xingOff = 0; var xingHdr: Mp3Header? = null
+    var nextMark = 0.0
+    fun note(t: Double, o: Long, f: IntArray) { if (t >= nextMark) { time.add(t); off.add(o); fmt.add(f); nextMark = t + 1_000_000.0 } }
+    /** latest noted place at least 1 s before [us], or -1 */
+    fun find(us: Double): Int { var k = -1; for (i in time.indices) { if (time[i] <= us - 1_000_000.0) k = i else break }; return k }
+}
+
 object Mp3Tool {
     class Result {
         var frames = 0
@@ -178,7 +192,7 @@ object Mp3Tool {
 
     fun copy(
         inputs: List<() -> InputStream>, out: OutputStream, ranges: List<LongArray>?,
-        totalBytes: Long, progress: (Double) -> Unit
+        totalBytes: Long, resume: FrameResume? = null, progress: (Double) -> Unit
     ): Result {
         val res = Result()
         var written = 0L
@@ -222,6 +236,14 @@ object Mp3Tool {
                 var timeUs = 0.0
                 var junk = 0L
                 var firstFrame = true
+                val rs = if (resume != null && inputs.size == 1 && ranges != null && ranges.isNotEmpty()) resume else null
+                val ri = rs?.find(ranges!![0][0].toDouble()) ?: -1
+                if (rs != null && ri >= 0 && rs.off[ri] > consumed) {
+                    val f = rs.fmt[ri]
+                    skipIn(input, rs.off[ri] - consumed); consumed = rs.off[ri]; timeUs = rs.time[ri]
+                    lockVersion = f[0]; lockLayer = f[1]; lockRate = f[2]; firstFrame = false
+                    if (rs.xing != null) { pendingXing = rs.xing!!.copyOf(); pendingOff = rs.xingOff; pendingHdr = rs.xingHdr }
+                }
                 while (true) {
                     input.mark(16384)   // room to look one frame ahead (frames are at most ~2.9 KB)
                     if (readFullyIn(input, hdr, 0, 4) < 4) break
@@ -269,6 +291,7 @@ object Mp3Tool {
                     if (readFullyIn(input, frame, 4, h.frameLength - 4) < h.frameLength - 4) break
                     consumed += h.frameLength
                     if (totalBytes > 0) progress(consumed.toDouble() / totalBytes)
+                    if (rs != null && !firstFrame) rs.note(timeUs, consumed - h.frameLength, intArrayOf(lockVersion, lockLayer, lockRate))
                     if (firstFrame) {
                         firstFrame = false
                         if (lockVersion < 0) { lockVersion = h.version; lockLayer = h.layer; lockRate = h.sampleRate }
@@ -279,6 +302,7 @@ object Mp3Tool {
                                 // written just before the first kept frame, and only if that frame has
                                 // the same format (a part from a later song of a joined album may not)
                                 pendingXing = frame.copyOf(h.frameLength); pendingOff = 4 + side; pendingHdr = h
+                                if (rs != null && rs.xing == null) { rs.xing = frame.copyOf(h.frameLength); rs.xingOff = 4 + side; rs.xingHdr = h }
                             }
                             continue
                         }
@@ -395,7 +419,7 @@ object AdtsTool {
     /** Same idea as Mp3Tool.copy: cut with ranges, or join several inputs. Returns frames kept. */
     fun copy(
         inputs: List<() -> InputStream>, out: OutputStream, ranges: List<LongArray>?,
-        totalBytes: Long, progress: (Double) -> Unit
+        totalBytes: Long, resume: FrameResume? = null, progress: (Double) -> Unit
     ): Int {
         var kept = 0
         var consumed = 0L
@@ -412,8 +436,10 @@ object AdtsTool {
                 input.mark(16)
                 val n = readFullyIn(input, head, 0, 10)
                 val tag = if (n == 10) id3Size(head) else -1
+                val rs = if (resume != null && inputs.size == 1 && ranges != null && ranges.isNotEmpty()) resume else null
+                val ri = rs?.find(ranges!![0][0].toDouble()) ?: -1
                 if (tag > 0) {
-                    if (fileIndex == 0) {
+                    if (fileIndex == 0 && ri < 0) {
                         out.write(head)
                         var left = (tag - 10).toLong()
                         while (left > 0) {
@@ -427,6 +453,11 @@ object AdtsTool {
                 } else input.reset()
                 var timeUs = 0.0
                 var junk = 0L
+                if (rs != null && ri >= 0 && rs.off[ri] > consumed) {
+                    val f = rs.fmt[ri]
+                    skipIn(input, rs.off[ri] - consumed); consumed = rs.off[ri]; timeUs = rs.time[ri]
+                    lockSr = f[0]; lockCh = f[1]; lockProfile = f[2]
+                }
                 while (true) {
                     input.mark(16)
                     if (readFullyIn(input, buf, 0, 7) < 7) break
@@ -447,6 +478,7 @@ object AdtsTool {
                     consumed += f.length
                     if (totalBytes > 0) progress(consumed.toDouble() / totalBytes)
                     if (lockSr < 0) { lockSr = f.srIdx; lockCh = f.channels; lockProfile = f.profile }
+                    rs?.note(timeUs, consumed - f.length, intArrayOf(lockSr, lockCh, lockProfile))
                     framesThisFile++
                     val start = timeUs
                     val end = timeUs + f.samples * 1_000_000.0 / f.sampleRate

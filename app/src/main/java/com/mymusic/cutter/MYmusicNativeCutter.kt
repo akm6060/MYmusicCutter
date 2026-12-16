@@ -1322,6 +1322,15 @@ class MYmusicNativeCutter(
     private fun sourceSize(source: Source): Long =
         source.file?.length() ?: source.uri?.let { nameAndSize(it).second } ?: -1L
 
+    // places noted in the file being cut, so each next part starts reading near its own start (see FrameResume)
+    private var frameResume: FrameResume? = null
+    private fun resumeFor(source: Source): FrameResume {
+        val key = (source.uri ?: source.file).toString()
+        val r = frameResume
+        if (r != null && r.key == key) return r
+        return FrameResume(key).also { frameResume = it }
+    }
+
     private var lastProgressAt = 0L
     private var progressSent = -1
 
@@ -1632,7 +1641,7 @@ class MYmusicNativeCutter(
         val r: Mp3Tool.Result? = try {
             val raw = FileOutputStream(t.pfd.fileDescriptor)
             val out = java.io.BufferedOutputStream(raw, 1 shl 16)
-            val res = Mp3Tool.copy(listOf({ openInput(source) }), out, ranges, totalBytes) { progress(it) }
+            val res = Mp3Tool.copy(listOf({ openInput(source) }), out, ranges, totalBytes, resumeFor(source)) { progress(it) }
             out.flush()
             res
         } catch (_: Exception) { null }
@@ -1696,7 +1705,7 @@ class MYmusicNativeCutter(
 
     private fun cutAdts(source: Source, t: OutputTarget, ranges: List<LongArray>, totalBytes: Long) {
         val out = java.io.BufferedOutputStream(FileOutputStream(t.pfd.fileDescriptor), 1 shl 16)
-        AdtsTool.copy(listOf({ openInput(source) }), out, ranges, totalBytes) { progress(it) }
+        AdtsTool.copy(listOf({ openInput(source) }), out, ranges, totalBytes, resumeFor(source)) { progress(it) }
         out.flush()
     }
 

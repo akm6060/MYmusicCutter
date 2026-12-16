@@ -352,6 +352,17 @@ for name, typ, expect in (("ytwebm.mp3", "audio/webm", "s0 e127.5 s127.5 e257.5 
             if st and ("Found" in st or "No songs" in st or "Could not" in st): break
         say("fast finder", name, "in s", round(time.time() - t0, 1), st, "marks", js("JSON.stringify(window.__mmMarks())"), "| expected", expect, "| reader:", js("window.__mmFastInfo||'one part'"))
         js("document.getElementById('spClose').click();'ok'")
+        if name == "vbr3.mp3":   # MP3 parts: saved fast, each starting and ending in silence
+            js("document.getElementById('saveParts').click();'ok'"); t1 = time.time(); n = ""
+            for k in range(90):
+                time.sleep(1); n = js("document.getElementById('cutterNote').textContent")
+                if n and ("parts" in n or "failed" in n or "None" in n): break
+            say("mp3 parts save in s", round(time.time() - t1, 1), n)
+            import subprocess, glob, os
+            pd = "/tmp/pulled_mp3"; os.makedirs(pd, exist_ok=True); adb("pull", "/sdcard/Download/Media Center/", pd)
+            for f in sorted(glob.glob(pd + "/**/*vbr3*.mp3", recursive=True)):
+                r = subprocess.run(["ffmpeg", "-hide_banner", "-i", f, "-af", "silencedetect=n=-50dB:d=0.3", "-f", "null", "-"], capture_output=True, text=True, timeout=120).stderr
+                say("mp3 part sound", os.path.basename(f), [l.strip() for l in r.splitlines() if "Duration" in l][:1], [l.split("] ")[-1] for l in r.splitlines() if "silence_" in l])
     except Exception as ex:
         say("fast finder error", repr(ex))
 

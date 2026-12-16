@@ -973,8 +973,8 @@ struct Engine {
         }
         // bass shape settings (centre frequency, overtones, width) of True bass and Mach3 bass
         auto qOf = [](float w, double narrow, double mid, double wide) { int k = (int)std::lround(w); return k == 1 ? narrow : k == 3 ? wide : mid; };
-        const double tbF = S[70] >= 35 ? std::min(160.0, (double)S[70]) : 80.0, tbH = S[71] >= 1 ? (S[71] - 1) / 100.0 : 1.0, tbQ = qOf(S[72], 1.5, 0.8, 0.45);
-        const double m3F = S[73] >= 35 ? std::min(160.0, (double)S[73]) : 60.0, m3H = S[74] >= 1 ? (S[74] - 1) / 100.0 : 0.0, m3Q = qOf(S[75], 1.2, 0.6, 0.35);
+        const double tbF = S[70] >= 30 ? std::min(160.0, (double)S[70]) : 80.0, tbH = S[71] >= 1 ? (S[71] - 1) / 100.0 : 1.0, tbQ = qOf(S[72], 1.5, 0.8, 0.45);
+        const double m3F = S[73] >= 30 ? std::min(160.0, (double)S[73]) : 60.0, m3H = S[74] >= 1 ? (S[74] - 1) / 100.0 : 0.0, m3Q = qOf(S[75], 1.2, 0.6, 0.35);
         // Mach3 bass: the band below 120 Hz (Linkwitz-Riley split, so the rest is untouched) is lifted up to
         // +12 dB (BBE's chip: 15 dB), sub-sonic rumble removed, and gently compressed so the bass stays deep and tight, never boomy.
         if (S[28] > 0.01f) {
