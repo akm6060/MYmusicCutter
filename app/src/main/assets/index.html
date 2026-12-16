@@ -3962,6 +3962,13 @@ var THEMES=[
  ['win','Wine',0,'#170810','#24101a','#311624','#401e30','#552a40','#fff0f5','#c99bb0','#95697e','#ff7a59','#e11d74','#c026d3'],
  ['cof','Coffee',0,'#15100b','#211913','#2c221a','#3a2d22','#4d3c2d','#fbf1e6','#c3ab92','#8e7863','#fbbf24','#f97316','#d97706'],
  ['stl','Steel',0,'#101418','#181e24','#212830','#2b343e','#3a4652','#eef2f6','#9eabb8','#6d7b89','#38bdf8','#f472b6','#a78bfa'],
+ // medium-tone themes (neither very dark nor very light); Medium blue is the default
+ ['mbl','Medium blue',0,'#2c4f80','#35598c','#3f659a','#4a71a6','#5a80b4','#ffffff','#d4e2f5','#a9c0e0','#ffb347','#ff6f91','#9ad0ff'],
+ ['mtl','Teal',0,'#1f5f63','#27696d','#2f7478','#3a8084','#4a9195','#f2fffe','#c9ecea','#9ccfcc','#ffc857','#ff7b7b','#b9a3ff'],
+ ['msl','Slate',0,'#4a5260','#535c6b','#5e6777','#697384','#7a8495','#ffffff','#dfe4ec','#b8c0cc','#ffb02e','#ff6b9a','#8fd3ff'],
+ ['mpl','Plum',0,'#5a3d6e','#644679','#6f5085','#7a5b91','#8a6ca1','#ffffff','#eadcf5','#cdb6df','#ffc06b','#ff7aa8','#9fe0ff'],
+ ['mol','Olive',0,'#3f5a3a','#476443','#516f4c','#5c7b57','#6c8c66','#fbfff8','#e0eed9','#bdd3b4','#ffd166','#ff8a5c','#8ec5ff'],
+ ['mtc','Terracotta',0,'#7a4a3a','#855344','#905d4d','#9b6858','#ac7a69','#fffaf6','#f4e1d8','#ddbcae','#ffd36b','#ff9aa2','#9fd8ff'],
  ['lit','Light',1,'#f4f1fb','#ffffff','#ebe7f8','#e0dbf3','#cbc5e6','#1b1838','#4c4870','#6f6b90','#e8590c','#d6336c','#6741d9'],
  ['sep','Sepia',1,'#f3eadb','#fbf6ec','#ecdfc8','#e2d1b4','#cfb994','#3b2a18','#6e5638','#8f7656','#c2410c','#b91c1c','#92400e'],
  ['mnt','Mint',1,'#e8f6ef','#ffffff','#d9efe4','#c8e6d7','#a9d3bf','#12302a','#3f6359','#5f8278','#0d9488','#059669','#2563eb'],
@@ -3996,7 +4003,7 @@ function thPicker(cur,onPick){
     try{localStorage.setItem('mmTheme2',t[0]);localStorage.setItem('mmTheme',light?'light':'dark')}catch(e){}
     if(NATIVE){try{if(NP.setThemeColor)NP.setThemeColor(light?(t[0]==='lit'?'#f4f5fb':t[3]):(t[0]==='mid'?'#050610':t[3]),light);else if(NP.setTheme)NP.setTheme(light)}catch(e){}}
     try{drawWave()}catch(e){}}
-  function curTheme(){var id='';try{id=localStorage.getItem('mmTheme2')||(localStorage.getItem('mmTheme')==='light'?'lit':'mid')}catch(e){}return id||'mid'}
+  function curTheme(){var id='';try{if(!localStorage.getItem('mmThemeMbl')){localStorage.setItem('mmThemeMbl','1');localStorage.setItem('mmTheme2','mbl')}id=localStorage.getItem('mmTheme2')||'mbl'}catch(e){}return id||'mbl'}
   function pickTheme(){thPicker(curTheme(),akTheme)}
   window.akTheme=akTheme;
   akTheme(curTheme());

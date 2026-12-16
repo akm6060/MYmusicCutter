@@ -797,6 +797,7 @@ class MYmusicNativeCutter(
                     }
                 }
                 partLabel = ""
+                releaseSegExtractor()
                 if (outputs.size > 1) {
                     val ok = outputs.size - skipped.size
                     require(ok > 0) { firstError ?: "None of the parts could be read from this file." }
@@ -1456,7 +1457,28 @@ class MYmusicNativeCutter(
     }
 
     /** Checks the tracks before anything is created, so unsupported files fail without leaving a file. */
+    // One media reader is kept open for all parts cut from the same file: opening a long video means reading its whole
+    // index (moov) again, which took a few seconds per part. Plans are kept the same way.
+    private var segEx: MediaExtractor? = null
+    private var segKey = ""
+    private val planCache = HashMap<String, ContainerPlan>()
+    private fun segExtractor(source: Source): MediaExtractor {
+        val key = (source.uri ?: source.file).toString()
+        val e = segEx
+        if (e != null && segKey == key) return e
+        try { e?.release() } catch (_: Exception) {}
+        planCache.clear()
+        return newExtractor(source).also { segEx = it; segKey = key }
+    }
+    private fun releaseSegExtractor() { try { segEx?.release() } catch (_: Exception) {}; segEx = null; segKey = ""; planCache.clear() }
+
     private fun probeContainer(source: Source, audioOnly: Boolean): ContainerPlan {
+        val ck = (source.uri ?: source.file).toString() + "|" + audioOnly
+        planCache[ck]?.let { if (segKey == (source.uri ?: source.file).toString()) return it }
+        return probeContainerFresh(source, audioOnly).also { planCache[ck] = it }
+    }
+
+    private fun probeContainerFresh(source: Source, audioOnly: Boolean): ContainerPlan {
         val probe = newExtractor(source)
         val trackFormats = LinkedHashMap<Int, MediaFormat>()
         var rotation = 0
@@ -1555,7 +1577,8 @@ class MYmusicNativeCutter(
         source: Source, muxer: MediaMuxer, trackMap: Map<Int, Int>, buffer: ByteBuffer,
         fromUs: Long, toUs: Long, outputOffsetUs: Long, doneUs: Long, totalUs: Long
     ): Long {
-        val ex = newExtractor(source)
+        val ex = segExtractor(source)
+        for (i in 0 until ex.trackCount) try { ex.unselectTrack(i) } catch (_: Exception) {}
         var lastOut = -1L
         try {
             var videoTrack = -1
@@ -1565,14 +1588,12 @@ class MYmusicNativeCutter(
             }
             // where the picture can really start: the keyframe at or before fromUs
             var startUs = fromUs
-            if (videoTrack >= 0) {
-                val probe = newExtractor(source)
-                try {
-                    probe.selectTrack(videoTrack)
-                    probe.seekTo(fromUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
-                    val t = probe.sampleTime
-                    if (t >= 0 && t <= fromUs + 1_000L) startUs = t
-                } finally { probe.release() }
+            if (videoTrack >= 0) {   // same reader, only the picture selected for this look-up
+                ex.selectTrack(videoTrack)
+                ex.seekTo(fromUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+                val t = ex.sampleTime
+                if (t >= 0 && t <= fromUs + 1_000L) startUs = t
+                ex.unselectTrack(videoTrack)
             }
             trackMap.keys.forEach { ex.selectTrack(it) }
             ex.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
@@ -1626,7 +1647,7 @@ class MYmusicNativeCutter(
                 if (!ex.advance()) break
             }
         } finally {
-            ex.release()
+            for (i in 0 until ex.trackCount) try { ex.unselectTrack(i) } catch (_: Exception) {}
         }
         return lastOut
     }
