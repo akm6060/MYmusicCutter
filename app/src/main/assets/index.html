@@ -1871,7 +1871,7 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
     <div class="lvl" id="lvl"><div class="bar"><b id="lvFill"></b><s id="lvLim"></s><em></em></div><div class="tx"><span id="lvHead">Headroom —</span><span id="lvLimTx"></span></div></div>
 
     <div class="card">
-      <div class="ch"><h4 id="eqFold" role="button" tabindex="0"><span id="eqFoldIc">▾</span> Equalizer<small>20 bands</small></h4><button id="eqTie" type="button">Free</button><button id="eqSaveBtn" type="button">Save</button><button id="eqPresetBtn" type="button">Presets</button></div>
+      <div class="ch"><h4 id="eqFold" role="button" tabindex="0"><span id="eqFoldIc">▾</span> Equalizer<small>20 bands</small></h4><button id="eqFoldBtn" type="button" aria-label="Hide or show the 20 bands">▲ Hide</button><button id="eqTie" type="button">Free</button><button id="eqSaveBtn" type="button">Save</button><button id="eqPresetBtn" type="button">Presets</button></div>
       <div class="svb" id="eqSaveBox" hidden><input id="eqSaveName" type="text" maxlength="40" placeholder="Name for these settings" autocomplete="off"><button id="eqSaveOk" type="button">Save</button><button id="eqSaveNo" type="button">✕</button></div>
       <div class="pls" id="eqPresetList" hidden></div>
       <div class="pre" id="preRow"><span>Preamp</span><input id="eqPreamp" type="range" min="-20" max="20" step="1" value="0"><output id="eqPreampOut">0 dB</output></div>
@@ -2513,8 +2513,8 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
   function bshapeUi(){eqState.tbH=100;eqState.m3H=100;eqState.tbW=3;eqState.m3W=3;   // overtones 100 %, width wide: fixed
     document.querySelectorAll('.bshape input[data-bs]').forEach(function(i){var k=i.getAttribute('data-bs'),v=eqState[k];if(v==null)v=eqNeutral()[k];v=Math.max(30,Math.min(120,v));eqState[k]=v;i.value=v;hsPaint(i);el('bo_'+k).textContent=v+' Hz'})}
   window.__bshapeUi=bshapeUi;
-  (function(){var card=el('eqFold').closest('.card');function set(c){card.classList.toggle('eqfolded',c);el('eqFoldIc').textContent=c?'▸':'▾';try{localStorage.setItem('mmEqFold',c?'1':'0')}catch(e){}if(!c)setTimeout(function(){for(var i=0;i<20;i++)bandPaint(i);rFill(el('eqPreamp'))},30)}
-    var c0=false;try{c0=localStorage.getItem('mmEqFold')==='1'}catch(e){}set(c0);el('eqFold').addEventListener('click',function(){set(!card.classList.contains('eqfolded'))})})();
+  (function(){var card=el('eqFold').closest('.card');function set(c){card.classList.toggle('eqfolded',c);el('eqFoldIc').textContent=c?'▸':'▾';el('eqFoldBtn').textContent=c?'▼ Show':'▲ Hide';try{localStorage.setItem('mmEqFold',c?'1':'0')}catch(e){}if(!c)setTimeout(function(){for(var i=0;i<20;i++)bandPaint(i);rFill(el('eqPreamp'))},30)}
+    var c0=false;try{c0=localStorage.getItem('mmEqFold')==='1'}catch(e){}set(c0);el('eqFold').addEventListener('click',function(){set(!card.classList.contains('eqfolded'))});el('eqFoldBtn').addEventListener('click',function(){set(!card.classList.contains('eqfolded'))})})();
   document.querySelectorAll('.sl input').forEach(function(inp){hsMake(inp,false,null)});
   document.querySelectorAll('.bshape input[data-bs]').forEach(function(inp){hsMake(inp,false,null);inp.addEventListener('input',function(){eqState[inp.getAttribute('data-bs')]=+inp.value;bshapeUi();eqChanged()})});
   function rFill(inp){hsPaint(inp)}
