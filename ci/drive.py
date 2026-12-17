@@ -340,6 +340,15 @@ try:
         if n and ("Saved" in n or "failed" in n or "Could not" in n): break
     say("big video part save s", round(time.time() - t0, 1), n)
     say("cut timing", adb("shell", "logcat -d -s MMCUT:I | tail -5"))
+    # the saved part must open and play in the app itself
+    part = [l.strip() for l in adb("shell", "find '/sdcard/Movies' '/sdcard/Download/Media Center' -name '*big*'").splitlines() if l.strip()]
+    say("big part files", part)
+    if part:
+        adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "file://" + part[0].replace(" ", "%20"), "-t", "video/mp4", "-n", "com.mymusic.cutter/.MainActivity")
+        time.sleep(8)
+        say("big part opens", js("document.getElementById('videoTitle').textContent+' | '+document.getElementById('videoCurrent').textContent+' / '+document.getElementById('videoDuration').textContent"))
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_name", "-of", "csv=p=0", "/dev/stdin"], input=subprocess.run(["adb", "exec-out", "cat", part[0]], capture_output=True).stdout, capture_output=True, timeout=120)
+        say("big part probe", r.stdout.decode()[:200], r.stderr.decode()[:200])
 except Exception as ex:
     say("big save error", repr(ex))
 

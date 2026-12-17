@@ -1716,6 +1716,32 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
 .video-layer.native-fullscreen #videoTitle,.video-layer:fullscreen #videoTitle,.video-layer.force-landscape #videoTitle{visibility:hidden!important}
 .video-layer.native-fullscreen .video-head,.video-layer:fullscreen .video-head,.video-layer:-webkit-full-screen .video-head,.video-layer.force-landscape .video-head{background:none!important;box-shadow:none!important;text-shadow:none!important}
 @media (orientation:landscape){.video-layer #videoTitle{visibility:hidden!important}.video-layer .video-head{background:none!important;box-shadow:none!important;text-shadow:none!important}}
+/* compact portrait player: video box right under the status bar, small title, more room for the list */
+@media (orientation:portrait){
+  .video-layer:not(.native-fullscreen):not(.force-landscape){padding-top:0!important}
+  .video-layer:not(.native-fullscreen):not(.force-landscape) .video-head{min-height:28px!important;padding:1px 0!important;gap:6px!important}
+  .video-layer:not(.native-fullscreen):not(.force-landscape) #videoTitle{font-size:11.5px!important;font-weight:600!important;line-height:1.2!important}
+  .video-layer:not(.native-fullscreen):not(.force-landscape) .video-head .video-icon{width:28px!important;height:26px!important;min-width:28px!important;min-height:26px!important;font-size:14px!important;padding:0!important;border-radius:7px!important}
+  .cx-row{margin-top:4px!important}
+  .cx-row button{min-height:32px!important;font-size:11.5px!important}
+  .cutter-playhead{bottom:-20px!important}
+  .cx-row.cx-transport{margin-top:16px!important}
+  .cutter-playhead:after{width:16px!important;height:16px!important;border-width:2px!important}
+  .cutter-playhead:before{bottom:6px!important}
+}
+/* playlist: smaller type */
+.ml-item{min-height:34px!important;padding:1px 4px!important}
+.ml-name{padding:2px 2px!important;gap:0!important}
+.ml-name b{font-size:12px!important}
+.ml-name small{font-size:10px!important}
+.ml-chk{width:28px!important;height:30px!important}
+.ml-chk input{width:17px!important;height:17px!important}
+/* renaming in the list: just the selected name with a cursor, no box, no colour change */
+.ml-ren{width:100%!important;font:inherit!important;font-size:12px!important;font-weight:600!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:inherit!important;outline:none!important;box-shadow:none!important;caret-color:currentColor}
+.ml-item.editing,.ml-item.editing .ml-name{background:transparent!important;box-shadow:none!important}
+/* browser: a big, bold, coloured back arrow */
+.fm-path #fmUp{width:52px!important;height:40px!important;border-radius:11px!important;border:0!important;background:#ff8c1a!important;color:#fff!important;font:900 24px/1 system-ui,sans-serif!important;box-shadow:0 2px 6px #0005!important;-webkit-text-stroke:1.2px #fff}
+.fm-path #fmUp:disabled{opacity:.35!important}
 </style>
 
 <button type="button" class="video-launch" id="videoLaunch" aria-label="Add audio or video folder" title="Add audio or video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H10l2 2h6.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M12 10v6M9 13h6"/></svg></button>
@@ -1826,7 +1852,7 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
     <header class="fm-top"><button type="button" id="fmClose" aria-label="Close">✕</button><b>Files</b><span class="sp"></span>
       <button type="button" id="fmTheme" aria-label="Colour theme">🎨</button><button type="button" id="fmOpts" aria-label="Sort and view options" aria-expanded="false">⇅ Sort / View ▾</button></header>
     <div class="fm-roots" id="fmRoots"></div>
-    <div class="fm-path"><button type="button" id="fmUp" aria-label="Up one folder">⬆</button><div class="fm-crumbs" id="fmCrumbs"></div></div>
+    <div class="fm-path"><button type="button" id="fmUp" aria-label="Back: up one folder">⬅</button><div class="fm-crumbs" id="fmCrumbs"></div></div>
     <div class="fm-opts" id="fmOptsPanel" hidden>
       <div class="fm-opt"><span>Sort by</span><div class="fm-seg" data-k="sort"><button data-v="name">Name</button><button data-v="date">Date</button><button data-v="size">Size</button><button data-v="type">Type</button></div></div>
       <div class="fm-opt"><span>Order</span><div class="fm-seg" data-k="desc"><button data-v="0">A→Z / old→new / small→big</button><button data-v="1">Reverse</button></div></div>
@@ -3965,7 +3991,15 @@ var THEMES=[
  ['cof','Coffee',0,'#15100b','#211913','#2c221a','#3a2d22','#4d3c2d','#fbf1e6','#c3ab92','#8e7863','#fbbf24','#f97316','#d97706'],
  ['stl','Steel',0,'#101418','#181e24','#212830','#2b343e','#3a4652','#eef2f6','#9eabb8','#6d7b89','#38bdf8','#f472b6','#a78bfa'],
  // medium-tone themes (neither very dark nor very light); Medium blue is the default
- ['mbl','Medium blue',0,'#2c4f80','#35598c','#3f659a','#4a71a6','#5a80b4','#ffffff','#d4e2f5','#a9c0e0','#ffb347','#ff6f91','#9ad0ff'],
+ ['mbl','Soft blue',1,'#c6daf1','#deeaf8','#b5cdea','#a6c2e4','#8eaed8','#0f2744','#2c4a6d','#4d6a8c','#d9480f','#c2255c','#1864ab'],
+ ['mbm','Medium blue',0,'#4a74ad','#5580b8','#5f8bc2','#6a95cb','#7ba3d4','#ffffff','#e6eefa','#c4d6ee','#ffd166','#ffb3c6','#d0ebff'],
+ ['lsk','Sky',1,'#d3e7f7','#e8f3fc','#c2dcf1','#b2d1ec','#97bee2','#0c2a40','#2a4c66','#4a6a84','#e8590c','#d6336c','#1971c2'],
+ ['lmn','Mint',1,'#cfeadd','#e4f5ec','#bce0cf','#acd6c2','#90c4ac','#0f3324','#2c5240','#4b6e5d','#e8590c','#c2255c','#087f5b'],
+ ['llv','Lavender',1,'#ddd6f1','#ece8f8','#cfc5eb','#c2b6e4','#a99bd6','#231a44','#433a66','#625984','#e8590c','#c2255c','#5f3dc4'],
+ ['lpc','Peach',1,'#f3dccb','#f9ebe0','#ecccb6','#e5bfa5','#d6a888','#3d2212','#5f402d','#7c5c48','#c92a2a','#a61e4d','#1864ab'],
+ ['lsd','Sand',1,'#e8dfc6','#f3eddc','#ddd2b2','#d3c6a3','#c0b08a','#2f2612','#51462c','#6e6249','#d9480f','#c2255c','#1864ab'],
+ ['lst','Steel',1,'#ccd5e0','#e1e7ee','#bcc7d5','#aebbcb','#95a5b9','#16212e','#34414f','#53606f','#d9480f','#c2255c','#1864ab'],
+ ['lrs','Rose',1,'#f1d4de','#f8e6ec','#e9c2d0','#e1b3c4','#d19aad','#3a1424','#5c3344','#7a5262','#d9480f','#a61e4d','#1864ab'],
  ['mtl','Teal',0,'#1f5f63','#27696d','#2f7478','#3a8084','#4a9195','#f2fffe','#c9ecea','#9ccfcc','#ffc857','#ff7b7b','#b9a3ff'],
  ['msl','Slate',0,'#4a5260','#535c6b','#5e6777','#697384','#7a8495','#ffffff','#dfe4ec','#b8c0cc','#ffb02e','#ff6b9a','#8fd3ff'],
  ['mpl','Plum',0,'#5a3d6e','#644679','#6f5085','#7a5b91','#8a6ca1','#ffffff','#eadcf5','#cdb6df','#ffc06b','#ff7aa8','#9fe0ff'],
@@ -4005,7 +4039,7 @@ function thPicker(cur,onPick){
     try{localStorage.setItem('mmTheme2',t[0]);localStorage.setItem('mmTheme',light?'light':'dark')}catch(e){}
     if(NATIVE){try{if(NP.setThemeColor)NP.setThemeColor(light?(t[0]==='lit'?'#f4f5fb':t[3]):(t[0]==='mid'?'#050610':t[3]),light);else if(NP.setTheme)NP.setTheme(light)}catch(e){}}
     try{drawWave()}catch(e){}}
-  function curTheme(){var id='';try{if(!localStorage.getItem('mmThemeMbl')){localStorage.setItem('mmThemeMbl','1');localStorage.setItem('mmTheme2','mbl')}id=localStorage.getItem('mmTheme2')||'mbl'}catch(e){}return id||'mbl'}
+  function curTheme(){var id='';try{if(!localStorage.getItem('mmThemeMbl2')){localStorage.setItem('mmThemeMbl2','1');localStorage.setItem('mmTheme2','mbl')}id=localStorage.getItem('mmTheme2')||'mbl'}catch(e){}return id||'mbl'}
   function pickTheme(){thPicker(curTheme(),akTheme)}
   window.akTheme=akTheme;
   akTheme(curTheme());
