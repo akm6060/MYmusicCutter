@@ -188,6 +188,7 @@ Java_com_mymusic_cutter_FfRemux_levels(JNIEnv* env, jclass, jint inFd, jlong fro
         int hop = std::max(1, rate / 100);          // 10 ms
         double blk = 0, prevBlk = -1; int blkN = 0, prevN = 0;
         int64_t skip = -1;                          // samples before fromUs still to drop (set from the first frame time)
+        int64_t firstPktUs = AV_NOPTS_VALUE;        // time of the first sound packet after the jump (block time: exact)
         int64_t lastProg = 0;
         double span = toUs > fromUs ? (double)(toUs - fromUs) : (ic->duration > 0 ? (double)ic->duration : 0);
         int64_t limitWins = toUs > fromUs ? (toUs - fromUs) / 10000 : INT64_MAX;
@@ -196,7 +197,8 @@ Java_com_mymusic_cutter_FfRemux_levels(JNIEnv* env, jclass, jint inFd, jlong fro
             int chans = std::max(1, f->ch_layout.nb_channels);
             if (f->sample_rate > 0 && f->sample_rate != rate) { rate = f->sample_rate; hop = std::max(1, rate / 100); }
             if (skip < 0) {
-                int64_t ts = f->best_effort_timestamp != AV_NOPTS_VALUE ? av_rescale_q(f->best_effort_timestamp, st->time_base, AVRational{1, 1000000}) : 0;
+                int64_t ts = firstPktUs != AV_NOPTS_VALUE ? firstPktUs
+                           : f->pts != AV_NOPTS_VALUE ? av_rescale_q(f->pts, st->time_base, AVRational{1, 1000000}) : 0;
                 skip = fromUs > 0 ? std::max<int64_t>(0, (fromUs - ts) * rate / 1000000) : 0;
             }
             for (int i = 0; i < f->nb_samples && !stop; i++) {
@@ -216,7 +218,10 @@ Java_com_mymusic_cutter_FfRemux_levels(JNIEnv* env, jclass, jint inFd, jlong fro
             int e = av_read_frame(ic, pk);
             if (e < 0) { avcodec_send_packet(dc, nullptr); }
             else if (pk->stream_index != as) { av_packet_unref(pk); continue; }
-            else { avcodec_send_packet(dc, pk); av_packet_unref(pk); }
+            else {
+                if (firstPktUs == AV_NOPTS_VALUE) { int64_t t = pk->pts != AV_NOPTS_VALUE ? pk->pts : pk->dts; if (t != AV_NOPTS_VALUE) firstPktUs = av_rescale_q(t, st->time_base, AVRational{1, 1000000}); }
+                avcodec_send_packet(dc, pk); av_packet_unref(pk);
+            }
             while (!stop && avcodec_receive_frame(dc, fr) == 0) { takeFrame(fr); av_frame_unref(fr); }
             if (e < 0) break;
             int64_t doneUs = (int64_t)out.size() * 10000;
