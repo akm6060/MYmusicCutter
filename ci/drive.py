@@ -330,12 +330,10 @@ try:
     adb("shell", "logcat", "-c")
     adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "file:///sdcard/Download/big.mp4", "-t", "video/mp4", "-n", "com.mymusic.cutter/.MainActivity")
     time.sleep(8)
-    js("(()=>{var m=window.__mmActive?window.__mmActive():null;return 'x'})()")
-    js("document.getElementById('cxPlay').textContent.indexOf('▶')<0&&document.getElementById('cxPlay').click();'ok'")
-    js("activeMedia=null;'ok'")
-    say("mark", js("(()=>{var v=document.querySelector('video');try{window.__mmSeekTo?window.__mmSeekTo(1):0}catch(e){}document.getElementById('markStart').click();return 'ok'})()"))
-    js("(()=>{try{MYmusicNativePlayer.seek(1190000)}catch(e){}return 'ok'})()"); time.sleep(3)
-    say("mark end", js("document.getElementById('markEnd').click();JSON.stringify(window.__mmMarks())"))
+    for k in range(20):
+        time.sleep(1); d = js("document.getElementById('videoDuration').textContent")
+        if d and d not in ("00:00", "0:00"): break
+    say("big duration", d, js("window.__mmSetMarks([[1,'s'],[1190,'e']])"), js("JSON.stringify(window.__mmMarks())"))
     t0 = time.time(); js("document.getElementById('saveParts').click();'ok'"); n = ""
     for k in range(240):
         time.sleep(1); n = js("document.getElementById('cutterNote').textContent")
