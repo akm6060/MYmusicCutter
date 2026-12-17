@@ -3457,8 +3457,9 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     if(opt.thr==null&&med-floor<8)thr=med-30;
     // smooth over 0.3 s so a single quiet moment inside a song is not a gap
     var k=Math.max(1,Math.round(0.3/win)),sm=new Float32Array(n),acc=0,q=[];
-    for(var j=0;j<n;j++){var p=Math.pow(10,db[j]/10);q.push(p);acc+=p;if(q.length>k)acc-=q.shift();sm[j]=10*Math.log10(acc/q.length+1e-12)}
-    var minGap=Math.max(1,Math.round(opt.minGap/win)),gaps=[],run=-1;
+    for(var j=0;j<n;j++){var p=Math.pow(10,db[j]/10);q.push(p);acc+=p;if(q.length>k)acc-=q.shift();sm[Math.max(0,j-(k>>1))]=10*Math.log10(acc/q.length+1e-12)}   // centred, so gaps are not shifted
+    for(var j3=Math.max(0,n-(k>>1));j3<n;j3++)sm[j3]=sm[Math.max(0,n-(k>>1)-1)];
+    var minGap=Math.max(1,Math.round(Math.max(0.3,opt.minGap-0.3)/win))   /* the 0.3 s smoothing makes a gap look 0.3 s shorter */,gaps=[],run=-1;
     for(var g=0;g<=n;g++){var quiet=g<n&&sm[g]<thr;if(quiet&&run<0)run=g;if(!quiet&&run>=0){if(g-run>=minGap)gaps.push([run,g]);run=-1}}
     var first=0;while(first<n&&sm[first]<thr)first++;var last=n-1;while(last>0&&sm[last]<thr)last--;
     if(first>=last)return [];
