@@ -1217,11 +1217,17 @@ class MYmusicNativeCutter(
                 var best = 0.0; var bestL = 0
                 val m = tail.average(); var v = 0.0; for (x in tail) v += (x - m) * (x - m)
                 if (v / tail.size > 9.0) {                // only when the overlap has some ups and downs
-                    for (L in -900..900) {
+                    // files with a time index land exactly: look only ±2 s; others up to ±9 s. Of near-equal matches
+                    // the one closest to no shift wins (sound that repeats regularly matches at several shifts)
+                    val maxL = if (trusted) 200 else 900
+                    val cs = DoubleArray(2 * maxL + 1) { -2.0 }
+                    for (L in -maxL..maxL) {
                         var s = 0.0; var a2 = 0.0; var b2 = 0.0; var n = 0
                         for (i in tail.indices) { val j = i + L; if (j < 0 || j >= d.size) continue; val a = tail[i] - m; val b = d[j] - m; s += a * b; a2 += a * a; b2 += b * b; n++ }
-                        if (n >= 300) { val c = s / Math.sqrt(a2 * b2 + 1e-9); if (c > best) { best = c; bestL = L } }
+                        if (n >= 300) { val c = s / Math.sqrt(a2 * b2 + 1e-9); cs[L + maxL] = c; if (c > best) best = c }
                     }
+                    var bestAbs = Int.MAX_VALUE
+                    for (L in -maxL..maxL) if (cs[L + maxL] >= best - 0.005 && Math.abs(L) < bestAbs) { bestAbs = Math.abs(L); bestL = L }
                     if (best > 0.8) shift = bestL
                     synchronized(fastInfo) { fastInfo.add("part $p: match %.2f at %d".format(best, bestL)) }
                     if (best <= 0.8) { synchronized(fastInfo) { fastInfo.add("no match: reading from the start") }; return null }
