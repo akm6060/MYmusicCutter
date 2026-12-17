@@ -13,3 +13,7 @@
 -keep class androidx.media3.effect.PreviewingSingleInputVideoGraph$Factory { *; }
 -dontwarn org.checkerframework.**
 -dontwarn com.google.errorprone.**
+# FFmpeg stream copy: native entry point and the progress method it calls back
+-keep class com.mymusic.cutter.FfRemux { *; }
+-keep class com.mymusic.cutter.FfRemux$Progress { *; }
+-keep class * implements com.mymusic.cutter.FfRemux$Progress { *; }

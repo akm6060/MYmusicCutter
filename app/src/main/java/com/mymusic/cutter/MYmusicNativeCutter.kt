@@ -711,7 +711,7 @@ class MYmusicNativeCutter(
                     val t0 = SystemClock.uptimeMillis()
                     val t = createOutput(if (sound && (plan.webm || isAudio)) Kind.AUDIO else Kind.VIDEO, name, ext, mime); target = t
                     val t1 = SystemClock.uptimeMillis()
-                    muxCut(source, t, plan, ranges, maxOf(totalUs, 1L))
+                    if (!ffCut(source, t, plan, ranges, isAudio || plan.soundOnly, maxOf(totalUs, 1L))) muxCut(source, t, plan, ranges, maxOf(totalUs, 1L))
                     val t2 = SystemClock.uptimeMillis()
                     val sv = finishOutput(t)
                     android.util.Log.i("MMCUT", "container part $name: create ${t1 - t0} ms, copy ${t2 - t1} ms, finish ${SystemClock.uptimeMillis() - t2} ms")
@@ -1532,6 +1532,34 @@ class MYmusicNativeCutter(
     }
 
     /** Copies the selected parts straight into the final output file. */
+    /**
+     * The fast way: FFmpeg packet-level stream copy, reading the file once in order and writing once in order
+     * (no decoding or encoding). Returns false (nothing written) when it cannot be used, so the older way runs.
+     */
+    private fun ffCut(source: Source, t: OutputTarget, plan: ContainerPlan, ranges: List<LongArray>, audioOnly: Boolean, totalUs: Long): Boolean {
+        if (!FfRemux.ok) return false
+        val fmt = when { plan.ogg -> "ogg"; plan.webm && audioOnly -> "webm"; plan.webm -> "webm"; else -> "mp4" }
+        val r = LongArray(ranges.size * 2)
+        ranges.forEachIndexed { i, x -> r[2 * i] = x[0]; r[2 * i + 1] = if (x[1] == Long.MAX_VALUE) -1L else x[1] }
+        val inPfd = try {
+            if (source.file != null) ParcelFileDescriptor.open(source.file, ParcelFileDescriptor.MODE_READ_ONLY)
+            else context.contentResolver.openFileDescriptor(source.uri!!, "r")
+        } catch (_: Exception) { null } ?: return false
+        try {
+            android.system.Os.lseek(t.pfd.fileDescriptor, 0, android.system.OsConstants.SEEK_SET)
+            val res = FfRemux.run(inPfd.fd, t.pfd.fd, fmt, r, audioOnly, object : FfRemux.Progress {
+                override fun progress(p: Double): Boolean { this@MYmusicNativeCutter.progress(p); return !Thread.currentThread().isInterrupted }
+            })
+            if (res == null) return true
+            android.util.Log.i("MMCUT", "stream copy not used: $res")
+        } catch (e: Throwable) {
+            android.util.Log.i("MMCUT", "stream copy failed: $e")
+        } finally { try { inPfd.close() } catch (_: Exception) {} }
+        // start the older way on an empty file
+        try { android.system.Os.ftruncate(t.pfd.fileDescriptor, 0); android.system.Os.lseek(t.pfd.fileDescriptor, 0, android.system.OsConstants.SEEK_SET) } catch (_: Exception) {}
+        return false
+    }
+
     private fun muxCut(source: Source, t: OutputTarget, plan: ContainerPlan, ranges: List<LongArray>, totalUs: Long) {
         val muxer = MediaMuxer(
             t.pfd.fileDescriptor,

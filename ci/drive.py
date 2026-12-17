@@ -339,7 +339,7 @@ try:
         time.sleep(1); n = js("document.getElementById('cutterNote').textContent")
         if n and ("Saved" in n or "failed" in n or "Could not" in n): break
     say("big video part save s", round(time.time() - t0, 1), n)
-    say("cut timing", adb("shell", "logcat -d -s MMCUT:I | tail -3"))
+    say("cut timing", adb("shell", "logcat -d -s MMCUT:I | tail -5"))
 except Exception as ex:
     say("big save error", repr(ex))
 
