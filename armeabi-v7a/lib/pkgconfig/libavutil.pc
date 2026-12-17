@@ -1,0 +1,14 @@
+prefix=/home/runner/work/MYmusicCutter/MYmusicCutter/ci/ffmpeg/out/armeabi-v7a
+exec_prefix=${prefix}
+libdir=/home/runner/work/MYmusicCutter/MYmusicCutter/ci/ffmpeg/out/armeabi-v7a/lib
+includedir=/home/runner/work/MYmusicCutter/MYmusicCutter/ci/ffmpeg/out/armeabi-v7a/include
+
+Name: libavutil
+Description: FFmpeg utility library
+Version: 59.39.100
+Requires: 
+Requires.private: 
+Conflicts:
+Libs: -L${libdir}  -lavutil -pthread -lm -latomic -landroid -lmediandk
+Libs.private: 
+Cflags: -I${includedir}
