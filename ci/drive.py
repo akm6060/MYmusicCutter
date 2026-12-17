@@ -322,6 +322,29 @@ try:
 except Exception as ex:
     say("fastplay error", repr(ex))
 
+# speed of saving a long video part, compared with a plain file copy on the same phone
+try:
+    adb("push", "/tmp/fast.mp4", "/sdcard/Download/big.mp4")
+    say("big size", adb("shell", "ls -l /sdcard/Download/big.mp4").strip())
+    t0 = time.time(); adb("shell", "cp /sdcard/Download/big.mp4 /sdcard/Download/bigcopy.mp4"); say("plain copy s", round(time.time() - t0, 1)); adb("shell", "rm /sdcard/Download/bigcopy.mp4")
+    adb("shell", "logcat", "-c")
+    adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "file:///sdcard/Download/big.mp4", "-t", "video/mp4", "-n", "com.mymusic.cutter/.MainActivity")
+    time.sleep(8)
+    js("(()=>{var m=window.__mmActive?window.__mmActive():null;return 'x'})()")
+    js("document.getElementById('cxPlay').textContent.indexOf('▶')<0&&document.getElementById('cxPlay').click();'ok'")
+    js("activeMedia=null;'ok'")
+    say("mark", js("(()=>{var v=document.querySelector('video');try{window.__mmSeekTo?window.__mmSeekTo(1):0}catch(e){}document.getElementById('markStart').click();return 'ok'})()"))
+    js("(()=>{try{MYmusicNativePlayer.seek(1190000)}catch(e){}return 'ok'})()"); time.sleep(3)
+    say("mark end", js("document.getElementById('markEnd').click();JSON.stringify(window.__mmMarks())"))
+    t0 = time.time(); js("document.getElementById('saveParts').click();'ok'"); n = ""
+    for k in range(240):
+        time.sleep(1); n = js("document.getElementById('cutterNote').textContent")
+        if n and ("Saved" in n or "failed" in n or "Could not" in n): break
+    say("big video part save s", round(time.time() - t0, 1), n)
+    say("cut timing", adb("shell", "logcat -d -s MMCUT:I | tail -3"))
+except Exception as ex:
+    say("big save error", repr(ex))
+
 # extras (all five on while playing), then the earphone / Bluetooth play-pause key
 try:
     pos = lambda: js("document.getElementById('cutterPos').textContent")

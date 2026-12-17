@@ -708,8 +708,13 @@ class MYmusicNativeCutter(
                         isAudio -> "audio/mp4"
                         else -> "video/mp4"
                     }
+                    val t0 = SystemClock.uptimeMillis()
                     val t = createOutput(if (sound && (plan.webm || isAudio)) Kind.AUDIO else Kind.VIDEO, name, ext, mime); target = t
-                    muxCut(source, t, plan, ranges, maxOf(totalUs, 1L)); finishOutput(t)
+                    val t1 = SystemClock.uptimeMillis()
+                    muxCut(source, t, plan, ranges, maxOf(totalUs, 1L))
+                    val t2 = SystemClock.uptimeMillis()
+                    finishOutput(t)
+                    android.util.Log.i("MMCUT", "container part $name: create ${t1 - t0} ms, copy ${t2 - t1} ms, finish ${SystemClock.uptimeMillis() - t2} ms")
                 }
             }
             target = null
