@@ -83,23 +83,45 @@ class FileBrowser(private val activity: MainActivity, private val webView: WebVi
     fun list(path: String, job: Int, showHidden: Boolean) {
         exec.execute {
             val out = JSONObject()
+            val dirs = ArrayList<File>()
             try {
                 val dir = File(path)
                 out.put("path", dir.absolutePath)
                 out.put("parent", dir.parentFile?.absolutePath ?: "")
                 val items = JSONArray()
-                val children = dir.listFiles()
-                if (children == null) out.put("error", "This folder cannot be opened (no permission).")
-                children?.forEach { f ->
-                    val name = f.name
-                    if (!showHidden && name.startsWith(".")) return@forEach
-                    if (f.isDirectory) {
-                        items.put(JSONObject().put("name", name).put("path", f.absolutePath).put("dir", true)
-                            .put("mtime", f.lastModified()).put("count", f.list()?.size ?: 0))
-                    } else {
-                        val k = kindOf(name) ?: (if (showAll) "file" else return@forEach)
-                        items.put(JSONObject().put("name", name).put("path", f.absolutePath).put("dir", false)
-                            .put("mtime", f.lastModified()).put("size", f.length()).put("kind", k))
+                // one look-up per entry (name, type, size, date together) instead of three, and no counting yet
+                var ok = false
+                try {
+                    java.nio.file.Files.newDirectoryStream(dir.toPath()).use { ds ->
+                        ok = true
+                        for (p in ds) {
+                            val name = p.fileName.toString()
+                            if (!showHidden && name.startsWith(".")) continue
+                            val a = try { java.nio.file.Files.readAttributes(p, java.nio.file.attribute.BasicFileAttributes::class.java) } catch (_: Exception) { null }
+                            val isDir = a?.isDirectory ?: File(p.toString()).isDirectory
+                            val mtime = a?.lastModifiedTime()?.toMillis() ?: 0L
+                            if (isDir) {
+                                items.put(JSONObject().put("name", name).put("path", p.toString()).put("dir", true).put("mtime", mtime).put("count", -1))
+                                dirs.add(File(p.toString()))
+                            } else {
+                                val k = kindOf(name) ?: (if (showAll) "file" else continue)
+                                items.put(JSONObject().put("name", name).put("path", p.toString()).put("dir", false)
+                                    .put("mtime", mtime).put("size", a?.size() ?: 0L).put("kind", k))
+                            }
+                        }
+                    }
+                } catch (_: Exception) {}
+                if (!ok) {
+                    val children = dir.listFiles()
+                    if (children == null) out.put("error", "This folder cannot be opened (no permission).")
+                    children?.forEach { f ->
+                        val name = f.name
+                        if (!showHidden && name.startsWith(".")) return@forEach
+                        if (f.isDirectory) { items.put(JSONObject().put("name", name).put("path", f.absolutePath).put("dir", true).put("mtime", f.lastModified()).put("count", -1)); dirs.add(f) }
+                        else {
+                            val k = kindOf(name) ?: (if (showAll) "file" else return@forEach)
+                            items.put(JSONObject().put("name", name).put("path", f.absolutePath).put("dir", false).put("mtime", f.lastModified()).put("size", f.length()).put("kind", k))
+                        }
                     }
                 }
                 out.put("items", items)
@@ -108,6 +130,12 @@ class FileBrowser(private val activity: MainActivity, private val webView: WebVi
                 out.put("items", JSONArray())
             }
             send("__fmList", job, out.toString())
+            // then the number of items in each sub-folder, sent separately
+            if (dirs.isNotEmpty()) Thread {
+                val counts = JSONObject()
+                for (d in dirs) counts.put(d.absolutePath, d.list()?.size ?: 0)
+                send("__fmCounts", job, JSONObject().put("counts", counts).toString())
+            }.apply { priority = Thread.MIN_PRIORITY }.start()
         }
     }
 

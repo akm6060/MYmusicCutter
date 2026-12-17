@@ -117,12 +117,39 @@ class MYmusicNativeCutter(
         return true
     }
 
+    // full screen is held sideways; this watches for the phone being stood upright again (held ~0.4 s), and then
+    // tells the page, which goes back to the portrait cutter page (unless the user locked turning)
+    private var uprightWatch: android.view.OrientationEventListener? = null
+    private var uprightSince = 0L
+
     @JavascriptInterface
     fun lockLandscape(): Boolean {
         activity.runOnUiThread {
             turnWatch?.disable(); turnWatch = null
             activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
             (activity as? MainActivity)?.setFullscreenBars(true)
+            uprightWatch?.disable(); uprightSince = 0L
+            val w = object : android.view.OrientationEventListener(activity) {
+                override fun onOrientationChanged(a: Int) {
+                    if (a == ORIENTATION_UNKNOWN) return
+                    val upright = a <= 20 || a >= 340
+                    if (!upright) { uprightSince = 0L; return }
+                    val now = SystemClock.uptimeMillis()
+                    if (uprightSince == 0L) { uprightSince = now; return }
+                    if (now - uprightSince >= 400) { uprightSince = Long.MAX_VALUE / 2; sendJs("window.__mmUpright&&window.__mmUpright()") }
+                }
+            }
+            if (w.canDetectOrientation()) { uprightWatch = w; w.enable() }
+        }
+        return true
+    }
+
+    /** Turning locked on the portrait page: keep it upright (on = true) or let it turn again. */
+    @JavascriptInterface
+    fun holdPortrait(on: Boolean): Boolean {
+        activity.runOnUiThread {
+            turnWatch?.disable(); turnWatch = null
+            activity.requestedOrientation = if (on) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
         }
         return true
     }
@@ -130,6 +157,7 @@ class MYmusicNativeCutter(
     @JavascriptInterface
     fun unlockOrientation(): Boolean {
         activity.runOnUiThread {
+            uprightWatch?.disable(); uprightWatch = null
             (activity as? MainActivity)?.setFullscreenBars(false)
             activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
         }

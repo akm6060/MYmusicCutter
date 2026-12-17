@@ -1742,6 +1742,8 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
 /* browser: a big, bold, coloured back arrow */
 .fm-path #fmUp{width:52px!important;height:40px!important;border-radius:11px!important;border:0!important;background:#ff8c1a!important;color:#fff!important;font:900 24px/1 system-ui,sans-serif!important;box-shadow:0 2px 6px #0005!important;-webkit-text-stroke:1.2px #fff}
 .fm-path #fmUp:disabled{opacity:.35!important}
+#videoFull.rot-locked{position:relative}
+#videoFull.rot-locked:after{content:"🔒";position:absolute;right:-4px;bottom:-4px;font-size:10px;line-height:1}
 </style>
 
 <button type="button" class="video-launch" id="videoLaunch" aria-label="Add audio or video folder" title="Add audio or video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H10l2 2h6.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M12 10v6M9 13h6"/></svg></button>
@@ -2935,6 +2937,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     stage.classList.remove('full-bleed');
     layer.classList.remove('native-fullscreen','force-landscape','gesture-landscape','quality-open','fs-controls-hidden','controls-hidden');
     clearTimeout(qualityTimer);unlockOrientation();showControls();
+    if(typeof rotLock!=='undefined'&&rotLock){rotHold();panX=0;panY=0;applyPicture();setTimeout(fitStage,300);setTimeout(fitStage,800);return}
     // phone still sideways: show the portrait page; turning it sideways again later opens full screen again
     try{if(!audioMode&&window.MYmusicNativeCutter&&window.MYmusicNativeCutter.portraitUntilTurned)window.MYmusicNativeCutter.portraitUntilTurned()}catch(e){}
     panX=0;panY=0;applyPicture();
@@ -2949,7 +2952,22 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   var autoLand=null,autoT=0;
   function phoneSideways(){var t='';try{t=screen.orientation&&screen.orientation.type||''}catch(e){}if(t)return t.indexOf('landscape')===0;return window.innerWidth>window.innerHeight&&window.innerHeight<500}
   function hasVideo(){return !audioMode&&activeMedia===video&&!!(video.currentSrc||video.src||video.__src)&&layer.classList.contains('open')&&!layer.hidden}
+  // turning follows the phone: sideways = full-screen video, upright = the portrait cutter page.
+  // Hold the ⛶ button to lock / unlock this (locked: the screen stays as it is until ⛶ is tapped).
+  var rotLock=false;try{rotLock=localStorage.getItem('mmRotLock')==='1'}catch(e){}
+  function rotHold(){try{var N=window.MYmusicNativeCutter;if(N&&N.holdPortrait&&!isFullscreen())N.holdPortrait(rotLock)}catch(e){}}
+  function rotUi(){rotHold();el('videoFull').classList.toggle('rot-locked',rotLock);el('videoFull').title=rotLock?'Turning locked (hold to unlock)':'Full screen (hold to lock turning)'}
+  rotUi();
+  window.__mmUpright=function(){if(!rotLock&&isFullscreen()&&!audioMode)leaveFullscreen()};
+  (function(){var b=el('videoFull'),t=null,held=false;
+    function down(){held=false;clearTimeout(t);t=setTimeout(function(){held=true;rotLock=!rotLock;try{localStorage.setItem('mmRotLock',rotLock?'1':'0')}catch(e){}rotUi();
+      try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}if(window.__mmToast)window.__mmToast(rotLock?'🔒 Turning locked: the screen stays as it is':'🔓 Turning unlocked: video follows the phone')},600)}
+    function up(){clearTimeout(t)}
+    b.addEventListener('touchstart',down,{passive:true});b.addEventListener('touchend',up);b.addEventListener('touchcancel',up);
+    b.addEventListener('mousedown',down);b.addEventListener('mouseup',up);b.addEventListener('contextmenu',function(e){e.preventDefault()});
+    b.addEventListener('click',function(e){if(held){held=false;e.stopImmediatePropagation();e.preventDefault()}},true)})();
   function autoFull(force){var land=phoneSideways();if(!force&&land===autoLand)return;autoLand=land;
+    if(rotLock&&!force)return;
     if(land&&!isFullscreen()&&hasVideo()){clearTimeout(autoT);autoT=setTimeout(function(){if(phoneSideways()&&!isFullscreen()&&hasVideo())el('videoFull').click()},120)}}
   window.addEventListener('resize',function(){autoFull(false)});
   try{screen.orientation.addEventListener('change',function(){autoFull(false)})}catch(e){}
@@ -3546,6 +3564,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
       b.innerHTML='<b></b><small></small>';b.querySelector('b').textContent=(/sd|usb/i.test(r.name)?'💾 ':'📱 ')+r.name;b.querySelector('small').textContent=r.total?gb(r.free)+' free of '+gb(r.total):'';
       b.onclick=function(){fmGo(r.path)};h.appendChild(b)});
   }
+  window.__fmGoTest=function(p){fmGo(p)};
   function fmGo(path){fm.job++;fm.sel={};el('fmFilter').value='';fmMsg('Opening…');try{FB.list(path,fm.job,!!fm.hidden)}catch(e){fmMsg('This folder cannot be opened.')}}
   window.__fmList=function(job,res){
     if(job!==fm.job)return;fm.path=res.path;fm.parent=res.parent;fm.items=res.items||[];fmSave();
@@ -3577,21 +3596,27 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   }
   function fmSize(n){return n>=1073741824?(n/1073741824).toFixed(2)+' GB':n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
   function fmDate(t){if(!t)return '';var d=new Date(t);return d.toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}
-  function fmRender(){
-    var host=el('fmList'),arr=fmVisible();host.className='fm-list view-'+fm.view;host.innerHTML='';
-    if(!arr.length){fmMsg(fm.items.length?'Nothing matches.':'No folders or audio/video files here.');fmCount();return}
-    arr.forEach(function(x){
-      var row=document.createElement('div');row.className='fm-item'+(x.dir?' dir':' '+x.kind)+(fm.sel[x.path]?' on':'');row.dataset.path=x.path;
-      var icon=x.dir?'📁':(x.kind==='audio'?'♪':x.kind==='file'?'📄':'▶');
-      var info=x.dir?(x.count+' item'+(x.count===1?'':'s')):fmSize(x.size||0);
-      row.innerHTML='<label class="fm-chk"><input type="checkbox"'+(fm.sel[x.path]?' checked':'')+'></label><button type="button" class="fm-open"><span class="fm-ic">'+icon+'</span><span class="fm-txt"><b></b><small></small></span><span class="fm-meta"></span></button>';
-      row.querySelector('b').textContent=x.name;
-      row.querySelector('small').textContent=fm.view==='list'?info:(fm.view==='grid'?info:fmDate(x.mtime));
-      row.querySelector('.fm-meta').textContent=fm.view==='details'?(x.dir?x.count+(x.count===1?' item':' items'):fmSize(x.size||0)+' · '+(x.name.split('.').pop()||'').toUpperCase()):'';
-      row._x=x;host.appendChild(row);
-    });
-    fmCount();
+  // drawn as one block of HTML, the first 150 rows at once and the rest in steps, so big folders open instantly
+  function fmEsc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  function fmInfo(x){return x.dir?(x.count==null||x.count<0?'':x.count+' item'+(x.count===1?'':'s')):fmSize(x.size||0)}
+  function fmRowHtml(x){
+    var icon=x.dir?'📁':(x.kind==='audio'?'♪':x.kind==='file'?'📄':'▶'),info=fmInfo(x);
+    var small=fm.view==='list'?info:(fm.view==='grid'?info:fmDate(x.mtime));
+    var meta=fm.view==='details'?(x.dir?info:fmSize(x.size||0)+' · '+(x.name.split('.').pop()||'').toUpperCase()):'';
+    return '<div class="fm-item'+(x.dir?' dir':' '+x.kind)+(fm.sel[x.path]?' on':'')+'"><label class="fm-chk"><input type="checkbox"'+(fm.sel[x.path]?' checked':'')+'></label><button type="button" class="fm-open"><span class="fm-ic">'+icon+'</span><span class="fm-txt"><b>'+fmEsc(x.name)+'</b><small>'+fmEsc(small)+'</small></span><span class="fm-meta">'+fmEsc(meta)+'</span></button></div>';
   }
+  function fmRender(){
+    var host=el('fmList'),arr=fmVisible(),gen=(fm.renderGen=(fm.renderGen||0)+1);host.className='fm-list view-'+fm.view;host.innerHTML='';
+    if(!arr.length){fmMsg(fm.items.length?'Nothing matches.':'No folders or audio/video files here.');fmCount();return}
+    var i=0;
+    function step(n){if(gen!==fm.renderGen)return;var end=Math.min(arr.length,i+n),h='';for(var k=i;k<end;k++)h+=fmRowHtml(arr[k]);
+      host.insertAdjacentHTML('beforeend',h);var rows=host.children;for(var k2=i;k2<end;k2++){var r=rows[k2];if(r){r._x=arr[k2];r.dataset.path=arr[k2].path}}
+      i=end;if(i<arr.length)(window.requestAnimationFrame||setTimeout)(function(){step(400)});}
+    step(150);fmCount();
+  }
+  // folder item counts arrive a moment after the list (counting every sub-folder was what made opening slow)
+  window.__fmCounts=function(job,res){if(job!==fm.job||!res)return;var map=res.counts||{};fm.items.forEach(function(x){if(x.dir&&map[x.path]!=null)x.count=map[x.path]});
+    var rows=el('fmList').children;for(var k=0;k<rows.length;k++){var x=rows[k]._x;if(x&&x.dir&&map[x.path]!=null){var sm=rows[k].querySelector('small'),mt=rows[k].querySelector('.fm-meta');if((fm.view==='list'||fm.view==='grid')&&sm)sm.textContent=fmInfo(x);if(fm.view==='details'&&mt)mt.textContent=fmInfo(x)}}};
   function fmCount(){var n=Object.keys(fm.sel).length;el('fmSelCount').textContent=n?n+' selected':'';el('fmAddSel').disabled=!n;el('fmRen').disabled=n!==1;el('fmDel').disabled=!n;el('fmCopy').disabled=!n;el('fmCut').disabled=!n;
     var vis=fmVisible();el('fmAll').checked=vis.length>0&&vis.every(function(x){return fm.sel[x.path]});}
   // ---- full file manager: rename, delete to recycle bin, copy / move, new folder, recycle bin
