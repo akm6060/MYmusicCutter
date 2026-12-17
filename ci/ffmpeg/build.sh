@@ -20,7 +20,7 @@ for ABI in arm64-v8a armeabi-v7a x86_64; do
     --cc=$TC/bin/${TRIPLE}${API}-clang --cxx=$TC/bin/${TRIPLE}${API}-clang++ --ar=$TC/bin/llvm-ar --ranlib=$TC/bin/llvm-ranlib \
     --nm=$TC/bin/llvm-nm --strip=$TC/bin/llvm-strip --sysroot=$TC/sysroot \
     --enable-static --disable-shared --enable-pic --disable-asm --disable-debug --enable-small \
-    --disable-programs --disable-doc --disable-avdevice --disable-swscale --disable-swresample --disable-avfilter \
+    --disable-programs --disable-doc --disable-avdevice --disable-swscale --enable-swresample --disable-avfilter \
     --disable-network --disable-everything --disable-iconv --disable-zlib --disable-bzlib --disable-lzma --disable-autodetect \
     --enable-protocol=file \
     --enable-demuxer=mov,matroska,mp3,aac,ogg,wav,flac,mpegts,avi,flv,asf,h264,hevc,m4v,amr,ac3,eac3 \
