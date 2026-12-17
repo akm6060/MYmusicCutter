@@ -713,8 +713,9 @@ class MYmusicNativeCutter(
                     val t1 = SystemClock.uptimeMillis()
                     muxCut(source, t, plan, ranges, maxOf(totalUs, 1L))
                     val t2 = SystemClock.uptimeMillis()
-                    finishOutput(t)
+                    val sv = finishOutput(t)
                     android.util.Log.i("MMCUT", "container part $name: create ${t1 - t0} ms, copy ${t2 - t1} ms, finish ${SystemClock.uptimeMillis() - t2} ms")
+                    sv
                 }
             }
             target = null
