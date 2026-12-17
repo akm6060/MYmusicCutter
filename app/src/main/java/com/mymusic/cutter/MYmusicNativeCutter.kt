@@ -1064,6 +1064,17 @@ class MYmusicNativeCutter(
                         return@Thread
                     }
                 }
+                run {
+                    var lastPct = -1
+                    val ff = ffLevels(uri, 0L, -1L, job) { p -> val pct = (p * 100).toInt().coerceIn(0, 99); if (pct != lastPct) { lastPct = pct; sendJs("window.__mmLevelsProgress&&window.__mmLevelsProgress($job,$pct)") } }
+                    if (levelsJob != job) return@Thread
+                    if (ff != null) {
+                        val bytes = ByteArray(ff.size) { ff[it].toInt().coerceIn(0, 100).toByte() }
+                        val b64ff = Base64.encodeToString(bytes, Base64.NO_WRAP)
+                        sendJs("window.__mmLevels&&window.__mmLevels($job,{win:0.01,b64:${JSONObject.quote(b64ff)}})")
+                        return@Thread
+                    }
+                }
                 val c = MediaCodec.createDecoderByType(fmt.getString(MediaFormat.KEY_MIME)!!)
                 codec = c
                 c.configure(fmt, null, null, 0)
@@ -1148,7 +1159,12 @@ class MYmusicNativeCutter(
                 val b64 = Base64.encodeToString(levels.toByteArray(), Base64.NO_WRAP)
                 sendJs("window.__mmLevels&&window.__mmLevels($job,{win:0.01,b64:${JSONObject.quote(b64)}})")
             } catch (e: Exception) {
-                sendJs("window.__mmLevelsFailed&&window.__mmLevelsFailed($job,${JSONObject.quote(e.message ?: e.javaClass.simpleName)})")
+                // Android could not read it (e.g. an MKV/AVI/WMA sound it has no decoder for): FFmpeg reads the sound
+                val ff = try { ffLevels(uri, 0L, -1L, job) { } } catch (_: Throwable) { null }
+                if (ff != null && levelsJob == job) {
+                    val bytes = ByteArray(ff.size) { ff[it].toInt().coerceIn(0, 100).toByte() }
+                    sendJs("window.__mmLevels&&window.__mmLevels($job,{win:0.01,b64:${JSONObject.quote(Base64.encodeToString(bytes, Base64.NO_WRAP))}})")
+                } else sendJs("window.__mmLevelsFailed&&window.__mmLevelsFailed($job,${JSONObject.quote(e.message ?: e.javaClass.simpleName)})")
             } finally {
                 try { codec?.stop() } catch (_: Exception) {}
                 try { codec?.release() } catch (_: Exception) {}
@@ -1234,7 +1250,27 @@ class MYmusicNativeCutter(
     } catch (_: Exception) { false }
 
     /** loudness (dB + 100) per 10 ms of [fromUs, toUs) (toUs < 0: to the end), on this part's own timeline */
+    /** FFmpeg audio-only streaming decode of [fromUs, toUs) (toUs -1 = to the end); null if it cannot. */
+    private fun ffLevels(uri: Uri, fromUs: Long, toUs: Long, job: Int, onProgress: (Double) -> Unit): FloatArray? {
+        if (!FfRemux.ok) return null
+        val pfd = try {
+            if (uri.scheme == "file") ParcelFileDescriptor.open(File(uri.path ?: ""), ParcelFileDescriptor.MODE_READ_ONLY)
+            else context.contentResolver.openFileDescriptor(uri, "r")
+        } catch (_: Exception) { null } ?: return null
+        return try {
+            val t0 = SystemClock.elapsedRealtime()
+            val a = FfRemux.levels(pfd.fd, fromUs, toUs, object : FfRemux.Progress {
+                override fun progress(p: Double): Boolean { onProgress(p); return levelsJob == job }
+            })
+            synchronized(fastInfo) { fastInfo.add("ffmpeg from ${fromUs / 1000000}s: ${a?.size ?: 0} wins in ${SystemClock.elapsedRealtime() - t0}ms") }
+            a
+        } catch (_: Throwable) { null } finally { try { pfd.close() } catch (_: Exception) {} }
+    }
+
     private fun readLevelsPart(uri: Uri, track: Int, fromUs: Long, toUs: Long, job: Int, done: java.util.concurrent.atomic.AtomicLong): FloatArray {
+        val span = if (toUs > fromUs) toUs - fromUs else 0L
+        var last = 0L
+        ffLevels(uri, fromUs, toUs, job) { p -> val now = (p * span).toLong(); done.addAndGet(now - last); last = now }?.let { return it }
         val ex = MediaExtractor(); var codec: MediaCodec? = null
         try {
             if (uri.scheme == "file") ex.setDataSource(uri.path ?: "") else ex.setDataSource(context, uri, null)

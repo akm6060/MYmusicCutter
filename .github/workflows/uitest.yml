@@ -40,6 +40,7 @@ jobs:
           for i in 1 2 3; do ffmpeg -loglevel error -f lavfi -i "sine=frequency=$((300+i*120)):duration=125" -f lavfi -i "anullsrc=r=44100:cl=stereo" -filter_complex "[1]atrim=0:5[s];[0]volume='0.5+0.4*sin(2*PI*0.$((5+i))*t)':eval=frame,aformat=channel_layouts=stereo[t];[t][s]concat=n=2:v=0:a=1" -ar 44100 -f wav /tmp/yt$i.wav; done
           ffmpeg -loglevel error -i /tmp/yt1.wav -i /tmp/yt2.wav -i /tmp/yt3.wav -filter_complex "[0][1][2]concat=n=3:v=0:a=1" -c:a aac -b:a 128k -f mp4 /tmp/ytm4a.mp3
           ffmpeg -loglevel error -i /tmp/yt1.wav -i /tmp/yt2.wav -i /tmp/yt3.wav -filter_complex "[0][1][2]concat=n=3:v=0:a=1" -ar 48000 -c:a libopus -b:a 128k -f webm /tmp/ytwebm.mp3
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=320x240:rate=10 -i /tmp/yt1.wav -i /tmp/yt2.wav -i /tmp/yt3.wav -filter_complex "[1][2][3]concat=n=3:v=0:a=1[a]" -map 0:v -map "[a]" -t 390 -c:v libx264 -preset ultrafast -g 50 -c:a ac3 -b:a 192k /tmp/ytvideo.mkv
           ls -l /tmp/ytm4a.mp3 /tmp/ytwebm.mp3; head -c 12 /tmp/ytm4a.mp3 | od -c | head -1
           pip install websocket-client
       - name: Enable KVM

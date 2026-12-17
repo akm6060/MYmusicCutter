@@ -13,6 +13,7 @@ adb push /tmp/cassette.aac /sdcard/Download/cassette.aac
 adb push /tmp/album.mp3 /sdcard/Download/album.mp3
 adb push /tmp/ytm4a.mp3 /sdcard/Download/ytm4a.mp3
 adb push /tmp/ytwebm.mp3 /sdcard/Download/ytwebm.mp3
+adb push /tmp/ytvideo.mkv /sdcard/Download/ytvideo.mkv
 adb shell pm grant com.mymusic.cutter android.permission.POST_NOTIFICATIONS || true
 adb logcat -G 16M || true
 adb logcat -c

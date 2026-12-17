@@ -6,9 +6,13 @@
 #include <unistd.h>
 #include <string>
 #include <vector>
+#include <cmath>
+#include <algorithm>
 #include <android/log.h>
 extern "C" {
 #include <libavformat/avformat.h>
+#include <libavcodec/avcodec.h>
+#include <libavutil/samplefmt.h>
 #include <libavutil/avutil.h>
 #include <libavutil/mathematics.h>
 }
@@ -131,4 +135,106 @@ done:
     if (out.empty()) return nullptr;
     LOG("remux failed: %s", out.c_str());
     return env->NewStringUTF(out.c_str());
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Song finder: FFmpeg audio-only streaming decode. Only the sound stream is read and decoded (every other stream is
+// discarded by the demuxer, so no picture is decoded); the loudness is measured as RMS over 20 ms, given every 10 ms
+// (each value = the last 20 ms), as dB + 100 (0 = silence, 100 = full scale). fromUs > 0 starts 1 s early to settle.
+static double sampleAt(const AVFrame* f, int ch, int i) {
+    AVSampleFormat sf = (AVSampleFormat)f->format;
+    bool planar = av_sample_fmt_is_planar(sf);
+    int chans = f->ch_layout.nb_channels;
+    const uint8_t* p = planar ? f->extended_data[ch] : f->extended_data[0];
+    int idx = planar ? i : i * chans + ch;
+    switch (av_get_packed_sample_fmt(sf)) {
+        case AV_SAMPLE_FMT_FLT: return ((const float*)p)[idx];
+        case AV_SAMPLE_FMT_DBL: return ((const double*)p)[idx];
+        case AV_SAMPLE_FMT_S16: return ((const int16_t*)p)[idx] / 32768.0;
+        case AV_SAMPLE_FMT_S32: return ((const int32_t*)p)[idx] / 2147483648.0;
+        case AV_SAMPLE_FMT_U8: return (((const uint8_t*)p)[idx] - 128) / 128.0;
+        case AV_SAMPLE_FMT_S64: return ((const int64_t*)p)[idx] / 9223372036854775808.0;
+        default: return 0;
+    }
+}
+
+extern "C" JNIEXPORT jfloatArray JNICALL
+Java_com_mymusic_cutter_FfRemux_levels(JNIEnv* env, jclass, jint inFd, jlong fromUs, jlong toUs, jobject cb) {
+    jclass cbc = env->GetObjectClass(cb); jmethodID onp = env->GetMethodID(cbc, "progress", "(D)Z");
+    AVFormatContext* ic = nullptr; AVIOContext* iio = nullptr; AVCodecContext* dc = nullptr;
+    AVPacket* pk = av_packet_alloc(); AVFrame* fr = av_frame_alloc();
+    FdIo fi{inFd, -1};
+    std::vector<float> out;
+    bool ok = false;
+    int as = -1;
+    {
+        off_t c = lseek(inFd, 0, SEEK_CUR); fi.size = lseek(inFd, 0, SEEK_END); lseek(inFd, c < 0 ? 0 : c, SEEK_SET);
+        iio = avio_alloc_context((uint8_t*)av_malloc(1 << 18), 1 << 18, 0, &fi, rd, nullptr, sk);
+        ic = avformat_alloc_context(); ic->pb = iio;
+        if (avformat_open_input(&ic, nullptr, nullptr, nullptr) < 0) goto done;
+        if (avformat_find_stream_info(ic, nullptr) < 0) goto done;
+        const AVCodec* codec = nullptr;
+        as = av_find_best_stream(ic, AVMEDIA_TYPE_AUDIO, -1, -1, &codec, 0);
+        if (as < 0 || !codec) goto done;
+        for (unsigned i = 0; i < ic->nb_streams; i++) if ((int)i != as) ic->streams[i]->discard = AVDISCARD_ALL;
+        dc = avcodec_alloc_context3(codec);
+        avcodec_parameters_to_context(dc, ic->streams[as]->codecpar);
+        dc->thread_count = 1;
+        if (avcodec_open2(dc, codec, nullptr) < 0) goto done;
+        AVStream* st = ic->streams[as];
+        int64_t runIn = fromUs > 0 ? 1000000 : 0;
+        if (fromUs > 0) av_seek_frame(ic, as, av_rescale_q(fromUs - runIn, AVRational{1, 1000000}, st->time_base), AVSEEK_FLAG_BACKWARD);
+        int rate = dc->sample_rate > 0 ? dc->sample_rate : 44100;
+        int hop = std::max(1, rate / 100);          // 10 ms
+        double blk = 0, prevBlk = -1; int blkN = 0, prevN = 0;
+        int64_t skip = -1;                          // samples before fromUs still to drop (set from the first frame time)
+        int64_t lastProg = 0;
+        double span = toUs > fromUs ? (double)(toUs - fromUs) : (ic->duration > 0 ? (double)ic->duration : 0);
+        int64_t limitWins = toUs > fromUs ? (toUs - fromUs) / 10000 : INT64_MAX;
+        bool stop = false;
+        auto takeFrame = [&](AVFrame* f) {
+            int chans = std::max(1, f->ch_layout.nb_channels);
+            if (f->sample_rate > 0 && f->sample_rate != rate) { rate = f->sample_rate; hop = std::max(1, rate / 100); }
+            if (skip < 0) {
+                int64_t ts = f->best_effort_timestamp != AV_NOPTS_VALUE ? av_rescale_q(f->best_effort_timestamp, st->time_base, AVRational{1, 1000000}) : 0;
+                skip = fromUs > 0 ? std::max<int64_t>(0, (fromUs - ts) * rate / 1000000) : 0;
+            }
+            for (int i = 0; i < f->nb_samples && !stop; i++) {
+                if (skip > 0) { skip--; continue; }
+                double m = 0; for (int c2 = 0; c2 < chans; c2++) m += sampleAt(f, c2, i);
+                m /= chans; blk += m * m; blkN++;
+                if (blkN >= hop) {
+                    double ms = prevN > 0 ? (blk + prevBlk) / (blkN + prevN) : blk / blkN;   // 20 ms RMS
+                    double db = 10 * log10(ms + 1e-12); if (db < -100) db = -100; if (db > 0) db = 0;
+                    out.push_back((float)(int)(db + 100));
+                    prevBlk = blk; prevN = blkN; blk = 0; blkN = 0;
+                    if ((int64_t)out.size() >= limitWins) stop = true;
+                }
+            }
+        };
+        while (!stop) {
+            int e = av_read_frame(ic, pk);
+            if (e < 0) { avcodec_send_packet(dc, nullptr); }
+            else if (pk->stream_index != as) { av_packet_unref(pk); continue; }
+            else { avcodec_send_packet(dc, pk); av_packet_unref(pk); }
+            while (!stop && avcodec_receive_frame(dc, fr) == 0) { takeFrame(fr); av_frame_unref(fr); }
+            if (e < 0) break;
+            int64_t doneUs = (int64_t)out.size() * 10000;
+            if (doneUs - lastProg >= 2000000) {
+                lastProg = doneUs;
+                if (!env->CallBooleanMethod(cb, onp, span > 0 ? doneUs / span : 0.0)) goto done;
+            }
+        }
+        ok = true;
+    }
+done:
+    if (fr) av_frame_free(&fr);
+    if (pk) av_packet_free(&pk);
+    if (dc) avcodec_free_context(&dc);
+    if (ic) avformat_close_input(&ic);
+    if (iio) { av_freep(&iio->buffer); avio_context_free(&iio); }
+    if (!ok || out.empty()) return nullptr;
+    jfloatArray a = env->NewFloatArray((jsize)out.size());
+    env->SetFloatArrayRegion(a, 0, (jsize)out.size(), out.data());
+    return a;
 }

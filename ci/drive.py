@@ -362,7 +362,7 @@ except Exception as ex:
     say("extras test error", repr(ex))
 
 # fast song finder (several cores): cassette (raw AAC) and a 7.6-minute VBR MP3 without a seek table
-for name, typ, expect in (("ytwebm.mp3", "audio/webm", "s0 e127.5 s127.5 e257.5 s257.5 e390"), ("cassette.aac", "audio/aac", "mid-silence: s0 e~127 s~127 e~256 s~256 end"), ("vbr3.mp3", "audio/mpeg", "s0 e152.5 s152.5 e307.5 s307.5 e460")):
+for name, typ, expect in (("ytvideo.mkv", "video/x-matroska", "video + AC3 sound: s0 e127.5 s127.5 e257.5 s257.5 e390"), ("ytwebm.mp3", "audio/webm", "s0 e127.5 s127.5 e257.5 s257.5 e390"), ("cassette.aac", "audio/aac", "mid-silence: s0 e~127 s~127 e~256 s~256 end"), ("vbr3.mp3", "audio/mpeg", "s0 e152.5 s152.5 e307.5 s307.5 e460")):
     try:
         adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "file:///sdcard/Download/" + name, "-t", typ, "-n", "com.mymusic.cutter/.MainActivity")
         time.sleep(8)
@@ -373,6 +373,12 @@ for name, typ, expect in (("ytwebm.mp3", "audio/webm", "s0 e127.5 s127.5 e257.5 
             if st and ("Found" in st or "No songs" in st or "Could not" in st): break
         say("fast finder", name, "in s", round(time.time() - t0, 1), st, "marks", js("JSON.stringify(window.__mmMarks())"), "| expected", expect, "| reader:", js("window.__mmFastInfo||'one part'"))
         js("document.getElementById('spClose').click();'ok'")
+        if name == "ytvideo.mkv":   # video parts by stream copy
+            js("document.getElementById('saveParts').click();'ok'"); t1 = time.time(); n = ""
+            for k in range(90):
+                time.sleep(1); n = js("document.getElementById('cutterNote').textContent")
+                if n and ("parts" in n or "failed" in n or "Could not" in n): break
+            say("mkv parts save in s", round(time.time() - t1, 1), n, "|", adb("shell", "logcat -d -s MMCUT:I | tail -4"))
         if name == "vbr3.mp3":   # MP3 parts: saved fast, each starting and ending in silence
             js("document.getElementById('saveParts').click();'ok'"); t1 = time.time(); n = ""
             for k in range(90):
