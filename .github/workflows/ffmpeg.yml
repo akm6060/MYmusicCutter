@@ -1,0 +1,19 @@
+name: Build FFmpeg stream-copy libraries
+on:
+  workflow_dispatch:
+  push:
+    paths: [ "ci/ffmpeg/**" ]
+permissions:
+  contents: write
+jobs:
+  ffmpeg:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: cd ci/ffmpeg && ./build.sh
+      - name: Publish to the "ffmpeg-prebuilt" branch
+        run: |
+          cd ci/ffmpeg/out && git init -q && git checkout -q -b ffmpeg-prebuilt
+          git add -A && git -c user.name=apk-bot -c user.email=apk-bot@users.noreply.github.com commit -q -m "FFmpeg 7.1 stream-copy libs ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ffmpeg-prebuilt
