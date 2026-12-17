@@ -322,9 +322,11 @@ try:
 except Exception as ex:
     say("fastplay error", repr(ex))
 
+import subprocess
 # browser speed: a folder with 3000 songs and 60 sub-folders
 try:
-    adb("shell", "mkdir -p /sdcard/Download/many && cd /sdcard/Download/many && for i in $(seq 1 3000); do echo x > song$i.mp3; done; for i in $(seq 1 60); do mkdir -p sub$i && touch sub$i/a.mp3 sub$i/b.mp3; done")
+    subprocess.run(["adb", "shell", "mkdir -p /sdcard/Download/many && cd /sdcard/Download/many && seq 1 3000 | sed 's/.*/song&.mp3/' | xargs touch && seq 1 60 | sed 's/.*/sub&/' | xargs mkdir -p && for i in $(seq 1 60); do touch sub$i/a.mp3; done"], timeout=300)
+    say("made", adb("shell", "ls /sdcard/Download/many | wc -l").strip())
     js("document.getElementById('cxFolder').click();'ok'"); time.sleep(3)
     js("window.__tl=0;window.__tc=0;var o=window.__fmList,c=window.__fmCounts;window.__fmList=function(j,r){o(j,r);window.__tl=performance.now()-window.__t0};window.__fmCounts=function(j,r){c(j,r);window.__tc=performance.now()-window.__t0};window.__t0=performance.now();window.__fmGoTest('/storage/emulated/0/Download/many');'ok'")
     time.sleep(6)
