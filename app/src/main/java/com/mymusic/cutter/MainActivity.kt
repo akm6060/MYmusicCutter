@@ -420,6 +420,16 @@ class MainActivity : Activity() {
 
     /** Hide or show the status and navigation bars (used by fullscreen video). */
     // Named differently from Activity.setImmersive(), which means something else.
+    /** Screen stays on while a video plays (portrait or full screen). */
+    @Volatile var keepAwake = false
+    fun setKeepAwake(on: Boolean) {
+        runOnUiThread {
+            keepAwake = on
+            if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
     fun setFullscreenBars(on: Boolean) {
         barsHidden = on
         rootView?.requestApplyInsets()
@@ -437,7 +447,7 @@ class MainActivity : Activity() {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
         } else {
-            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            if (!keepAwake) window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
         }
         if (Build.VERSION.SDK_INT >= 21) {

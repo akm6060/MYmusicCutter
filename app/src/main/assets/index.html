@@ -1837,7 +1837,7 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
     </div>
     <div class="fs-host" id="fsHost"></div>
     <div class="video-settings">
-      <div class="video-setting" id="videoZoomRow"><label for="videoZoom">Video zoom <output id="videoZoomOut">100%</output></label><input id="videoZoom" type="range" min="1" max="5" step="0.05" value="1"></div>
+      <div class="video-setting" id="videoZoomRow"><label for="videoZoom">Video zoom <output id="videoZoomOut">100%</output></label><input id="videoZoom" type="range" min="0.5" max="5" step="0.05" value="1"></div>
       <div class="video-setting"><label for="videoSpeed">Playback speed (0.1× to 30×) <output id="videoSpeedOut">1.00×</output></label><input id="videoSpeed" type="range" min="0.1" max="30" step="0.1" value="1"></div>
       <div class="video-setting"><label for="videoBrightness">Brightness <output id="videoBrightnessOut">100%</output></label><input id="videoBrightness" type="range" min="30" max="200" step="5" value="100"></div>
       <div class="video-setting"><label for="videoContrast">Contrast <output id="videoContrastOut">100%</output></label><input id="videoContrast" type="range" min="50" max="200" step="5" value="100"></div>
@@ -2958,6 +2958,10 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   function rotHold(){try{var N=window.MYmusicNativeCutter;if(N&&N.holdPortrait&&!isFullscreen())N.holdPortrait(rotLock)}catch(e){}}
   function rotUi(){rotHold();el('videoFull').classList.toggle('rot-locked',rotLock);el('videoFull').title=rotLock?'Turning locked (hold to unlock)':'Full screen (hold to lock turning)'}
   rotUi();
+  // screen stays on while a video is playing
+  (function(){function aw(on){try{var N=window.MYmusicNativeCutter;if(N&&N.keepAwake)N.keepAwake(on)}catch(e){}}
+    video.addEventListener('playing',function(){if(!audioMode)aw(true)});
+    ['pause','ended','emptied','error'].forEach(function(ev){video.addEventListener(ev,function(){aw(false)})})})();
   window.__mmUpright=function(){if(!rotLock&&isFullscreen()&&!audioMode)leaveFullscreen()};
   (function(){var b=el('videoFull'),t=null,held=false;
     function down(){held=false;clearTimeout(t);t=setTimeout(function(){held=true;rotLock=!rotLock;try{localStorage.setItem('mmRotLock',rotLock?'1':'0')}catch(e){}rotUi();
@@ -3039,7 +3043,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     if(!gestureMode())showControls();
   },{passive:false});
   layer.addEventListener('touchmove',function(e){
-    if(e.touches&&e.touches.length===2&&pinchStart>0){e.preventDefault();var d=touchDistance(e.touches),z=Math.max(1,Math.min(5,pinchZoom*d/pinchStart));el('videoZoom').value=z;el('videoZoom').max=5;
+    if(e.touches&&e.touches.length===2&&pinchStart>0){e.preventDefault();var d=touchDistance(e.touches),z=Math.max(0.5,Math.min(5,pinchZoom*d/pinchStart));el('videoZoom').value=z;el('videoZoom').max=5;
       // Zoom around the fingers and follow them, so the pinched spot stays under them.
       if(isFullscreen()&&pinchMid0){var sr=stage.getBoundingClientRect(),mx=(e.touches[0].clientX+e.touches[1].clientX)/2-(sr.left+sr.width/2),my=(e.touches[0].clientY+e.touches[1].clientY)/2-(sr.top+sr.height/2);
         panX=mx-z*(pinchMid0.x-pan0.x)/pinchZoom;panY=my-z*(pinchMid0.y-pan0.y)/pinchZoom;}

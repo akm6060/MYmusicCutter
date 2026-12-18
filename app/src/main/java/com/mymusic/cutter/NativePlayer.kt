@@ -683,7 +683,7 @@ class NativePlayer(
     fun setPicture(json: String) {
         val o = try { JSONObject(json) } catch (_: Exception) { return }
         main.post {
-            zoom = o.optDouble("z", 1.0).toFloat().coerceIn(1f, 5f)
+            zoom = o.optDouble("z", 1.0).toFloat().coerceIn(0.5f, 5f)
             panX = o.optDouble("panX", 0.0).toFloat()
             panY = o.optDouble("panY", 0.0).toFloat()
             fill = o.optBoolean("fill", false)
@@ -709,7 +709,7 @@ class NativePlayer(
             } else textureView.setLayerPaint(null)
             // Zoom and pan are done by the player's picture processing; only phones where that is
             // not available fall back to the TextureView for them.
-            applyOutput(effectsBroken && (zoom > 1.001f || needPaint))
+            applyOutput(effectsBroken && (Math.abs(zoom - 1f) > 0.001f || needPaint))
             layoutSurface()
             updateFrameEffect()
             if (useTexture) applyTransform() else textureView.setTransform(null)

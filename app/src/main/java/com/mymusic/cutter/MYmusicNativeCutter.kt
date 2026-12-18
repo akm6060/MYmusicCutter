@@ -144,6 +144,9 @@ class MYmusicNativeCutter(
         return true
     }
 
+    @JavascriptInterface
+    fun keepAwake(on: Boolean): Boolean { (activity as? MainActivity)?.setKeepAwake(on); return true }
+
     /** Turning locked on the portrait page: keep it upright (on = true) or let it turn again. */
     @JavascriptInterface
     fun holdPortrait(on: Boolean): Boolean {
