@@ -193,6 +193,7 @@ class NativePlayer(
 
     private val listener = object : Player.Listener {
         override fun onPlaybackStateChanged(state: Int) {
+            if (state == Player.STATE_READY || state == Player.STATE_ENDED) shuttleWaiting = false
             when (state) {
                 Player.STATE_BUFFERING -> send("waiting")
                 Player.STATE_READY -> {
@@ -628,6 +629,7 @@ class NativePlayer(
     private var shuttleMute = false
     private var shuttleRate = 10.0
     private var shuttleShowAt = 0L
+    private var shuttleWaiting = false
     private val shuttleTick = object : Runnable {
         override fun run() { try { shuttleStep() } catch (_: Exception) {}; if (shuttleDir != 0) main.postDelayed(this, if (shuttleMute) 40L else 110L) }
     }
@@ -686,15 +688,21 @@ class NativePlayer(
         val pos = player.currentPosition.toDouble()
         val busy = player.playbackState == Player.STATE_BUFFERING && now - shuttleSeekAt < 1500
         if (shuttleMute) {
-            // one still picture every 1/fps s, fps = 30 / speed (at most 10 per second, at least 1)
-            val fps = (30.0 / shuttleRate).coerceIn(1.0, 10.0)
-            val every = (1000.0 / fps).toLong()
-            shuttleIdeal = (shuttleIdeal + shuttleDir * shuttleRate * dt).coerceIn(0.0, if (dur < Double.MAX_VALUE) dur - 200 else Double.MAX_VALUE)
-            val ready = player.playbackState == Player.STATE_READY || now - shuttleSeekAt > 1500
+            // every second of the video is shown: one picture per 1 s of video (2 s above 15x),
+            // fewer pictures per second on the screen instead of skipping parts of the video
+            val stepMs = if (shuttleRate > 15.0) 2000.0 else 1000.0
+            val every = (stepMs / shuttleRate).toLong().coerceAtLeast(66L)   // at most ~15 pictures a second
+            // the next picture only after the last one is on the screen (no picture is skipped)
+            val ready = !shuttleWaiting || now - shuttleSeekAt > 1500
             if (ready && now - shuttleShowAt >= every) {
-                // any picture within half a step is fine: a key frame there shows at once
-                val tolUs = (shuttleRate * every / 2.0 * 1000.0).toLong().coerceIn(100_000L, 15_000_000L)
+                val next = shuttleIdeal + shuttleDir * stepMs
+                val end = if (dur < Double.MAX_VALUE) dur - 200 else Double.MAX_VALUE
+                if (next < 0.0 || next > end) return
+                shuttleIdeal = next
+                // a picture within a quarter step is fine (a key frame there shows at once); else the exact one
+                val tolUs = (stepMs / 4.0 * 1000.0).toLong()
                 player.setSeekParameters(SeekParameters(tolUs, tolUs))
+                shuttleWaiting = true
                 player.seekTo(shuttleIdeal.toLong())
                 player.setSeekParameters(SeekParameters.EXACT)
                 shuttleSeekAt = now; shuttleShowAt = now
