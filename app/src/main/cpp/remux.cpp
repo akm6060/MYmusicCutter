@@ -243,3 +243,39 @@ done:
     env->SetFloatArrayRegion(a, 0, (jsize)out.size(), out.data());
     return a;
 }
+
+// Video data rate per second (bytes of picture packets in each second), read without decoding anything.
+// A jump in it marks a different clip or a quality change.
+extern "C" JNIEXPORT jfloatArray JNICALL
+Java_com_mymusic_cutter_FfRemux_videoRates(JNIEnv* env, jclass, jint inFd) {
+    AVFormatContext* ic = nullptr; AVIOContext* iio = nullptr; AVPacket* pk = av_packet_alloc();
+    FdIo fi{inFd, -1}; std::vector<float> out; int vs = -1; bool ok = false;
+    {
+        off_t c = lseek(inFd, 0, SEEK_CUR); fi.size = lseek(inFd, 0, SEEK_END); lseek(inFd, c < 0 ? 0 : c, SEEK_SET);
+        iio = avio_alloc_context((uint8_t*)av_malloc(1 << 18), 1 << 18, 0, &fi, rd, nullptr, sk);
+        ic = avformat_alloc_context(); ic->pb = iio;
+        if (avformat_open_input(&ic, nullptr, nullptr, nullptr) < 0) goto done;
+        if (avformat_find_stream_info(ic, nullptr) < 0) goto done;
+        vs = av_find_best_stream(ic, AVMEDIA_TYPE_VIDEO, -1, -1, nullptr, 0);
+        if (vs < 0) goto done;
+        for (unsigned i = 0; i < ic->nb_streams; i++) if ((int)i != vs) ic->streams[i]->discard = AVDISCARD_ALL;
+        AVStream* st = ic->streams[vs];
+        while (av_read_frame(ic, pk) >= 0) {
+            if (pk->stream_index == vs) {
+                int64_t t = pk->dts != AV_NOPTS_VALUE ? pk->dts : pk->pts;
+                if (t != AV_NOPTS_VALUE) {
+                    int64_t sec = av_rescale_q(t, st->time_base, AVRational{1, 1}); if (sec < 0) sec = 0;
+                    if (sec < 200000) { if ((int64_t)out.size() <= sec) out.resize(sec + 1, 0.f); out[sec] += pk->size; }
+                }
+            }
+            av_packet_unref(pk);
+        }
+        ok = true;
+    }
+done:
+    if (pk) av_packet_free(&pk);
+    if (ic) avformat_close_input(&ic);
+    if (iio) { av_freep(&iio->buffer); avio_context_free(&iio); }
+    if (!ok || out.empty()) return nullptr;
+    jfloatArray a = env->NewFloatArray((jsize)out.size()); env->SetFloatArrayRegion(a, 0, (jsize)out.size(), out.data()); return a;
+}

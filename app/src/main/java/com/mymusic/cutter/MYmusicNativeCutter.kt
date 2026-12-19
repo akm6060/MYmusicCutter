@@ -1287,6 +1287,21 @@ class MYmusicNativeCutter(
     } catch (_: Exception) { false }
 
     /** loudness (dB + 100) per 10 ms of [fromUs, toUs) (toUs < 0: to the end), on this part's own timeline */
+    /** Video data rate per second, for "split where the video changes" in the song search. */
+    @JavascriptInterface
+    fun videoRates(uriString: String, job: Int) {
+        Thread {
+            val uri = Uri.parse(uriString)
+            var arr: FloatArray? = null
+            if (FfRemux.ok) try {
+                val pfd = if (uri.scheme == "file") ParcelFileDescriptor.open(File(uri.path ?: ""), ParcelFileDescriptor.MODE_READ_ONLY) else context.contentResolver.openFileDescriptor(uri, "r")
+                pfd?.use { arr = FfRemux.videoRates(it.fd) }
+            } catch (_: Throwable) {}
+            val ja = org.json.JSONArray(); arr?.forEach { ja.put(it.toDouble()) }
+            sendJs("window.__mmVideoRates&&window.__mmVideoRates($job,$ja)")
+        }.start()
+    }
+
     /** FFmpeg audio-only streaming decode of [fromUs, toUs) (toUs -1 = to the end); null if it cannot. */
     private fun ffLevels(uri: Uri, fromUs: Long, toUs: Long, job: Int, onProgress: (Double) -> Unit): FloatArray? {
         if (!FfRemux.ok) return null

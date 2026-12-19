@@ -353,6 +353,15 @@ try:
         if n and ("Saved" in n or "failed" in n or "Could not" in n): break
     say("big video part save s", round(time.time() - t0, 1), n)
     say("cut timing", adb("shell", "logcat -d -s MMCUT:I | tail -5"))
+    # 8 parts in one go (as the song search makes them), timed the same way
+    adb("shell", "logcat", "-c")
+    js("window.__mmSetMarks([[0,'s'],[149.5,'e'],[149.51,'s'],[299.5,'e'],[299.51,'s'],[449.5,'e'],[449.51,'s'],[599.5,'e'],[599.51,'s'],[749.5,'e'],[749.51,'s'],[899.5,'e'],[899.51,'s'],[1049.5,'e'],[1049.51,'s'],[1200,'e']])")
+    t0 = time.time(); js("document.getElementById('saveParts').click();'ok'"); n = ""
+    for k in range(240):
+        time.sleep(1); n = js("document.getElementById('cutterNote').textContent")
+        if n and ("Saved" in n or "failed" in n or "Could not" in n): break
+    say("big video 8 parts save s", round(time.time() - t0, 1), n)
+    say("8 parts timing", adb("shell", "logcat -d -s MMCUT:I | tail -10"))
     # the saved part must open and play in the app itself
     part = [l.strip() for l in adb("shell", "find '/sdcard/Movies' '/sdcard/Download/Media Center' -name '*big*'").splitlines() if l.strip()]
     say("big part files", part)

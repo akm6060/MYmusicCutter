@@ -7,5 +7,7 @@ object FfRemux {
     /** ranges: start,end pairs in microseconds (end -1 = to the end). Returns null when done, else the reason. */
     /** Loudness every 10 ms (RMS over 20 ms, dB + 100) of the sound only; null if FFmpeg cannot read the file. */
     @JvmStatic external fun levels(inFd: Int, fromUs: Long, toUs: Long, cb: Progress): FloatArray?
+    /** Bytes of picture data in each second (no decoding); null if there is no picture. */
+    @JvmStatic external fun videoRates(inFd: Int): FloatArray?
     @JvmStatic external fun run(inFd: Int, outFd: Int, format: String, ranges: LongArray, audioOnly: Boolean, cb: Progress): String?
 }

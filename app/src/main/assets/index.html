@@ -1880,7 +1880,7 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
       <p class="sp-hint">Finds the quiet gaps between songs and marks every song. Check the marks, then tap <b>Save parts</b>.</p>
       <label class="sp-row"><span>Silence level <output id="spThrOut">Auto</output></span><input id="spThr" type="range" min="-71" max="-20" step="1" value="-71"></label>
       <label class="sp-row"><span>Shortest gap between songs <output id="spGapOut">1.0 s</output></span><input id="spGap" type="range" min="0.5" max="8" step="0.5" value="1"></label>
-      <label class="sp-row"><span>Shortest song <output id="spSongOut">120 s</output></span><input id="spSong" type="range" min="5" max="300" step="5" value="120"></label>
+      <label class="sp-row"><span>Shortest song <output id="spSongOut">120 s</output></span><input id="spSong" type="range" min="5" max="300" step="5" value="120"></label><label class="sp-row sp-chk"><input type="checkbox" id="spRhythm"> Also split where the rhythm changes</label><label class="sp-row sp-chk"><input type="checkbox" id="spVideo"> Also split where the video changes</label>
       <p class="sp-status" id="spStatus"></p>
       <div class="sp-btns"><button type="button" id="spFind">Find songs</button><button type="button" id="spClose">Close</button></div>
     </div>
@@ -3169,7 +3169,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   // Back or forward while playing: playback pauses, and carries on 3 seconds after the last tap / release.
   var rwResume=0,rwPaused=false;
   function rwPause(){clearTimeout(rwResume);if(!activeMedia.paused){rwPaused=true;try{activeMedia.pause()}catch(e){}}}
-  function rwLater(){clearTimeout(rwResume);if(!rwPaused)return;rwResume=setTimeout(function(){if(rwPaused){rwPaused=false;try{var p=activeMedia.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}},3000)}
+  function rwLater(){clearTimeout(rwResume);if(!rwPaused)return;rwResume=setTimeout(function(){if(rwPaused){rwPaused=false;try{var p=activeMedia.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}},2000)}
   [video,audioMedia].forEach(function(m){m.addEventListener('play',function(){if(m===activeMedia&&rwPaused&&!stepHeld){/* played by hand: cancel */rwPaused=false;clearTimeout(rwResume)}})});
   function holdStep(id,dir){
     var b=el(id),timer=0,t0=0,last=0,holding=false;
@@ -3179,7 +3179,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
       var d=duration();if(!d||!stepHeld)return;var now=performance.now(),held=now-t0;
       if(held<350){timer=setTimeout(tick,40);return}          // still a tap
       if(!holding){holding=true;last=now;if(NATIVE){try{NP.setScrubbing(true)}catch(e){}}}
-      var h=(held-350)/1000,rate=Math.min(600,0.5*Math.exp(0.75*h)),dt=(now-last)/1000;last=now;
+      var h=(held-350)/1000,rate=Math.min(1800,1.5*Math.exp(1.0*h)),dt=(now-last)/1000;last=now;
       var base=stepTarget!=null?stepTarget:(activeMedia.currentTime||0);
       stepTarget=Math.max(0,Math.min(d,base+dir*rate*dt));show(stepTarget,d);seekTo(stepTarget);
       timer=setTimeout(tick,60);
@@ -3190,7 +3190,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     function stop(){
       if(!stepHeld)return;stepHeld=false;clearTimeout(timer);var d=duration();
       if(!holding&&d){ // a short tap: exactly one second, taps add up
-        var now=performance.now(),base=(tapTarget!=null&&now-tapAt<800)?tapTarget:(activeMedia.currentTime||0);
+        var now=performance.now(),base=(tapTarget!=null&&now-tapAt<1500)?tapTarget:(activeMedia.currentTime||0);
         tapTarget=Math.max(0,Math.min(d,base+dir));tapAt=now;show(tapTarget,d);
         try{activeMedia.currentTime=tapTarget}catch(e){}
       }else{
@@ -3533,6 +3533,37 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     }
     for(var z=0;z<merged.length-1;z++){var mid=quietMid(merged[z][1],merged[z+1][0]);merged[z][1]=mid;merged[z+1][0]=mid+0.01}
     if(merged.length){merged[0][0]=0;merged[merged.length-1][1]=n*win}
+    // Optional: songs joined without a silence between them are also split where the rhythm changes and/or where the
+    // video changes (its data rate jumps: a different clip / quality). Each extra cut goes to the quietest moment near
+    // the change, and no song is made shorter than the "Shortest song" setting.
+    if((opt.rhythm||opt.vrates)&&merged.length){
+      var score=new Float32Array(Math.ceil(n*win));   // change score per second, 0..1
+      if(opt.rhythm){   // tempo pattern: autocorrelation of the onset strength (20 Hz) over 8 s before vs 8 s after
+        var hop=Math.max(1,Math.round(0.05/win)),m2=Math.floor(n/hop),on=new Float32Array(m2);
+        for(var q=1;q<m2;q++){var a0=0,a1=0;for(var r=0;r<hop;r++){a0+=db[(q-1)*hop+r];a1+=db[q*hop+r]}on[q]=Math.max(0,(a1-a0)/hop)}
+        var L0=6,L1=30,W=160;   // lags 0.3-1.5 s, window 8 s
+        var acf=function(st){var v=new Float32Array(L1-L0+1),mean=0,c=0;for(var u=st;u<st+W&&u<m2;u++){mean+=on[u];c++}mean/=Math.max(1,c);
+          var nn=0;for(var lg=L0;lg<=L1;lg++){var sum=0;for(var u2=st;u2+lg<st+W&&u2+lg<m2;u2++)sum+=(on[u2]-mean)*(on[u2+lg]-mean);v[lg-L0]=sum;nn+=sum*sum}nn=Math.sqrt(nn)||1;for(var w2=0;w2<v.length;w2++)v[w2]/=nn;return v};
+        var step=20,prev=null;   // every second
+        for(var q2=W;q2+W<m2;q2+=step){var A=acf(q2-W),B=acf(q2),dot=0;for(var w3=0;w3<A.length;w3++)dot+=A[w3]*B[w3];var sc=Math.max(0,Math.min(1,(1-dot)/1.2));var sec=Math.round(q2*hop*win);if(sec<score.length)score[sec]=Math.max(score[sec],sc)}
+      }
+      if(opt.vrates&&opt.vrates.length>20){   // video data rate per second: compare 10 s before with 10 s after
+        var vr=opt.vrates,lg2=function(x){return Math.log(Math.max(1,x))};
+        for(var t2=10;t2+10<vr.length&&t2<score.length;t2++){var sa=0,sb=0;for(var u3=t2-10;u3<t2;u3++)sa+=vr[u3];for(var u4=t2;u4<t2+10;u4++)sb+=vr[u4];var dv=Math.abs(lg2(sa/10)-lg2(sb/10));score[t2]=Math.max(score[t2],Math.min(1,dv/1.2))}
+      }
+      var lim2=opt.changeLevel||0.45,minS=opt.minSong,out2=[];
+      merged.forEach(function(sg){
+        var cuts=[sg[0]];
+        var find=function(a,b){var bi=-1,bv=lim2;for(var t3=Math.ceil(a);t3<Math.floor(b);t3++){if(score[t3]>bv){bv=score[t3];bi=t3}}return bi};
+        var pending=[[sg[0],sg[1]]],found=[];
+        while(pending.length){var pr=pending.pop();var c=find(pr[0]+minS,pr[1]-minS);if(c<0)continue;
+          // the quietest moment within 3 s of the change
+          var bestT=c,bestV=1e9;for(var k5=Math.max(0,Math.round((c-3)/win));k5<Math.min(n,Math.round((c+3)/win));k5++){if(fine[k5]<bestV){bestV=fine[k5];bestT=k5*win}}
+          if(bestT-pr[0]<minS||pr[1]-bestT<minS)bestT=c;found.push(bestT);pending.push([pr[0],bestT]);pending.push([bestT,pr[1]])}
+        found.sort(function(x,y){return x-y});var st=sg[0];found.forEach(function(f){out2.push([st,f]);st=f+0.01});out2.push([st,sg[1]]);
+      });
+      merged=out2;
+    }
     return {segs:merged,thr:thr};
   }
   window.__mmFindSongs=findSongs;
@@ -3726,6 +3757,14 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   // ---- loudness of the whole recording (10 ms steps): drawn as the waveform and used by the song finder
   var levelsCache={},levelsJob=0,levelsKey='',songPending=false;
   function levelsReady(k){return levelsCache[k]&&levelsCache[k].db}
+  var vratesJob=0,vratesKey='';
+  function requestVideoRates(k){
+    if(!NATIVE||!NC||typeof NC.videoRates!=='function'){el('spStatus').textContent='Video changes can be read in the Android app only.';return}
+    vratesKey=k;var j=++vratesJob;el('spStatus').textContent='Reading the video… (no decoding, fast)';try{NC.videoRates(k,j)}catch(e){}
+    window.__mmVideoRates=function(job,arr){if(job!==vratesJob)return;var L=levelsCache[vratesKey];if(L)L.vrates=arr&&arr.length?arr:null;
+      if(!arr||!arr.length){el('spStatus').textContent='This file has no picture to compare.';return}
+      if(L&&levelsReady(vratesKey)&&marks.length)applySongs(L);else el('spStatus').textContent='Video read. Tap Find songs.'};
+  }
   function requestLevels(k){
     if(!k||levelsReady(k)||(levelsKey===k&&levelsCache[k]&&levelsCache[k].busy))return;
     levelsKey=k;levelsCache[k]={busy:true,pct:0};var job=++levelsJob;
@@ -3781,10 +3820,15 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   }
   function spOut(){var t=+el('spThr').value;el('spThrOut').textContent=t<=-71?'Auto':t+' dB';el('spGapOut').textContent=(+el('spGap').value).toFixed(1)+' s';el('spSongOut').textContent=el('spSong').value+' s'}
   ['spThr','spGap','spSong'].forEach(function(id){el(id).addEventListener('input',spOut)});spOut();
+  // changing a setting after a search finds the songs again at once (the shortest-song rule then always holds)
+  var spRe=0;function spAgain(){clearTimeout(spRe);spRe=setTimeout(function(){var k=urls[index];if(k&&levelsReady(k)&&!el('songsPanel').hidden&&marks.length)applySongs(levelsCache[k])},250)}
+  ['spThr','spGap','spSong'].forEach(function(id){el(id).addEventListener('change',spAgain)});
+  el('spRhythm').addEventListener('change',spAgain);
+  el('spVideo').addEventListener('change',function(){var k=urls[index];if(el('spVideo').checked&&k&&levelsCache[k]&&!levelsCache[k].vrates){requestVideoRates(k)}else spAgain()});
   el('findSongs').addEventListener('click',function(){if(!duration()){note('Choose a recording first.');return}el('songsPanel').hidden=false;el('spStatus').textContent=''});
   el('spClose').addEventListener('click',function(){el('songsPanel').hidden=true});
   function applySongs(L){
-    var t=+el('spThr').value,r=findSongs(L.db,L.win,{thr:t<=-71?null:t,minGap:+el('spGap').value,minSong:+el('spSong').value});
+    var t=+el('spThr').value,r=findSongs(L.db,L.win,{thr:t<=-71?null:t,minGap:+el('spGap').value,minSong:+el('spSong').value,rhythm:el('spRhythm').checked,vrates:el('spVideo').checked?L.vrates:null});
     if(!r||!r.segs||!r.segs.length){el('spStatus').textContent='No songs found: try a higher silence level or a shorter gap.';return}
     marks=[];r.segs.forEach(function(s){marks.push({t:s[0],type:'s'});marks.push({t:s[1],type:'e'})});drawMarks();
     el('spStatus').textContent='Found '+r.segs.length+' song'+(r.segs.length>1?'s':'')+' (silence below '+Math.round(r.thr)+' dB).';
@@ -3792,6 +3836,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   }
   el('spFind').addEventListener('click',function(){
     var k=urls[index];if(!k)return;
+    if(el('spVideo').checked&&levelsCache[k]&&!levelsCache[k].vrates&&levelsReady(k)){requestVideoRates(k);var once=window.__mmVideoRates;window.__mmVideoRates=function(j,a){once(j,a);if(levelsReady(k))applySongs(levelsCache[k])};return}
     if(levelsReady(k)){applySongs(levelsCache[k]);return}
     songPending=true;el('spStatus').textContent='Listening to the recording… '+((levelsCache[k]&&levelsCache[k].pct)||0)+'%';requestLevels(k);
   });
