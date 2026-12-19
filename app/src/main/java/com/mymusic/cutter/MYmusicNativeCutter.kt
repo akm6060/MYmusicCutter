@@ -757,6 +757,39 @@ class MYmusicNativeCutter(
         }
     }
 
+    /** All parts in one reading of the file (FFmpeg); null if it could not be done (then the parts are saved one by one). */
+    private fun saveContainerParts(source: Source, name: String, isAudio: Boolean, parts: List<LongArray>, names: org.json.JSONArray?, durUs: Long): List<Saved>? {
+        val plan = probeContainer(source, isAudio)
+        val sound = isAudio || plan.soundOnly
+        val ext = when { plan.ogg -> ".opus"; plan.webm && sound -> ".weba"; plan.webm -> ".webm"; isAudio -> extFor(name, ".m4a"); else -> extFor(name, ".mp4") }
+        val mime = when { plan.ogg -> "audio/ogg"; plan.webm && sound -> "audio/webm"; plan.webm -> "video/webm"; isAudio -> "audio/mp4"; else -> "video/mp4" }
+        val fmt = when { plan.ogg -> "ogg"; plan.webm -> "webm"; else -> "mp4" }
+        val targets = ArrayList<OutputTarget>()
+        val inPfd = try {
+            if (source.file != null) ParcelFileDescriptor.open(source.file, ParcelFileDescriptor.MODE_READ_ONLY)
+            else context.contentResolver.openFileDescriptor(source.uri!!, "r")
+        } catch (_: Exception) { null } ?: return null
+        try {
+            for ((i, _) in parts.withIndex()) {
+                val given = names?.optString(i, "")?.trim().orEmpty()
+                outLabel = if (given.isNotEmpty()) "${i + 1} " + given else null
+                try { targets.add(createOutput(if (sound && (plan.webm || isAudio)) Kind.AUDIO else Kind.VIDEO, name, ext, mime)) } finally { outLabel = null }
+            }
+            val r = LongArray(parts.size * 2)
+            parts.forEachIndexed { i, x -> r[2 * i] = x[0]; r[2 * i + 1] = if (x[1] == Long.MAX_VALUE) -1L else x[1] }
+            partLabel = "${parts.size} parts"
+            val res = FfRemux.runMulti(inPfd.fd, IntArray(targets.size) { targets[it].pfd.fd }, fmt, r, isAudio || plan.soundOnly, object : FfRemux.Progress {
+                override fun progress(p: Double): Boolean { this@MYmusicNativeCutter.progress(p); return !Thread.currentThread().isInterrupted }
+            })
+            partLabel = ""
+            if (res != null) { targets.forEach { abortOutput(it) }; return null }
+            return targets.map { finishOutput(it) }
+        } catch (e: Exception) {
+            targets.forEach { try { abortOutput(it) } catch (_: Exception) {} }
+            throw e
+        } finally { try { inPfd.close() } catch (_: Exception) {} }
+    }
+
     /** Keeps the original extension for MP4-family files (m4a, m4b, 3gp, mov...) so the result looks like the original. */
     private fun extFor(name: String, fallback: String): String {
         val ext = name.substringAfterLast('.', "").lowercase()
@@ -815,7 +848,15 @@ class MYmusicNativeCutter(
                 forceExtractor = jobMeta.optBoolean("forceExtractor", false)
                 val skipped = ArrayList<Int>()
                 var firstError: String? = null
-                for ((i, ranges) in outputs.withIndex()) {
+                // many parts of an MP4 / M4A / MKV / WebM: all of them in one reading of the file
+                var allDone = false
+                if (mode == "parts" && outputs.size > 1 && format == "container" && FfRemux.ok && outputs.all { it.size == 1 }) {
+                    val t0 = SystemClock.uptimeMillis()
+                    val res = try { saveContainerParts(source, name, isAudio, outputs.map { it[0] }, names, durUs) } catch (e: Exception) { android.util.Log.i("MMCUT", "one-pass parts failed: $e"); null }
+                    if (res != null) { res.forEach { notifySaved(it, kind) }; allDone = true
+                        android.util.Log.i("MMCUT", "one-pass ${res.size} parts in ${SystemClock.uptimeMillis() - t0} ms") }
+                }
+                if (!allDone) for ((i, ranges) in outputs.withIndex()) {
                     partLabel = if (outputs.size > 1) "part ${i + 1} of ${outputs.size}" else ""
                     val given = if (mode == "parts") names?.optString(i, "")?.trim().orEmpty() else ""
                     outLabel = if (given.isNotEmpty()) "${i + 1} " + given else null
