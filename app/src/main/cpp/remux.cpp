@@ -55,7 +55,7 @@ Java_com_mymusic_cutter_FfRemux_run(JNIEnv* env, jclass, jint inFd, jint outFd, 
             AVStream* s = ic->streams[i]; AVMediaType t = s->codecpar->codec_type;
             if (t != AVMEDIA_TYPE_AUDIO && t != AVMEDIA_TYPE_VIDEO) continue;
             if (t == AVMEDIA_TYPE_VIDEO && (audioOnly || (s->disposition & AV_DISPOSITION_ATTACHED_PIC))) continue;
-            if (avformat_query_codec(oc->oformat, s->codecpar->codec_id, FF_COMPLIANCE_NORMAL) != 1) continue;
+            if (avformat_query_codec(oc->oformat, s->codecpar->codec_id, FF_COMPLIANCE_NORMAL) == 0) continue;
             AVStream* o = avformat_new_stream(oc, nullptr);
             avcodec_parameters_copy(o->codecpar, s->codecpar); o->codecpar->codec_tag = 0;
             o->time_base = s->time_base; o->disposition = s->disposition;
@@ -317,7 +317,7 @@ Java_com_mymusic_cutter_FfRemux_runMulti(JNIEnv* env, jclass, jint inFd, jintArr
             if (t != AVMEDIA_TYPE_AUDIO && t != AVMEDIA_TYPE_VIDEO) { s->discard = AVDISCARD_ALL; continue; }
             if (t == AVMEDIA_TYPE_VIDEO && (audioOnly || (s->disposition & AV_DISPOSITION_ATTACHED_PIC))) { s->discard = AVDISCARD_ALL; continue; }
             const AVOutputFormat* of = av_guess_format(fmt.c_str(), nullptr, nullptr);
-            if (!of || avformat_query_codec(of, s->codecpar->codec_id, FF_COMPLIANCE_NORMAL) != 1) { s->discard = AVDISCARD_ALL; continue; }
+            if (!of || avformat_query_codec(of, s->codecpar->codec_id, FF_COMPLIANCE_NORMAL) == 0) { s->discard = AVDISCARD_ALL; continue; }
             map[i] = nOut++;
             if (t == AVMEDIA_TYPE_VIDEO && vIn < 0) vIn = (int)i;
         }
