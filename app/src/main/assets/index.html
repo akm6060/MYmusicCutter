@@ -1304,6 +1304,9 @@ input[type=text],input[type=number],textarea,[contenteditable="true"]{-webkit-us
 .zoom-bar{display:inline-flex;align-items:center;gap:3px;margin-left:auto;margin-right:6px}
 .zoom-bar button{width:28px;height:24px;border-radius:6px;border:1px solid var(--hk2,#3d4566);background:var(--hk1,#1c2040);color:#e6e3ff;font:700 14px/1 system-ui,sans-serif;padding:0}
 .zoom-bar button:disabled{opacity:.35}
+.sh-mute{width:34px;height:24px;margin-left:auto;border-radius:6px;border:1px solid var(--hk2,#3d4566);background:var(--hk1,#1c2040);font:14px/1 system-ui,sans-serif;padding:0;flex:none;touch-action:manipulation}
+.sh-mute[aria-pressed="true"]{background:#ffd23a;border-color:#fff;box-shadow:0 0 0 1px #ffd23a}
+.sh-mute+.zoom-bar{margin-left:8px}
 .zoom-bar b{min-width:34px;text-align:center;font:700 11px/1 system-ui,sans-serif;color:#ffc24d}
 .strip-scroll{position:relative;width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;padding-bottom:44px;margin-bottom:-44px}
 .strip-scroll::-webkit-scrollbar{display:none}
@@ -1774,7 +1777,7 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
   </div>
   <div class="video-controls">
     <section class="video-cutter" id="videoCutter" aria-label="Video cutter">
-      <div class="cutter-title"><strong id="cutterPos" class="pos">00:00 / 00:00</strong><span class="zoom-bar"><button type="button" id="zoomOut" aria-label="Zoom timeline out">−</button><b id="zoomLabel">1×</b><button type="button" id="zoomIn" aria-label="Zoom timeline in">+</button><button type="button" id="zoomReset" aria-label="Show the whole timeline">⟲</button><button type="button" id="abBtn" class="ab-btn" aria-pressed="false" aria-label="A-B repeat: play the marked part again and again">A↔B</button></span><span id="cutterSelection" hidden></span><span id="cutterStartOut" hidden></span><span id="cutterEndOut" hidden></span></div>
+      <div class="cutter-title"><strong id="cutterPos" class="pos">00:00 / 00:00</strong><button type="button" id="shMute" class="sh-mute" aria-pressed="false" aria-label="Sound while holding ◀◀ / ▶▶: off = smooth picture only">🔊</button><span class="zoom-bar"><button type="button" id="zoomOut" aria-label="Zoom timeline out">−</button><b id="zoomLabel">1×</b><button type="button" id="zoomIn" aria-label="Zoom timeline in">+</button><button type="button" id="zoomReset" aria-label="Show the whole timeline">⟲</button><button type="button" id="abBtn" class="ab-btn" aria-pressed="false" aria-label="A-B repeat: play the marked part again and again">A↔B</button></span><span id="cutterSelection" hidden></span><span id="cutterStartOut" hidden></span><span id="cutterEndOut" hidden></span></div>
       <div class="cutter-timeline-wrap">
         <div class="lock-head" id="lockHead" hidden><span class="lock-grip" id="lockGrip" aria-label="Fixed seeker: double-tap to release"></span></div>
         <div class="strip-scroll" id="stripScroll">
@@ -3190,7 +3193,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
       if(!stepHeld)return;holding=true;clearTimeout(tapResume);tapResume=0;tapTarget=null;
       pos=activeMedia.currentTime||0;last=performance.now();
       shuttle=!!(NATIVE&&npOwner===activeMedia&&NP&&typeof NP.shuttle==='function');
-      if(shuttle){cxPlayNow();try{NP.shuttle(dir)}catch(e){shuttle=false}if(shuttle)return}   // tape-style search in the player itself
+      if(shuttle){var mu=shMute();if(!(mu&&dir<0))cxPlayNow();try{if(typeof NP.shuttle2==='function')NP.shuttle2(dir,mu);else NP.shuttle(dir)}catch(e){shuttle=false}if(shuttle)return}   // tape-style search in the player itself
       activeMedia.playbackRate=dir>0?2:1;   // at 3x or less the sound stays on
       cxPlayNow();runTimer=setTimeout(run,dir>0?300:350);
     }
@@ -3216,6 +3219,11 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     b.addEventListener('contextmenu',function(e){e.preventDefault()});
   }
   holdStep('stepBack',-1);holdStep('stepFwd',1);
+  // 🔊 / 🔇 : sound while ◀◀ / ▶▶ are held. Off = picture only, smooth like full-screen fast play
+  function shMute(){try{return localStorage.getItem('mmShMute')==='1'}catch(e){return false}}
+  function shMuteShow(){var b=el('shMute');if(!b)return;var m=shMute();b.textContent=m?'🔇':'🔊';b.setAttribute('aria-pressed',m?'true':'false')}
+  shMuteShow();
+  el('shMute').addEventListener('click',function(){var m=!shMute();try{localStorage.setItem('mmShMute',m?'1':'0')}catch(e){}shMuteShow();note(m?'🔇 ◀◀ / ▶▶ hold: picture only (smooth)':'🔊 ◀◀ / ▶▶ hold: with fast sound')});
   // every cutter button lights up while it is touched
   Array.prototype.forEach.call(document.querySelectorAll('.cx-row button'),function(b){var off=0;
     function on(){clearTimeout(off);b.classList.add('cx-on')}function done(){clearTimeout(off);off=setTimeout(function(){b.classList.remove('cx-on')},160)}

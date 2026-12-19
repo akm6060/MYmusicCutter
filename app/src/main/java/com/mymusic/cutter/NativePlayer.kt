@@ -625,11 +625,15 @@ class NativePlayer(
     private var shuttleIdeal = 0.0
     private var shuttleLast = 0L
     private var shuttleSeekAt = 0L
+    private var shuttleMute = false
     private val shuttleTick = object : Runnable {
-        override fun run() { try { shuttleStep() } catch (_: Exception) {}; if (shuttleDir != 0) main.postDelayed(this, 110) }
+        override fun run() { try { shuttleStep() } catch (_: Exception) {}; if (shuttleDir != 0) main.postDelayed(this, if (shuttleMute) 40L else 110L) }
     }
     @JavascriptInterface
-    fun shuttle(dir: Int) {
+    fun shuttle(dir: Int) { shuttle2(dir, false) }
+    /** mute = picture only: smooth fast picture forward (3x + key-frame jumps), backward key frame by key frame. */
+    @JavascriptInterface
+    fun shuttle2(dir: Int, mute: Boolean) {
         main.post {
             if (dir == 0) {
                 if (shuttleDir == 0) return@post
@@ -641,15 +645,17 @@ class NativePlayer(
                 return@post
             }
             shuttleDir = if (dir > 0) 1 else -1
+            shuttleMute = mute
             if (fastOn) { fastOn = false; main.removeCallbacks(fastTick) }
-            if (speedMuted) {
-                speedMuted = false
-                try { player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false).build() } catch (_: Exception) {}
+            if (speedMuted != mute) {
+                speedMuted = mute
+                try { player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, mute).build() } catch (_: Exception) {}
             }
-            player.playbackParameters = PlaybackParameters(2f, 1.5f)
+            player.playbackParameters = if (mute) PlaybackParameters(3f) else PlaybackParameters(2f, 1.5f)
             shuttleIdeal = player.currentPosition.toDouble(); shuttleLast = android.os.SystemClock.elapsedRealtime(); shuttleSeekAt = 0L
             if (player.playbackState == Player.STATE_IDLE) player.prepare()
-            player.playWhenReady = true
+            // picture-only backward: paused, showing one key frame after another
+            player.playWhenReady = !(mute && shuttleDir < 0)
             main.removeCallbacks(shuttleTick); main.postDelayed(shuttleTick, 110)
         }
     }
@@ -664,8 +670,18 @@ class NativePlayer(
             shuttleIdeal = (shuttleIdeal + 10.0 * dt).coerceIn(pos, pos + 20000.0)
             if (shuttleIdeal >= dur - 1500) return
             val lag = shuttleIdeal - pos
-            if (lag > 1000 && !busy && now - shuttleSeekAt > 300) {
+            if (lag > (if (shuttleMute) 700 else 1000) && !busy && now - shuttleSeekAt > (if (shuttleMute) 200 else 300)) {
                 player.setSeekParameters(SeekParameters(max(0L, (lag - 150).toLong()) * 1000L, 2_500_000L))
+                player.seekTo(shuttleIdeal.toLong())
+                player.setSeekParameters(SeekParameters.EXACT)
+                shuttleSeekAt = now
+            }
+        } else if (shuttleMute) {
+            shuttleIdeal = max(0.0, shuttleIdeal - 10.0 * dt)
+            // next earlier key frame as soon as the last one is shown: a steady backward picture, no sound
+            val ready = player.playbackState == Player.STATE_READY || now - shuttleSeekAt > 600
+            if (ready && shuttleIdeal < pos - 30 && now - shuttleSeekAt > 60) {
+                player.setSeekParameters(SeekParameters(8_000_000L, 0L))
                 player.seekTo(shuttleIdeal.toLong())
                 player.setSeekParameters(SeekParameters.EXACT)
                 shuttleSeekAt = now
