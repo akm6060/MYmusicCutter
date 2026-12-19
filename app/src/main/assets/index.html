@@ -1789,9 +1789,9 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
         <input id="cutterEnd" type="range" min="0" max="1000" value="0" step="1" aria-label="End marker from beginning" hidden>
       </div>
       <div class="cx-row cx-transport">
-        <button type="button" class="cx-step" id="stepBack" aria-label="Step back (hold to go faster)">◀◀</button>
+        <button type="button" class="cx-step" id="stepBack" aria-label="Tap: 1 s back. Hold: play backward 10x">◀◀</button>
         <button type="button" class="cx-play" id="cxPlay" aria-label="Play or pause">▶</button>
-        <button type="button" class="cx-step" id="stepFwd" aria-label="Step forward (hold to go faster)">▶▶</button>
+        <button type="button" class="cx-step" id="stepFwd" aria-label="Tap: 1 s forward. Hold: play forward 10x">▶▶</button>
       </div>
       <div class="cx-row cx-marks">
         <button type="button" class="cx-start" id="markStart">▍Start</button>
@@ -3161,45 +3161,46 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   // ---- play / pause and hold-to-step buttons (slow first, faster the longer they are held)
   el('cxPlay').addEventListener('click',function(){if(!activeMedia||!activeMedia.src){note('Choose a file first.');return}if(activeMedia.paused){var p=activeMedia.play();if(p&&p.catch)p.catch(function(){})}else activeMedia.pause()});
   [video,audioMedia].forEach(function(m){m.addEventListener('play',function(){if(m===activeMedia)el('cxPlay').textContent='❚❚'});m.addEventListener('pause',function(){if(m===activeMedia)el('cxPlay').textContent='▶'})});
-  var stepTarget=null,stepInFlight=false,stepHeld=false;
-  [video,audioMedia].forEach(function(m){m.addEventListener('seeked',function(){if(m!==activeMedia)return;stepInFlight=false;if(stepHeld&&stepTarget!=null&&Math.abs((m.currentTime||0)-stepTarget)>0.03){stepInFlight=true;try{m.currentTime=stepTarget}catch(e){stepInFlight=false}}})});
-  // Tap: 1 second back / forward. Hold: moves slowly at first, then faster and faster
-  // (about half real speed at the start, 2x after 2 s, 10x after 4 s, 45x after 6 s, up to 10 min per second).
-  var tapTarget=null,tapAt=0;
-  // Back or forward while playing: playback pauses, and carries on 3 seconds after the last tap / release.
-  var rwResume=0,rwPaused=false;
-  function rwPause(){clearTimeout(rwResume);if(!activeMedia.paused){rwPaused=true;try{activeMedia.pause()}catch(e){}}}
-  function rwLater(){clearTimeout(rwResume);if(!rwPaused)return;rwResume=setTimeout(function(){if(rwPaused){rwPaused=false;try{var p=activeMedia.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}},2000)}
-  [video,audioMedia].forEach(function(m){m.addEventListener('play',function(){if(m===activeMedia&&rwPaused&&!stepHeld){/* played by hand: cancel */rwPaused=false;clearTimeout(rwResume)}})});
+  // ---- ◀◀ / ▶▶ (cutter):
+  //  tap  : pauses at once and moves 1 s per tap; playback starts again from the new place 1 s after the last tap.
+  //  hold : plays forward / backward at 10x WITH sound (2x playback + jumps, so the sound stays on);
+  //         on lifting the finger normal playback goes on at once from that place.
+  var stepHeld=false,tapTarget=null,tapResume=0;
+  function cxShow(t,d){el('cutterPlayhead').style.left=(t/d*100)+'%';el('cutterPos').textContent=fmt(t)+' / '+fmt(d);if(window.__mmFollow)window.__mmFollow(t,d)}
+  function cxPlayNow(){try{var p=activeMedia.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}
+  function userRate(){var v=+el('videoSpeed').value;return v>0?v:1}
+  [video,audioMedia].forEach(function(m){m.addEventListener('play',function(){if(m===activeMedia&&!stepHeld&&tapTarget!=null&&!tapResume){tapTarget=null}})});
   function holdStep(id,dir){
-    var b=el(id),timer=0,t0=0,last=0,holding=false;
-    function show(t,d){el('cutterPlayhead').style.left=(t/d*100)+'%';el('cutterPos').textContent=fmt(t)+' / '+fmt(d);if(window.__mmFollow)window.__mmFollow(t,d)}
-    function seekTo(t){if(!stepInFlight){stepInFlight=true;try{activeMedia.currentTime=t}catch(e){stepInFlight=false}}}
-    function tick(){
-      var d=duration();if(!d||!stepHeld)return;var now=performance.now(),held=now-t0;
-      if(held<350){timer=setTimeout(tick,40);return}          // still a tap
-      if(!holding){holding=true;last=now;if(NATIVE){try{NP.setScrubbing(true)}catch(e){}}}
-      var h=(held-350)/1000,rate=Math.min(1800,1.5*Math.exp(1.0*h)),dt=(now-last)/1000;last=now;
-      var base=stepTarget!=null?stepTarget:(activeMedia.currentTime||0);
-      stepTarget=Math.max(0,Math.min(d,base+dir*rate*dt));show(stepTarget,d);seekTo(stepTarget);
-      timer=setTimeout(tick,60);
+    var b=el(id),holdTimer=0,runTimer=0,holding=false,pos=0,last=0;
+    function run(){
+      var d=duration();if(!d||!holding)return;var now=performance.now(),dt=Math.min(0.5,(now-last)/1000);last=now;
+      pos=Math.max(0,Math.min(d,pos+dir*10*dt));cxShow(pos,d);
+      try{activeMedia.currentTime=pos}catch(e){}
+      if((dir<0&&pos<=0)||(dir>0&&pos>=d-0.05)){return}
+      runTimer=setTimeout(run,dir>0?300:350);
+    }
+    function startHold(){
+      if(!stepHeld)return;holding=true;clearTimeout(tapResume);tapResume=0;tapTarget=null;
+      pos=activeMedia.currentTime||0;last=performance.now();
+      activeMedia.playbackRate=dir>0?2:1;   // at 3x or less the sound stays on
+      cxPlayNow();runTimer=setTimeout(run,dir>0?300:350);
     }
     b.addEventListener('pointerdown',function(e){e.preventDefault();if(!duration())return;try{b.setPointerCapture(e.pointerId)}catch(_){}
-      rwPause();   // back or forward: playback pauses while stepping
-      stepHeld=true;holding=false;stepTarget=null;t0=performance.now();clearTimeout(timer);tick()});
+      if(stepHeld)return;stepHeld=true;holding=false;
+      try{if(!activeMedia.paused)activeMedia.pause()}catch(_){}   // a tap pauses at once
+      clearTimeout(holdTimer);holdTimer=setTimeout(startHold,350)});
     function stop(){
-      if(!stepHeld)return;stepHeld=false;clearTimeout(timer);var d=duration();
-      if(!holding&&d){ // a short tap: exactly one second, taps add up
-        var now=performance.now(),base=(tapTarget!=null&&now-tapAt<1500)?tapTarget:(activeMedia.currentTime||0);
-        tapTarget=Math.max(0,Math.min(d,base+dir));tapAt=now;show(tapTarget,d);
-        try{activeMedia.currentTime=tapTarget}catch(e){}
-      }else{
-        if(NATIVE){try{NP.setScrubbing(false)}catch(e){}}
-        if(stepTarget!=null){try{activeMedia.currentTime=stepTarget}catch(e){}}
-        tapTarget=null;
+      if(!stepHeld)return;stepHeld=false;clearTimeout(holdTimer);clearTimeout(runTimer);var d=duration();if(!d)return;
+      if(holding){
+        holding=false;activeMedia.playbackRate=userRate();
+        try{activeMedia.currentTime=pos}catch(e){}cxShow(pos,d);cxPlayNow();   // normal playback at once
+        return;
       }
-      holding=false;stepTarget=null;
-      rwLater();   // and carries on 3 seconds after the finger is lifted
+      // short tap: 1 s per tap, taps add up; play again 1 s after the last tap
+      var base=tapTarget!=null?tapTarget:(activeMedia.currentTime||0);
+      tapTarget=Math.max(0,Math.min(d,base+dir));cxShow(tapTarget,d);
+      try{activeMedia.currentTime=tapTarget}catch(e){}
+      clearTimeout(tapResume);tapResume=setTimeout(function(){tapResume=0;var t=tapTarget;tapTarget=null;if(stepHeld)return;try{if(t!=null&&Math.abs((activeMedia.currentTime||0)-t)>0.3)activeMedia.currentTime=t}catch(e){}cxPlayNow()},1000);
     }
     b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);b.addEventListener('lostpointercapture',stop);
     b.addEventListener('contextmenu',function(e){e.preventDefault()});

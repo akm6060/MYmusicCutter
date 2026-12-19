@@ -365,6 +365,21 @@ try:
         time.sleep(1); d = js("document.getElementById('videoDuration').textContent")
         if d and d not in ("00:00", "0:00"): break
     say("big duration", d, js("window.__mmSetMarks([[1,'s'],[1190,'e']])"), js("JSON.stringify(window.__mmMarks())"))
+    # ◀◀ / ▶▶: taps pause and move 1 s each, play again 1 s later; hold plays at 10x with sound
+    try:
+        P = "(function(id,ty){var b=document.getElementById(id);b.dispatchEvent(new PointerEvent(ty,{bubbles:true,pointerId:7}));return 'ok'})"
+        V = "(function(){var m=document.querySelector('video');return JSON.stringify({t:Math.round(activeMediaT()*10)/10,p:m.paused,r:m.playbackRate})})()".replace("activeMediaT()", "(document.querySelector('video').currentTime||0)")
+        js("document.getElementById('cxPlay').click();'ok'"); time.sleep(2)
+        t0v = js(V)
+        for k in range(5): js(P + "('stepFwd','pointerdown')"); js(P + "('stepFwd','pointerup')"); time.sleep(0.12)
+        time.sleep(0.3); a1 = js(V); time.sleep(1.6); a2 = js(V)
+        say("step taps x5", t0v, "->", a1, "-> 1 s later", a2)
+        js(P + "('stepFwd','pointerdown')"); time.sleep(0.6); h1 = js(V); time.sleep(2.0); h2 = js(V); js(P + "('stepFwd','pointerup')"); time.sleep(0.5); h3 = js(V)
+        say("hold fwd 2.6 s", h1, "->", h2, "-> released", h3)
+        js(P + "('stepBack','pointerdown')"); time.sleep(2.4); b2 = js(V); js(P + "('stepBack','pointerup')"); time.sleep(0.5); b3 = js(V)
+        say("hold back 2.4 s", b2, "-> released", b3)
+    except Exception as e:
+        say("step test error", e)
     t0 = time.time(); js("document.getElementById('saveParts').click();'ok'"); n = ""
     for k in range(240):
         time.sleep(1); n = js("document.getElementById('cutterNote').textContent")
