@@ -627,6 +627,7 @@ class NativePlayer(
     private var shuttleSeekAt = 0L
     private var shuttleMute = false
     private var shuttleRate = 10.0
+    private var shuttleShowAt = 0L
     private val shuttleTick = object : Runnable {
         override fun run() { try { shuttleStep() } catch (_: Exception) {}; if (shuttleDir != 0) main.postDelayed(this, if (shuttleMute) 40L else 110L) }
     }
@@ -657,7 +658,10 @@ class NativePlayer(
                 try { player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, mute).build() } catch (_: Exception) {}
             }
             val r = shuttleRate.toFloat()
-            if (shuttleDir > 0) {
+            if (mute) {
+                // sound off: still pictures, evenly spaced; fewer per second the higher the speed (30x = 1 per second)
+                player.playbackParameters = PlaybackParameters(1f)
+            } else if (shuttleDir > 0) {
                 // same as full-screen fast play: up to 3x plays every picture, above that 2x + jumps to key frames
                 val fast = r > 3.001f
                 val base = if (fast) 2f else r
@@ -669,7 +673,8 @@ class NativePlayer(
             shuttleIdeal = player.currentPosition.toDouble(); shuttleLast = android.os.SystemClock.elapsedRealtime(); shuttleSeekAt = 0L
             if (player.playbackState == Player.STATE_IDLE) player.prepare()
             // picture-only backward: paused, showing one key frame after another
-            player.playWhenReady = !(mute && shuttleDir < 0)
+            player.playWhenReady = !mute
+            shuttleShowAt = 0L
             main.removeCallbacks(shuttleTick); main.postDelayed(shuttleTick, 110)
         }
     }
@@ -680,6 +685,22 @@ class NativePlayer(
         val dur = player.duration.let { if (it > 0) it.toDouble() else Double.MAX_VALUE }
         val pos = player.currentPosition.toDouble()
         val busy = player.playbackState == Player.STATE_BUFFERING && now - shuttleSeekAt < 1500
+        if (shuttleMute) {
+            // one still picture every 1/fps s, fps = 30 / speed (at most 10 per second, at least 1)
+            val fps = (30.0 / shuttleRate).coerceIn(1.0, 10.0)
+            val every = (1000.0 / fps).toLong()
+            shuttleIdeal = (shuttleIdeal + shuttleDir * shuttleRate * dt).coerceIn(0.0, if (dur < Double.MAX_VALUE) dur - 200 else Double.MAX_VALUE)
+            val ready = player.playbackState == Player.STATE_READY || now - shuttleSeekAt > 1500
+            if (ready && now - shuttleShowAt >= every) {
+                // any picture within half a step is fine: a key frame there shows at once
+                val tolUs = (shuttleRate * every / 2.0 * 1000.0).toLong().coerceIn(100_000L, 15_000_000L)
+                player.setSeekParameters(SeekParameters(tolUs, tolUs))
+                player.seekTo(shuttleIdeal.toLong())
+                player.setSeekParameters(SeekParameters.EXACT)
+                shuttleSeekAt = now; shuttleShowAt = now
+            }
+            return
+        }
         if (shuttleDir > 0) {
             return   // the full-screen fast-play timer does forward
         } else if (shuttleMute) {

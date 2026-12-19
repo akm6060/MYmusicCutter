@@ -3197,7 +3197,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
       if(!stepHeld)return;holding=true;clearTimeout(tapResume);tapResume=0;tapTarget=null;
       pos=activeMedia.currentTime||0;last=performance.now();
       shuttle=!!(NATIVE&&npOwner===activeMedia&&NP&&typeof NP.shuttle==='function');
-      if(shuttle){var mu=shMute();if(!(mu&&dir<0))cxPlayNow();try{if(typeof NP.shuttle3==='function')NP.shuttle3(dir,mu,shRate());else if(typeof NP.shuttle2==='function')NP.shuttle2(dir,mu);else NP.shuttle(dir)}catch(e){shuttle=false}if(shuttle)return}   // tape-style search in the player itself
+      if(shuttle){var mu=shMute();if(!mu)cxPlayNow();try{if(typeof NP.shuttle3==='function')NP.shuttle3(dir,mu,shRate());else if(typeof NP.shuttle2==='function')NP.shuttle2(dir,mu);else NP.shuttle(dir)}catch(e){shuttle=false}if(shuttle)return}   // tape-style search in the player itself
       activeMedia.playbackRate=dir>0?2:1;   // at 3x or less the sound stays on
       cxPlayNow();runTimer=setTimeout(run,dir>0?300:350);
     }
@@ -3233,7 +3233,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   el('shMute').addEventListener('click',function(e){e.stopPropagation();var old=el('shBox');if(old){old.remove();return}
     var bx=document.createElement('div');bx.id='shBox';bx.className='sh-box';
     bx.innerHTML='<b>◀◀ / ▶▶ hold</b><label>Speed <input id="shRateIn" type="number" inputmode="numeric" min="2" max="30" step="1" value="'+shRate()+'">× <small>(2–30)</small></label>'+
-      '<label class="sh-ck"><input id="shMuteIn" type="checkbox"'+(shMute()?' checked':'')+'> Sound off (smooth picture only)</label><button type="button" id="shOk">OK</button>';
+      '<label class="sh-ck"><input id="shMuteIn" type="checkbox"'+(shMute()?' checked':'')+'> Sound off: still pictures, fewer per second at higher speed</label><button type="button" id="shOk">OK</button>';
     document.body.appendChild(bx);var r=el('shMute').getBoundingClientRect();bx.style.top=Math.round(r.bottom+6)+'px';bx.style.left=Math.max(6,Math.round(r.left-40))+'px';
     function save(){var v=Math.round(+el('shRateIn').value||10);v=Math.max(2,Math.min(30,v));try{localStorage.setItem('mmShRate',String(v));localStorage.setItem('mmShMute',el('shMuteIn').checked?'1':'0')}catch(_){}shMuteShow();shMuteShowR();note('◀◀ / ▶▶ hold: '+v+'× '+(shMute()?'picture only':'with sound'))}
     el('shRateIn').addEventListener('change',save);el('shMuteIn').addEventListener('change',save);
