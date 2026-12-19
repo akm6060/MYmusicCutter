@@ -335,6 +335,24 @@ try:
 except Exception as ex:
     say("browser speed error", repr(ex))
 
+# 8 song parts from a 20-minute fragmented M4A (as YouTube / DASH downloads are), timed
+try:
+    import subprocess
+    adb("shell", "logcat", "-c")
+    adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "file:///sdcard/Download/frag.m4a", "-t", "audio/mp4", "-n", "com.mymusic.cutter/.MainActivity")
+    for k in range(20):
+        time.sleep(1); d = js("document.getElementById('videoDuration').textContent")
+        if d and d not in ("00:00", "0:00"): break
+    js("window.__mmSetMarks([[0,'s'],[149.5,'e'],[149.51,'s'],[299.5,'e'],[299.51,'s'],[449.5,'e'],[449.51,'s'],[599.5,'e'],[599.51,'s'],[749.5,'e'],[749.51,'s'],[899.5,'e'],[899.51,'s'],[1049.5,'e'],[1049.51,'s'],[1200,'e']])")
+    t0 = time.time(); js("document.getElementById('saveParts').click();'ok'"); n = ""
+    for k in range(300):
+        time.sleep(1); n = js("document.getElementById('cutterNote').textContent")
+        if n and ("Saved" in n or "failed" in n or "Could not" in n): break
+    say("fragmented m4a 8 parts save s", round(time.time() - t0, 1), n, "| duration", d)
+    say("frag timing", adb("shell", "logcat -d -s MMCUT:I | tail -10"))
+except Exception as ex:
+    say("frag error", repr(ex))
+
 # speed of saving a long video part, compared with a plain file copy on the same phone
 try:
     adb("push", "/tmp/fast.mp4", "/sdcard/Download/big.mp4")
