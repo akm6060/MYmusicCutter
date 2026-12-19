@@ -1187,6 +1187,8 @@ input[type=text],input[type=number],textarea,[contenteditable="true"]{-webkit-us
 .cx-row button{flex:1 1 0;min-width:0;min-height:40px;padding:2px 4px;border-radius:9px;border:1px solid var(--hk2,#3d4566);background:var(--hk1,#1c2040);color:#e6e3ff;font:700 12.5px/1.15 system-ui,sans-serif;touch-action:manipulation;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cx-transport{margin-top:36px}
 .cx-transport .cx-step{flex:1 1 0;font-size:15px;background:#252a52;touch-action:none}
+.cx-row button *{pointer-events:none}
+.cx-row button.cx-on,html.light .cx-row button.cx-on,.cx-transport .cx-play.cx-on,html.light .cx-transport .cx-play.cx-on{background:#ffd23a!important;color:#1a1200!important;border-color:#fff!important;box-shadow:0 0 0 2px #ffd23a,0 0 10px #ffd23a!important}
 .cx-transport .cx-play{flex:1.3 1 0;font-size:18px;background:linear-gradient(135deg,#ffb21e,#f09a00);color:#241400;border-color:#f09a00}
 .cx-marks .cx-start{background:#173a7a;border-color:#3b82f6;color:#dbe8ff}
 .cx-marks .cx-end{background:#6b1b1b;border-color:#ef4444;color:#ffe1e1}
@@ -1726,6 +1728,9 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
   .cx-row button{min-height:32px!important;font-size:11.5px!important}
   .cutter-playhead{bottom:-20px!important}
   .cx-row.cx-transport{margin-top:16px!important}
+  .cx-row{justify-content:space-evenly!important;gap:14px!important;margin-top:9px!important}
+  .cx-row button{flex:0 1 72px!important;min-height:30px!important;border-radius:6px!important;padding:0 2px!important}
+  .cx-row.cx-transport button{flex:0 1 80px!important;min-height:34px!important}
   .cutter-playhead:after{width:16px!important;height:16px!important;border-width:2px!important}
   .cutter-playhead:before{bottom:6px!important}
 }
@@ -3171,7 +3176,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   function userRate(){var v=+el('videoSpeed').value;return v>0?v:1}
   [video,audioMedia].forEach(function(m){m.addEventListener('play',function(){if(m===activeMedia&&!stepHeld&&tapTarget!=null&&!tapResume){tapTarget=null}})});
   function holdStep(id,dir){
-    var b=el(id),holdTimer=0,runTimer=0,holding=false,pos=0,last=0;
+    var b=el(id),holdTimer=0,runTimer=0,holding=false,pos=0,last=0,shuttle=false;
     function run(){
       var d=duration();if(!d||!holding)return;var now=performance.now(),dt=Math.min(0.5,(now-last)/1000);last=now;
       pos=Math.max(0,Math.min(d,pos+dir*10*dt));cxShow(pos,d);
@@ -3182,6 +3187,8 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     function startHold(){
       if(!stepHeld)return;holding=true;clearTimeout(tapResume);tapResume=0;tapTarget=null;
       pos=activeMedia.currentTime||0;last=performance.now();
+      shuttle=!!(NATIVE&&npOwner===activeMedia&&NP&&typeof NP.shuttle==='function');
+      if(shuttle){cxPlayNow();try{NP.shuttle(dir)}catch(e){shuttle=false}if(shuttle)return}   // tape-style search in the player itself
       activeMedia.playbackRate=dir>0?2:1;   // at 3x or less the sound stays on
       cxPlayNow();runTimer=setTimeout(run,dir>0?300:350);
     }
@@ -3191,6 +3198,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
       clearTimeout(holdTimer);holdTimer=setTimeout(startHold,350)});
     function stop(){
       if(!stepHeld)return;stepHeld=false;clearTimeout(holdTimer);clearTimeout(runTimer);var d=duration();if(!d)return;
+      if(holding&&shuttle){holding=false;shuttle=false;try{NP.shuttle(0)}catch(e){}cxPlayNow();return}
       if(holding){
         holding=false;activeMedia.playbackRate=userRate();
         try{activeMedia.currentTime=pos}catch(e){}cxShow(pos,d);cxPlayNow();   // normal playback at once
@@ -3206,6 +3214,10 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     b.addEventListener('contextmenu',function(e){e.preventDefault()});
   }
   holdStep('stepBack',-1);holdStep('stepFwd',1);
+  // every cutter button lights up while it is touched
+  Array.prototype.forEach.call(document.querySelectorAll('.cx-row button'),function(b){var off=0;
+    function on(){clearTimeout(off);b.classList.add('cx-on')}function done(){clearTimeout(off);off=setTimeout(function(){b.classList.remove('cx-on')},160)}
+    b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(function(t){b.addEventListener(t,done)})});
 
   // ---- saving: parts as separate files, parts joined, or the file with the parts erased
   function cutParts(mode){

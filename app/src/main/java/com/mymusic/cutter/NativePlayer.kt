@@ -598,6 +598,8 @@ class NativePlayer(
     @JavascriptInterface
     fun setSpeed(rate: Double) {
         main.post {
+            userSpeed = rate
+            if (shuttleDir != 0) return@post      // applied when the ◀◀ / ▶▶ button is let go
             val r = rate.toFloat().coerceIn(0.1f, 30f)
             // above 3x the sound is switched off: the picture alone runs much more smoothly
             val mute = r > 3.001f
@@ -612,6 +614,71 @@ class NativePlayer(
             player.playbackParameters = PlaybackParameters(if (fast) 2f else r)
             if (fast && !fastOn) { fastOn = true; fastLastTick = 0L; main.removeCallbacks(fastTick); main.postDelayed(fastTick, 200) }
             else if (!fast && fastOn) { fastOn = false; main.removeCallbacks(fastTick) }
+        }
+    }
+
+    // ---- ◀◀ / ▶▶ held: VCR / tape style search at about 10x, with fast (higher) sound.
+    // Forward: plays at 2x with the sound raised in pitch, and jumps ahead to the next key frame to keep 10x.
+    // Backward: steps back key frame by key frame, playing a short bit of fast sound at each step.
+    private var userSpeed = 1.0
+    private var shuttleDir = 0
+    private var shuttleIdeal = 0.0
+    private var shuttleLast = 0L
+    private var shuttleSeekAt = 0L
+    private val shuttleTick = object : Runnable {
+        override fun run() { try { shuttleStep() } catch (_: Exception) {}; if (shuttleDir != 0) main.postDelayed(this, 110) }
+    }
+    @JavascriptInterface
+    fun shuttle(dir: Int) {
+        main.post {
+            if (dir == 0) {
+                if (shuttleDir == 0) return@post
+                shuttleDir = 0; main.removeCallbacks(shuttleTick)
+                player.setSeekParameters(if (scrubbing) SeekParameters.CLOSEST_SYNC else SeekParameters.EXACT)
+                player.playbackParameters = PlaybackParameters(1f)
+                setSpeed(userSpeed)
+                player.playWhenReady = true
+                return@post
+            }
+            shuttleDir = if (dir > 0) 1 else -1
+            if (fastOn) { fastOn = false; main.removeCallbacks(fastTick) }
+            if (speedMuted) {
+                speedMuted = false
+                try { player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false).build() } catch (_: Exception) {}
+            }
+            player.playbackParameters = PlaybackParameters(2f, 1.5f)
+            shuttleIdeal = player.currentPosition.toDouble(); shuttleLast = android.os.SystemClock.elapsedRealtime(); shuttleSeekAt = 0L
+            if (player.playbackState == Player.STATE_IDLE) player.prepare()
+            player.playWhenReady = true
+            main.removeCallbacks(shuttleTick); main.postDelayed(shuttleTick, 110)
+        }
+    }
+    private fun shuttleStep() {
+        if (shuttleDir == 0) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        val dt = (now - shuttleLast).coerceIn(0L, 400L); shuttleLast = now
+        val dur = player.duration.let { if (it > 0) it.toDouble() else Double.MAX_VALUE }
+        val pos = player.currentPosition.toDouble()
+        val busy = player.playbackState == Player.STATE_BUFFERING && now - shuttleSeekAt < 1500
+        if (shuttleDir > 0) {
+            shuttleIdeal = (shuttleIdeal + 10.0 * dt).coerceIn(pos, pos + 20000.0)
+            if (shuttleIdeal >= dur - 1500) return
+            val lag = shuttleIdeal - pos
+            if (lag > 1000 && !busy && now - shuttleSeekAt > 300) {
+                player.setSeekParameters(SeekParameters(max(0L, (lag - 150).toLong()) * 1000L, 2_500_000L))
+                player.seekTo(shuttleIdeal.toLong())
+                player.setSeekParameters(SeekParameters.EXACT)
+                shuttleSeekAt = now
+            }
+        } else {
+            shuttleIdeal = max(0.0, shuttleIdeal - 10.0 * dt)
+            if (!busy && now - shuttleSeekAt > 220) {
+                player.setSeekParameters(SeekParameters(4_000_000L, 0L))   // key frame at or before
+                player.seekTo(shuttleIdeal.toLong())
+                player.setSeekParameters(SeekParameters.EXACT)
+                shuttleSeekAt = now
+            }
+            if (shuttleIdeal <= 0.0) { player.playbackParameters = PlaybackParameters(1f) }
         }
     }
 

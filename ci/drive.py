@@ -378,6 +378,7 @@ try:
         say("hold fwd 2.6 s", h1, "->", h2, "-> released", h3)
         js(P + "('stepBack','pointerdown')"); time.sleep(2.4); b2 = js(V); js(P + "('stepBack','pointerup')"); time.sleep(0.5); b3 = js(V)
         say("hold back 2.4 s", b2, "-> released", b3)
+        js(P + "('stepFwd','pointerdown')"); time.sleep(0.2); shot("cx_buttons_pressed"); js(P + "('stepFwd','pointerup')")
     except Exception as e:
         say("step test error", e)
     t0 = time.time(); js("document.getElementById('saveParts').click();'ok'"); n = ""
