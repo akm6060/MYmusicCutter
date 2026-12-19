@@ -368,7 +368,7 @@ try:
     # ◀◀ / ▶▶: taps pause and move 1 s each, play again 1 s later; hold plays at 10x with sound
     try:
         P = "(function(id,ty){var b=document.getElementById(id);b.dispatchEvent(new PointerEvent(ty,{bubbles:true,pointerId:7}));return 'ok'})"
-        V = "(function(){var m=document.querySelector('video');return JSON.stringify({t:Math.round(activeMediaT()*10)/10,p:m.paused,r:m.playbackRate})})()".replace("activeMediaT()", "(document.querySelector('video').currentTime||0)")
+        V = "document.getElementById('cutterPos').textContent+' '+document.getElementById('cxPlay').textContent+' '+document.getElementById('videoCurrent').textContent"
         js("document.getElementById('cxPlay').click();'ok'"); time.sleep(2)
         t0v = js(V)
         for k in range(5): js(P + "('stepFwd','pointerdown')"); js(P + "('stepFwd','pointerup')"); time.sleep(0.12)
