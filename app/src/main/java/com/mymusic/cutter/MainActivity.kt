@@ -36,6 +36,7 @@ class MainActivity : Activity() {
     private val folderRequestCode = 4111
     private val mediaPermissionCode = 4112
     private lateinit var webView: WebView
+    private var lastKb = -1f
     private lateinit var cutter: MYmusicNativeCutter
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
     private val fileChooserRequestCode = 4107
@@ -122,11 +123,17 @@ class MainActivity : Activity() {
         // except in full-screen video, which uses the whole screen.
         if (Build.VERSION.SDK_INT >= 30) {
             root.setOnApplyWindowInsetsListener { v, insets ->
+                var padB = 0
                 if (barsHidden) v.setPadding(0, 0, 0, 0)
                 else {
                     val b = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-                    v.setPadding(b.left, b.top, b.right, b.bottom)
+                    v.setPadding(b.left, b.top, b.right, b.bottom); padB = b.bottom
                 }
+                // keyboard height over the page, so a box being typed in can be lifted above it
+                try {
+                    val kb = (insets.getInsets(WindowInsets.Type.ime()).bottom - padB).coerceAtLeast(0) / resources.displayMetrics.density
+                    if (kb != lastKb) { lastKb = kb; webView.evaluateJavascript("window.__mmKb&&window.__mmKb(" + kb + ")", null) }
+                } catch (_: Exception) {}
                 insets
             }
         }

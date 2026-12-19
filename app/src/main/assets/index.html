@@ -3345,12 +3345,23 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
       row.insertBefore(d,b.nextSibling);return}
     row.classList.add('editing');var pe=splitExt(x.name),inp=document.createElement('input');inp.type='text';inp.className='ml-ren';inp.value=pe[0];inp.spellcheck=false;
     b.querySelector('b').hidden=true;b.insertBefore(inp,b.firstChild);setTimeout(function(){inp.focus();inp.select()},30);
+    [350,700,1200].forEach(function(ms){setTimeout(liftRen,ms)});inp.addEventListener('blur',function(){setTimeout(liftRen,60)});
     inp.addEventListener('click',function(e){e.stopPropagation()});
     var doneEdit=false;function finish(save){if(doneEdit)return;doneEdit=true;var nn=inp.value.trim().replace(/[\\/:*?"<>|]/g,'');
       if(!save||!nn||nn===pe[0]){renderList();return}var full=nn+pe[1];
       plRenameFile(x,full,function(nk,nm){var old=x.key;list.forEach(function(y){if(y===x||(old&&y.key===old)){y.key=nk;y.name=nm;if(y.uri===old)y.uri=nk;if(y.orig===old)y.orig=nk}});saveList();renderList();toast('✓ '+nm)})}
     inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();finish(true)}else if(e.key==='Escape')finish(false)});
   });
+  // renaming in the list: lift the list so the keyboard never hides the name being typed
+  var kbPx=0;window.__mmKb=function(h){kbPx=+h||0;setTimeout(liftRen,30)};
+  function liftRen(){var ml=el('mediaList');if(!ml)return;var inp=document.querySelector('#mlItems .ml-ren');
+    ml.style.transform='';
+    if(!inp||document.activeElement!==inp){ml.style.position='';ml.style.zIndex='';return}
+    var vh=window.innerHeight-kbPx;if(window.visualViewport)vh=Math.min(vh,window.visualViewport.height);
+    var lim=vh-14,r=inp.getBoundingClientRect();
+    if(r.bottom>lim){ml.style.position='relative';ml.style.zIndex='60';ml.style.transform='translateY('+Math.round(lim-r.bottom)+'px)'}}
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){setTimeout(liftRen,30)});
+  window.addEventListener('resize',function(){setTimeout(liftRen,30)});
   var EDIT=window.MYmusicEdit,editJob=0,editWait={};
   window.__mmEditDone=function(job,r){var f=editWait[job];delete editWait[job];if(f)f(r||{})};
   function isStored(x){return x&&x.key&&!/^blob:|^https?:/.test(x.key)}
