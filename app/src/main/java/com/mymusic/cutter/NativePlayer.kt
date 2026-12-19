@@ -626,6 +626,7 @@ class NativePlayer(
     private var shuttleLast = 0L
     private var shuttleSeekAt = 0L
     private var shuttleMute = false
+    private var shuttleRate = 10.0
     private val shuttleTick = object : Runnable {
         override fun run() { try { shuttleStep() } catch (_: Exception) {}; if (shuttleDir != 0) main.postDelayed(this, if (shuttleMute) 40L else 110L) }
     }
@@ -633,8 +634,12 @@ class NativePlayer(
     fun shuttle(dir: Int) { shuttle2(dir, false) }
     /** mute = picture only: smooth fast picture forward (3x + key-frame jumps), backward key frame by key frame. */
     @JavascriptInterface
-    fun shuttle2(dir: Int, mute: Boolean) {
+    fun shuttle2(dir: Int, mute: Boolean) { shuttle3(dir, mute, 10.0) }
+    /** rate: 2x..30x. Forward uses exactly the full-screen fast play (2x + key-frame jumps above 3x). */
+    @JavascriptInterface
+    fun shuttle3(dir: Int, mute: Boolean, rate: Double) {
         main.post {
+            if (dir != 0) shuttleRate = rate.coerceIn(2.0, 30.0)
             if (dir == 0) {
                 if (shuttleDir == 0) return@post
                 shuttleDir = 0; main.removeCallbacks(shuttleTick)
@@ -651,7 +656,16 @@ class NativePlayer(
                 speedMuted = mute
                 try { player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, mute).build() } catch (_: Exception) {}
             }
-            player.playbackParameters = if (mute) PlaybackParameters(3f) else PlaybackParameters(2f, 1.5f)
+            val r = shuttleRate.toFloat()
+            if (shuttleDir > 0) {
+                // same as full-screen fast play: up to 3x plays every picture, above that 2x + jumps to key frames
+                val fast = r > 3.001f
+                val base = if (fast) 2f else r
+                player.playbackParameters = if (mute) PlaybackParameters(base) else PlaybackParameters(base, if (fast) 1.5f else 1f + (r - 1f) * 0.25f)
+                fastRate = r
+                if (fast) { fastOn = true; fastLastTick = 0L; main.removeCallbacks(fastTick); main.postDelayed(fastTick, 200) }
+            } else player.playbackParameters = if (mute) PlaybackParameters(3f) else PlaybackParameters(2f, 1.5f)
+            if (scrubbing) { scrubbing = false; player.setSeekParameters(SeekParameters.EXACT) }
             shuttleIdeal = player.currentPosition.toDouble(); shuttleLast = android.os.SystemClock.elapsedRealtime(); shuttleSeekAt = 0L
             if (player.playbackState == Player.STATE_IDLE) player.prepare()
             // picture-only backward: paused, showing one key frame after another
@@ -667,17 +681,9 @@ class NativePlayer(
         val pos = player.currentPosition.toDouble()
         val busy = player.playbackState == Player.STATE_BUFFERING && now - shuttleSeekAt < 1500
         if (shuttleDir > 0) {
-            shuttleIdeal = (shuttleIdeal + 10.0 * dt).coerceIn(pos, pos + 20000.0)
-            if (shuttleIdeal >= dur - 1500) return
-            val lag = shuttleIdeal - pos
-            if (lag > (if (shuttleMute) 700 else 1000) && !busy && now - shuttleSeekAt > (if (shuttleMute) 200 else 300)) {
-                player.setSeekParameters(SeekParameters(max(0L, (lag - 150).toLong()) * 1000L, 2_500_000L))
-                player.seekTo(shuttleIdeal.toLong())
-                player.setSeekParameters(SeekParameters.EXACT)
-                shuttleSeekAt = now
-            }
+            return   // the full-screen fast-play timer does forward
         } else if (shuttleMute) {
-            shuttleIdeal = max(0.0, shuttleIdeal - 10.0 * dt)
+            shuttleIdeal = max(0.0, shuttleIdeal - shuttleRate * dt)
             // next earlier key frame as soon as the last one is shown: a steady backward picture, no sound
             val ready = player.playbackState == Player.STATE_READY || now - shuttleSeekAt > 600
             if (ready && shuttleIdeal < pos - 30 && now - shuttleSeekAt > 60) {
@@ -687,7 +693,7 @@ class NativePlayer(
                 shuttleSeekAt = now
             }
         } else {
-            shuttleIdeal = max(0.0, shuttleIdeal - 10.0 * dt)
+            shuttleIdeal = max(0.0, shuttleIdeal - shuttleRate * dt)
             if (!busy && now - shuttleSeekAt > 220) {
                 player.setSeekParameters(SeekParameters(4_000_000L, 0L))   // key frame at or before
                 player.seekTo(shuttleIdeal.toLong())
@@ -696,6 +702,62 @@ class NativePlayer(
             }
             if (shuttleIdeal <= 0.0) { player.playbackParameters = PlaybackParameters(1f) }
         }
+    }
+
+    // ---- strip dragged under the fixed seeker: the picture PLAYS toward the finger (speed follows the finger)
+    // instead of jumping from key frame to key frame; only a backward move or a far jump needs a seek.
+    private var jogOn = false
+    private var jogTarget = 0.0
+    private var jogSeekAt = 0L
+    private val jogTick = object : Runnable {
+        override fun run() { try { jogStep() } catch (_: Exception) {}; if (jogOn) main.postDelayed(this, 40) }
+    }
+    @JavascriptInterface
+    fun jogStart() {
+        main.post {
+            if (jogOn) return@post
+            jogOn = true; jogTarget = player.currentPosition.toDouble(); jogSeekAt = 0L
+            if (fastOn) { fastOn = false; main.removeCallbacks(fastTick) }
+            if (scrubbing) { scrubbing = false; player.setSeekParameters(SeekParameters.EXACT) }
+            if (player.playbackState == Player.STATE_IDLE) player.prepare()
+            player.playWhenReady = true
+            main.removeCallbacks(jogTick); main.postDelayed(jogTick, 40)
+        }
+    }
+    @JavascriptInterface
+    fun jogTo(ms: Double) { main.post { jogTarget = max(0.0, ms) } }
+    @JavascriptInterface
+    fun jogEnd(play: Boolean) {
+        main.post {
+            if (!jogOn) return@post
+            jogOn = false; main.removeCallbacks(jogTick)
+            player.setSeekParameters(SeekParameters.EXACT)
+            player.playbackParameters = PlaybackParameters(1f)
+            setSpeed(userSpeed)
+            // carry on from where the picture is: no seek, so playing starts at once
+            if (kotlin.math.abs(player.currentPosition - jogTarget) > 1500) player.seekTo(jogTarget.toLong())
+            player.playWhenReady = play
+        }
+    }
+    private fun jogStep() {
+        if (!jogOn) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        val pos = player.currentPosition.toDouble()
+        val diff = jogTarget - pos
+        val busy = player.playbackState == Player.STATE_BUFFERING && now - jogSeekAt < 1200
+        if (busy) return
+        if (diff < -600 || diff > 6000) {
+            if (now - jogSeekAt < 250) return
+            // far away: jump (backward lands on the key frame before; forward on a key frame close ahead)
+            player.setSeekParameters(if (diff < 0) SeekParameters(6_000_000L, 0L) else SeekParameters(1_500_000L, 1_500_000L))
+            player.seekTo(jogTarget.toLong())
+            player.setSeekParameters(SeekParameters.EXACT)
+            jogSeekAt = now
+            return
+        }
+        // close: play toward the finger; faster the further behind, nearly still once there
+        val sp = (diff / 350.0).coerceIn(0.1, 4.0).toFloat()
+        player.playbackParameters = PlaybackParameters(sp)
     }
 
     private var fastOn = false
