@@ -67,7 +67,16 @@ object Mp3Exact {
             input.mark(8)
             if (readFullyIn(input, hdr, 0, 4) < 4) break
             val h = Mp3Header.parse(hdr, 0)
-            val ok = h != null && h.layer == 3 && (lockV < 0 || (h.version == lockV && h.layer == lockL && h.sampleRate == lockR))
+            var ok = h != null && h.layer == 3 && (lockV < 0 || (h.version == lockV && h.layer == lockL && h.sampleRate == lockR))
+            if (!ok && h != null && h.layer == 3 && frames > 0) {
+                // albums: MP3s of different sample rates joined; follow the new format when the next frame confirms it
+                input.reset(); input.mark(h.frameLength + 8)
+                skipIn(input, h.frameLength.toLong())
+                val nx = ByteArray(4)
+                val good = readFullyIn(input, nx, 0, 4) == 4 && Mp3Header.parse(nx, 0)?.let { it.version == h.version && it.sampleRate == h.sampleRate && it.layer == 3 } == true
+                input.reset(); skipIn(input, 4)
+                if (good) { lockV = h.version; lockL = h.layer; lockR = h.sampleRate; ok = true }
+            }
             if (!ok) {
                 // not a frame here: step one byte on (stop on long junk such as a tag at the end)
                 input.reset(); skipIn(input, 1); pos += 1; junk++
