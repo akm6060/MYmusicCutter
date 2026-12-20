@@ -3184,22 +3184,25 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   function cxPlayNow(){try{var p=activeMedia.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}
   function userRate(){var v=+el('videoSpeed').value;return v>0?v:1}
   [video,audioMedia].forEach(function(m){m.addEventListener('play',function(){if(m===activeMedia&&!stepHeld&&tapTarget!=null&&!tapResume){tapTarget=null}})});
+  // hold = the seeker moves at the set speed and the picture follows it exactly like dragging the slider
+  // (one key-frame seek at a time, the next only after the last is shown) — no playing in bursts, no jumps
+  var holdBusy=false,holdSetAt=0;
+  [video,audioMedia].forEach(function(m){m.addEventListener('seeked',function(){if(m===activeMedia)holdBusy=false})});
   function holdStep(id,dir){
-    var b=el(id),holdTimer=0,runTimer=0,holding=false,pos=0,last=0,shuttle=false;
-    function run(){
-      var d=duration();if(!d||!holding)return;var now=performance.now(),dt=Math.min(0.5,(now-last)/1000);last=now;
-      pos=Math.max(0,Math.min(d,pos+dir*10*dt));cxShow(pos,d);
-      try{activeMedia.currentTime=pos}catch(e){}
-      if((dir<0&&pos<=0)||(dir>0&&pos>=d-0.05)){return}
-      runTimer=setTimeout(run,dir>0?300:350);
+    var b=el(id),holdTimer=0,raf=0,holding=false,pos=0,last=0,shuttle=false;
+    function run(now){
+      raf=0;var d=duration();if(!d||!holding)return;var dt=Math.min(0.25,(now-last)/1000);last=now;
+      pos=Math.max(0,Math.min(d-0.05,pos+dir*shRate()*dt));cxShow(pos,d);
+      if((!holdBusy||now-holdSetAt>1500)&&now-holdSetAt>=(audioMode?110:160)&&Math.abs((activeMedia.currentTime||0)-pos)>0.05){
+        holdBusy=true;holdSetAt=now;try{activeMedia.currentTime=pos}catch(e){holdBusy=false}}
+      raf=requestAnimationFrame(run);
     }
     function startHold(){
       if(!stepHeld)return;holding=true;clearTimeout(tapResume);tapResume=0;tapTarget=null;
-      pos=activeMedia.currentTime||0;last=performance.now();
-      shuttle=!!(NATIVE&&npOwner===activeMedia&&NP&&typeof NP.shuttle==='function');
-      if(shuttle){var mu=shMute();if(!mu)cxPlayNow();try{if(typeof NP.shuttle3==='function')NP.shuttle3(dir,mu,shRate());else if(typeof NP.shuttle2==='function')NP.shuttle2(dir,mu);else NP.shuttle(dir)}catch(e){shuttle=false}if(shuttle)return}   // tape-style search in the player itself
-      activeMedia.playbackRate=dir>0?2:1;   // at 3x or less the sound stays on
-      cxPlayNow();runTimer=setTimeout(run,dir>0?300:350);
+      pos=activeMedia.currentTime||0;last=performance.now();holdBusy=false;holdSetAt=0;
+      try{if(!activeMedia.paused)activeMedia.pause()}catch(e){}
+      if(NATIVE){try{NP.setScrubbing(true)}catch(e){}}
+      raf=requestAnimationFrame(run);
     }
     b.addEventListener('pointerdown',function(e){e.preventDefault();if(!duration())return;try{b.setPointerCapture(e.pointerId)}catch(_){}
       if(stepHeld)return;stepHeld=true;holding=false;
@@ -3207,9 +3210,9 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
       clearTimeout(holdTimer);holdTimer=setTimeout(startHold,350)});
     function stop(){
       if(!stepHeld)return;stepHeld=false;clearTimeout(holdTimer);clearTimeout(runTimer);var d=duration();if(!d)return;
-      if(holding&&shuttle){holding=false;shuttle=false;try{NP.shuttle(0)}catch(e){}cxPlayNow();return}
       if(holding){
-        holding=false;activeMedia.playbackRate=userRate();
+        holding=false;if(raf){cancelAnimationFrame(raf);raf=0}
+        if(NATIVE){try{NP.setScrubbing(false)}catch(e){}}
         try{activeMedia.currentTime=pos}catch(e){}cxShow(pos,d);cxPlayNow();   // normal playback at once
         return;
       }
@@ -3225,18 +3228,18 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   holdStep('stepBack',-1);holdStep('stepFwd',1);
   // 🔊 / 🔇 : sound while ◀◀ / ▶▶ are held. Off = picture only, smooth like full-screen fast play
   function shMute(){try{return localStorage.getItem('mmShMute')==='1'}catch(e){return false}}
-  function shMuteShow(){var b=el('shMute');if(!b)return;var m=shMute();b.textContent=m?'🔇':'🔊';b.setAttribute('aria-pressed',m?'true':'false')}
+  function shMuteShow(){var b=el('shMute');if(b)b.setAttribute('aria-pressed','false')}
   function shRate(){var v=10;try{v=+localStorage.getItem('mmShRate')||10}catch(e){}return Math.max(2,Math.min(30,v))}
-  function shMuteShowR(){var b=el('shMute');if(b)b.textContent=(shMute()?'🔇':'🔊')+shRate()+'×'}
+  function shMuteShowR(){var b=el('shMute');if(b)b.textContent='⏩'+shRate()+'×'}
   shMuteShow();shMuteShowR();
   // short touch: small settings box — hold speed (2x to 30x) and sound on / off
   el('shMute').addEventListener('click',function(e){e.stopPropagation();var old=el('shBox');if(old){old.remove();return}
     var bx=document.createElement('div');bx.id='shBox';bx.className='sh-box';
     bx.innerHTML='<b>◀◀ / ▶▶ hold</b><label>Speed <input id="shRateIn" type="number" inputmode="numeric" min="2" max="30" step="1" value="'+shRate()+'">× <small>(2–30)</small></label>'+
-      '<label class="sh-ck"><input id="shMuteIn" type="checkbox"'+(shMute()?' checked':'')+'> Sound off: every second of video shown, smooth (no jumps)</label><button type="button" id="shOk">OK</button>';
+      '<button type="button" id="shOk">OK</button>';
     document.body.appendChild(bx);var r=el('shMute').getBoundingClientRect();bx.style.top=Math.round(r.bottom+6)+'px';bx.style.left=Math.max(6,Math.round(r.left-40))+'px';
-    function save(){var v=Math.round(+el('shRateIn').value||10);v=Math.max(2,Math.min(30,v));try{localStorage.setItem('mmShRate',String(v));localStorage.setItem('mmShMute',el('shMuteIn').checked?'1':'0')}catch(_){}shMuteShow();shMuteShowR();note('◀◀ / ▶▶ hold: '+v+'× '+(shMute()?'picture only':'with sound'))}
-    el('shRateIn').addEventListener('change',save);el('shMuteIn').addEventListener('change',save);
+    function save(){var v=Math.round(+el('shRateIn').value||10);v=Math.max(2,Math.min(30,v));try{localStorage.setItem('mmShRate',String(v))}catch(_){}shMuteShow();shMuteShowR();note('◀◀ / ▶▶ hold: seeker moves at '+v+'×')}
+    el('shRateIn').addEventListener('change',save);
     el('shRateIn').addEventListener('keydown',function(k){if(k.key==='Enter'){save();bx.remove()}});
     el('shOk').addEventListener('click',function(){save();bx.remove()});
     setTimeout(function(){document.addEventListener('pointerdown',function out(ev){if(!bx.isConnected){document.removeEventListener('pointerdown',out,true);return}if(!bx.contains(ev.target)&&ev.target!==el('shMute')){save();bx.remove();document.removeEventListener('pointerdown',out,true)}},true)},0)});
@@ -3965,7 +3968,6 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   [video,audioMedia].forEach(function(m){m.addEventListener('seeked',function(){if(m!==activeMedia||!lockOn)return;lockSeekBusy=false;if(lockScrubbing&&lockTarget!=null&&Math.abs((m.currentTime||0)-lockTarget)>0.05)lockSeek()})});
   function lockScrubStart(){
     if(lockScrubbing)return;lockScrubbing=true;lockWasPaused=activeMedia.paused;
-    if((NATIVE&&!audioMode&&npOwner===activeMedia&&typeof NP.jogStart==='function')){lockJog=true;try{NP.jogStart()}catch(e){lockJog=false}if(lockJog)return}
     if(NATIVE&&!audioMode){try{NP.setScrubbing(true)}catch(e){}}
     if(lockWasPaused){try{var p=activeMedia.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}   // sound while moving
   }

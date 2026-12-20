@@ -380,7 +380,7 @@ try:
         say("hold back 2.4 s", b2, "-> released", b3)
         js("document.getElementById('shMute').click();'ok'"); time.sleep(0.8); shot("cx_hold_settings")
         say("hold settings box", js("(document.getElementById('shBox')||{}).innerText||'none'"))
-        js("document.getElementById('shMuteIn').checked=true;document.getElementById('shMuteIn').dispatchEvent(new Event('change'));document.getElementById('shOk').click();'ok'"); time.sleep(0.5)
+        js("document.getElementById('shOk').click();'ok'"); time.sleep(0.5)
         say("hold button", js("document.getElementById('shMute').textContent"))
         js(P + "('stepFwd','pointerdown')"); time.sleep(2.4); m2 = js(V); js(P + "('stepFwd','pointerup')"); time.sleep(0.6); m3 = js(V)
         say("muted hold fwd 2.4 s", b3, "->", m2, "-> released", m3)
