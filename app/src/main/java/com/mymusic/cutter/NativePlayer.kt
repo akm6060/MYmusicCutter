@@ -682,20 +682,19 @@ class NativePlayer(
         if (ksDir == 0) return
         val now = android.os.SystemClock.elapsedRealtime()
         val dt = (now - ksLast).coerceIn(0L, 200L); ksLast = now
+        // one picture for every second of video, shown at <speed> pictures a second (30x = 30/s, 2x = 2/s);
+        // the next only after the last is on the screen, so no second is ever skipped
         val dur = player.duration.let { if (it > 0) it.toDouble() else Double.MAX_VALUE }
-        ksIdeal = (ksIdeal + ksDir * ksRate * dt).coerceIn(0.0, dur - 100)
-        send("pos", JSONObject().put("t", ksIdeal / 1000.0).put("playing", false))
-        // evenly timed pictures: 10 a second at 2x, falling steadily to 1 a second at 30x
-        val fps = (10.0 - 9.0 * (ksRate - 2.0) / 28.0).coerceIn(1.0, 10.0)
-        val every = (1000.0 / fps).toLong()
+        val every = (1000.0 / ksRate).toLong()
         if (now - ksSeekAt < every) return
-        if (ksWaiting && now - ksSeekAt < 1500) return     // last picture not on the screen yet
-        val target = ksIdeal.toLong()
-        if (target == ksShown) return
-        // the exact picture at that moment; a key frame very close by is used instead (cheaper, same look)
-        val stepMs = ksRate * every
-        val tolUs = (stepMs * 0.12 * 1000.0).toLong().coerceIn(0L, 400_000L)
-        player.setSeekParameters(SeekParameters(tolUs, tolUs))
+        if (ksWaiting && now - ksSeekAt < 1500) return
+        val next = ksIdeal + ksDir * 1000.0
+        if (next < 0.0 || next > dur - 100) return
+        ksIdeal = next
+        val target = next.toLong()
+        send("pos", JSONObject().put("t", next / 1000.0).put("playing", false))
+        // a key frame within 0.3 s is used as is (no extra decoding); otherwise the exact picture
+        player.setSeekParameters(SeekParameters(300_000L, 300_000L))
         ksWaiting = true; ksSeekAt = now; ksShown = target
         player.seekTo(target)
         player.setSeekParameters(SeekParameters.EXACT)
