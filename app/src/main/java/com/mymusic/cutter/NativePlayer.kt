@@ -164,6 +164,7 @@ class NativePlayer(
         val o = JSONObject().put("duration", if (d == C.TIME_UNSET) 0.0 else d / 1000.0)
         val (w, h) = displaySize()
         o.put("w", w).put("h", h)
+        try { val f = player.videoFormat?.frameRate ?: -1f; if (f > 1f) o.put("fps", f.toDouble()) } catch (_: Exception) {}
         send("meta", o)
     }
 

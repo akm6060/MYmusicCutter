@@ -1187,6 +1187,8 @@ input[type=text],input[type=number],textarea,[contenteditable="true"]{-webkit-us
 .cx-row button{flex:1 1 0;min-width:0;min-height:40px;padding:2px 4px;border-radius:9px;border:1px solid var(--hk2,#3d4566);background:var(--hk1,#1c2040);color:#e6e3ff;font:700 12.5px/1.15 system-ui,sans-serif;touch-action:manipulation;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cx-transport{margin-top:36px}
 .cx-transport .cx-step{flex:1 1 0;font-size:15px;background:#252a52;touch-action:none}
+.cx-transport .cx-frame{flex:.7 1 0;font-size:13px;font-weight:800;background:#1d3a4a;touch-action:none}
+.cx-row.cx-transport button.cx-frame{flex:0 1 54px!important}
 .cx-row button *{pointer-events:none}
 .cx-row button.cx-on,html.light .cx-row button.cx-on,.cx-transport .cx-play.cx-on,html.light .cx-transport .cx-play.cx-on{background:#ffd23a!important;color:#1a1200!important;border-color:#fff!important;box-shadow:0 0 0 2px #ffd23a,0 0 10px #ffd23a!important}
 .cx-transport .cx-play{flex:1.3 1 0;font-size:18px;background:linear-gradient(135deg,#ffb21e,#f09a00);color:#241400;border-color:#f09a00}
@@ -1803,9 +1805,11 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
         <input id="cutterEnd" type="range" min="0" max="1000" value="0" step="1" aria-label="End marker from beginning" hidden>
       </div>
       <div class="cx-row cx-transport">
+        <button type="button" class="cx-frame" id="frameBack" aria-label="One frame back (audio: 0.01 s). Hold to repeat">◀|</button>
         <button type="button" class="cx-step" id="stepBack" aria-label="Tap: 1 s back. Hold: play backward 10x">◀◀</button>
         <button type="button" class="cx-play" id="cxPlay" aria-label="Play or pause">▶</button>
         <button type="button" class="cx-step" id="stepFwd" aria-label="Tap: 1 s forward. Hold: play forward 10x">▶▶</button>
+        <button type="button" class="cx-frame" id="frameFwd" aria-label="One frame forward (audio: 0.01 s). Hold to repeat">|▶</button>
       </div>
       <div class="cx-row cx-marks">
         <button type="button" class="cx-start" id="markStart">▍Start</button>
@@ -1980,7 +1984,7 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
     d=d||{};
     if(type==='thumb'){if(d.job>=100000){if(window.__mmZoomThumb)window.__mmZoomThumb(d.job,d.i,d.data)}else if(window.__mmThumb)window.__mmThumb(d.job,d.i,d.data);return}
     var m=npOwner;if(!m)return;var now=performance.now();
-    if(type==='meta'){if(d.duration>0)m._dur=d.duration;if(d.w){m.videoWidth=d.w;m.videoHeight=d.h}var first=m._ready<1;m._ready=4;if(first){m.fire('loadedmetadata');m.fire('loadeddata');m.fire('canplay')}else m.fire('durationchange')}
+    if(type==='meta'){if(d.fps>1&&d.fps<241)window.__mmFps=d.fps;if(d.duration>0)m._dur=d.duration;if(d.w){m.videoWidth=d.w;m.videoHeight=d.h}var first=m._ready<1;m._ready=4;if(first){m.fire('loadedmetadata');m.fire('loadeddata');m.fire('canplay')}else m.fire('durationchange')}
     else if(type==='size'){m.videoWidth=d.w;m.videoHeight=d.h;m.fire('resize')}
     else if(type==='pos'){if(!m._seeking){m._t=d.t;m._at=now}m._playing=!!d.playing;m.fire('timeupdate')}
     else if(type==='playing'){m._playing=true;if(!m._seeking){m._t=d.t;m._at=now}if(m._paused){m._paused=false;m.fire('play')}m.fire('playing')}
@@ -2354,12 +2358,21 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
     try{activeMedia.currentTime=Math.max(0,Math.min(d,target));}
     catch(err){playheadSeekInFlight=false;}
   }
+  var phLastX=null,phLastAt=0,phAcc=0;
   function seekFromPlayheadPointer(e){
     var d=duration(),r=el('cutterStrip').getBoundingClientRect();
     if(!d||!r.width)return;
-    playheadSeekTarget=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*d;
+    var now=performance.now(),fd=frameDur();
+    if(e.type==='pointerdown'||phLastX==null||playheadSeekTarget==null){phLastX=e.clientX;phLastAt=now;phAcc=0;playheadSeekTarget=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*d}
+    else{
+      var dx=e.clientX-phLastX,dt=Math.max(1,now-phLastAt);phLastX=e.clientX;phLastAt=now;
+      // slow finger (under ~0.12 px per ms): fine mode, 1 frame (sound: 0.01 s) per 4 px; fast finger: follows the finger
+      if(Math.abs(dx)/dt<0.12){phAcc+=dx;var st=Math.trunc(phAcc/4);if(st){phAcc-=st*4;playheadSeekTarget=Math.max(0,Math.min(d,(Math.round(playheadSeekTarget/fd)+st)*fd))}}
+      else{phAcc=0;playheadSeekTarget=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*d}
+    }
+    fineCur=playheadSeekTarget;
     el('cutterPlayhead').style.left=(playheadSeekTarget/d*100)+'%';scrubHold(playheadSeekTarget);fineSeekSoon(playheadSeekTarget);
-    el('cutterPos').textContent=fmt(playheadSeekTarget)+' / '+fmt(d);
+    el('cutterPos').textContent=fmtFine(playheadSeekTarget)+' / '+fmt(d);
     issuePlayheadSeek(false);
     showControls();
   }
@@ -2902,7 +2915,24 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
       if(st.video==='self'&&st.audio==='self'){el('cutterNote').textContent='✓ '+msg;return;}
       if(st.video==='other'||st.audio==='other'){msg+='In the settings page that opens, tap "Open by default" → "Clear defaults". Then open any video or song in your file manager, choose Ak Media Center and tap "Always".';el('cutterNote').textContent=msg;try{nb.openDefaultAppSettings(st.video==='other'?'video':'audio')}catch(e){}return;}
       el('cutterNote').textContent=msg+'Open any video or song in your file manager, choose Ak Media Center and tap "Always".';});})();
-  function updatePos(){var m=activeMedia;el('cutterPos').textContent=fmt(m&&m.currentTime||0)+' / '+fmt(m&&isFinite(m.duration)?m.duration:0)}
+  function fmtFine(t){if(!isFinite(t)||t<0)t=0;return fmt(t)+'.'+String(Math.floor((t%1)*100+1e-6)).padStart(2,'0')}
+  function updatePos(){var m=activeMedia;var t=m&&m.currentTime||0;if(typeof scrubHeld==='function'){var h=scrubHeld();if(h!=null)t=h}if(m&&m.paused&&fineCur!=null&&Math.abs(t-fineCur)<0.6)t=fineCur;el('cutterPos').textContent=(m&&m.paused?fmtFine(t):fmt(t))+' / '+fmt(m&&isFinite(m.duration)?m.duration:0)}
+  // ---- ◀| |▶ : one frame (video) or 0.01 s (sound) per tap; hold repeats
+  var fineCur=null;
+  function frameDur(){if(audioMode)return 0.01;var f=+window.__mmFps;return 1/(f>1&&f<241?f:30)}
+  function frameStep(dir){
+    var d=duration();if(!d)return;try{if(!activeMedia.paused)activeMedia.pause()}catch(e){}
+    var cur=activeMedia.currentTime||0,base=(fineCur!=null&&Math.abs(cur-fineCur)<1)?fineCur:cur,fd=frameDur();
+    var t=Math.max(0,Math.min(d,(Math.round(base/fd)+dir)*fd));fineCur=t;
+    if(NATIVE){try{NP.setScrubbing(false)}catch(e){}}
+    try{activeMedia.currentTime=t}catch(e){}
+    el('cutterPlayhead').style.left=(t/d*100)+'%';el('cutterPos').textContent=fmtFine(t)+' / '+fmt(d);if(window.__mmFollow)window.__mmFollow(t,d);
+  }
+  ['frameBack','frameFwd'].forEach(function(id,k){var b=el(id),dir=k?1:-1,rep=0,first=0;
+    function stop(){clearTimeout(first);clearInterval(rep);first=rep=0}
+    b.addEventListener('pointerdown',function(e){e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}stop();frameStep(dir);first=setTimeout(function(){rep=setInterval(function(){frameStep(dir)},110)},400)});
+    ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){b.addEventListener(t,stop)});
+    b.addEventListener('contextmenu',function(e){e.preventDefault()})});
   [video,audioMedia].forEach(function(m){['timeupdate','loadedmetadata','seeked','emptied'].forEach(function(ev){m.addEventListener(ev,function(){if(m===activeMedia)updatePos()})})});
   var lastResult=null,origState=null,resultMode='';
   function setResultButtons(mode){
