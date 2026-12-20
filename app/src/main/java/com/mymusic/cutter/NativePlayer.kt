@@ -670,6 +670,7 @@ class NativePlayer(
                 player.playWhenReady = true          // plays on at once from the picture on the screen
                 return@post
             }
+            currentUri?.let { loadKeys(it) }
             ksDir = if (dir > 0) 1 else -1; ksRate = rate.coerceIn(2.0, 30.0)
             if (fastOn) { fastOn = false; main.removeCallbacks(fastTick) }
             player.playWhenReady = false
@@ -682,19 +683,28 @@ class NativePlayer(
         if (ksDir == 0) return
         val now = android.os.SystemClock.elapsedRealtime()
         val dt = (now - ksLast).coerceIn(0L, 200L); ksLast = now
-        // one picture for every second of video, shown at <speed> pictures a second (30x = 30/s, 2x = 2/s);
-        // the next only after the last is on the screen, so no second is ever skipped
         val dur = player.duration.let { if (it > 0) it.toDouble() else Double.MAX_VALUE }
-        val every = (1000.0 / ksRate).toLong()
-        if (now - ksSeekAt < every) return
-        if (ksWaiting && now - ksSeekAt < 1500) return
-        val next = ksIdeal + ksDir * 1000.0
-        if (next < 0.0 || next > dur - 100) return
-        ksIdeal = next
-        val target = next.toLong()
-        send("pos", JSONObject().put("t", next / 1000.0).put("playing", false))
-        // a key frame within 0.3 s is used as is (no extra decoding); otherwise the exact picture
-        player.setSeekParameters(SeekParameters(300_000L, 300_000L))
+        ksIdeal = (ksIdeal + ksDir * ksRate * dt).coerceIn(0.0, dur - 100)
+        send("pos", JSONObject().put("t", ksIdeal / 1000.0).put("playing", false))
+        if (ksWaiting && now - ksSeekAt < 800) return
+        val keys = keyTimes
+        val target: Long
+        if (keys != null) {
+            // the last key frame at or before the moving position
+            var lo = 0; var hi = keys.size - 1; var at = -1
+            while (lo <= hi) { val m = (lo + hi) ushr 1; if (keys[m] <= ksIdeal) { at = m; lo = m + 1 } else hi = m - 1 }
+            if (at < 0) return
+            target = keys[at]
+            if (target == ksShown) return
+            if (ksDir > 0 && target < ksShown) return
+            // exact seek to a key frame = that one picture only is decoded
+            player.setSeekParameters(SeekParameters(200_000L, 200_000L))
+        } else {
+            // list not ready yet: nearest key frame, at most 5 a second
+            if (now - ksSeekAt < 200) return
+            target = ksIdeal.toLong()
+            player.setSeekParameters(if (ksDir > 0) SeekParameters(0L, 4_000_000L) else SeekParameters(4_000_000L, 0L))
+        }
         ksWaiting = true; ksSeekAt = now; ksShown = target
         player.seekTo(target)
         player.setSeekParameters(SeekParameters.EXACT)

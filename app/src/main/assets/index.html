@@ -2008,7 +2008,16 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
   var scrubTarget=null,scrubRaf=0,scrubLastSet=0,scrubStarted=false,playheadRaf=0;
   function duration(){return isFinite(activeMedia.duration)&&activeMedia.duration>0?activeMedia.duration:0}
   function markerTime(id){return (+el(id).value/1000)*duration()}
-  function updateCutterPlayhead(){var d=duration();if(!d)return;var t=Math.max(0,Math.min(d,activeMedia.currentTime||0));el('cutterPlayhead').style.left=(t/d*100)+'%';if(window.__mmFollow)window.__mmFollow(t,d);}
+  // while a finger moves the seeker / strip (and until the final seek has landed) the seeker shows the FINGER's
+  // time, not the in-between picture times: no shaking back and forth, it stops exactly where the finger stops
+  var scrubHoldT=null,scrubHoldUntil=0,fineT=0;
+  function scrubHold(t){scrubHoldT=t;scrubHoldUntil=performance.now()+1e9}
+  function scrubRelease(t){scrubHoldT=t;scrubHoldUntil=performance.now()+1500}
+  function scrubHeld(){if(scrubHoldT==null)return null;if(performance.now()>scrubHoldUntil){scrubHoldT=null;return null}return scrubHoldT}
+  [video,audioMedia].forEach(function(m){m.addEventListener('seeked',function(){if(m===activeMedia&&scrubHoldT!=null&&scrubHoldUntil<performance.now()+2000&&Math.abs((m.currentTime||0)-scrubHoldT)<0.3)scrubHoldT=null})});
+  // finger resting 160 ms: show the exact picture at that time (the moving seeks show nearby key frames)
+  function fineSeekSoon(t){clearTimeout(fineT);fineT=setTimeout(function(){if(scrubHeld()==null)return;if(NATIVE){try{NP.setScrubbing(false)}catch(e){}}try{activeMedia.currentTime=t}catch(e){}if(NATIVE){try{NP.setScrubbing(true)}catch(e){}}},160)}
+  function updateCutterPlayhead(){var d=duration();if(!d)return;var hT=scrubHeld();var t=hT!=null?hT:Math.max(0,Math.min(d,activeMedia.currentTime||0));el('cutterPlayhead').style.left=(t/d*100)+'%';if(window.__mmFollow)window.__mmFollow(t,d);}
   function animateCutterPlayhead(){if(playheadRaf)return;function tick(){playheadRaf=0;updateCutterPlayhead();if(activeMedia&&!activeMedia.paused&&!activeMedia.ended)playheadRaf=requestAnimationFrame(tick);}playheadRaf=requestAnimationFrame(tick);}
   function setCutterPoint(which){var d=duration();if(!d)return;var v=Math.max(0,Math.min(1000,Math.round((activeMedia.currentTime||0)/d*1000)));if(which==='cutterStart'){if(v>+el('cutterEnd').value)el('cutterEnd').value=v;el('cutterStart').value=v;el('cutterStartHandle').classList.add('active');el('cutterEndHandle').classList.remove('active');cutterUpdate('cutterStart',false);}else{if(v<+el('cutterStart').value)el('cutterStart').value=v;el('cutterEnd').value=v;el('cutterEndHandle').classList.add('active');el('cutterStartHandle').classList.remove('active');cutterUpdate('cutterEnd',false);}el('cutterNote').textContent=(which==='cutterStart'?'Start':'End')+' point set to '+fmt((+el(which).value/1000)*d)+'. Drag the white top handle to seek. The green and purple cut handles move only by dragging them or using Start point and End point.';}
   function cutterUpdate(which,preview){
@@ -2349,7 +2358,8 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
     var d=duration(),r=el('cutterStrip').getBoundingClientRect();
     if(!d||!r.width)return;
     playheadSeekTarget=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*d;
-    el('cutterPlayhead').style.left=(playheadSeekTarget/d*100)+'%';
+    el('cutterPlayhead').style.left=(playheadSeekTarget/d*100)+'%';scrubHold(playheadSeekTarget);fineSeekSoon(playheadSeekTarget);
+    el('cutterPos').textContent=fmt(playheadSeekTarget)+' / '+fmt(d);
     issuePlayheadSeek(false);
     showControls();
   }
@@ -2371,7 +2381,7 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
   function finishPlayheadSeek(){
     if(playheadSeekTimer){clearTimeout(playheadSeekTimer);playheadSeekTimer=0;}
     if(playheadSeekTarget!=null){
-      var t=playheadSeekTarget,d=duration();
+      var t=playheadSeekTarget,d=duration();clearTimeout(fineT);scrubRelease(Math.max(0,Math.min(d,t)));
       try{activeMedia.currentTime=Math.max(0,Math.min(d,t));}catch(err){}
     }
     playheadSeekTarget=null;playheadPointerId=null;playheadSeekInFlight=false;
@@ -3910,7 +3920,8 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   el('stripScroll').addEventListener('scroll',function(){if(!progScroll)userScrollUntil=performance.now()+1500;progScroll=false;drawWave();scheduleZoomThumbs()},{passive:true});
   el('stripScroll').addEventListener('pointerdown',function(){userScrollUntil=performance.now()+3000},{passive:true});
   window.__mmFollow=function(t,d){
-    if(lockOn){lockT=t;lockTAt=performance.now();return}
+    var hT=scrubHeld();if(hT!=null)t=hT;
+    if(lockOn){if(lockScrubbing||lockDrag)return;lockT=t;lockTAt=performance.now();return}
     if(zoomI===0||performance.now()<userScrollUntil||playhead.classList.contains('dragging'))return;
     var sc=el('stripScroll'),W=el('cutterStrip').clientWidth,vw=sc.clientWidth,x=t/d*W;
     if(x<sc.scrollLeft+vw*0.06||x>sc.scrollLeft+vw*0.94){progScroll=true;sc.scrollLeft=Math.max(0,x-vw*0.3)}
@@ -3970,7 +3981,8 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   function lockScrubEnd(){
     if(!lockScrubbing)return;lockScrubbing=false;clearTimeout(lockSeek.t);
     if(NATIVE&&!audioMode){try{NP.setScrubbing(false)}catch(e){}}
-    if(lockTarget!=null){try{activeMedia.currentTime=lockTarget}catch(e){}lockT=lockTarget;lockTAt=performance.now()}
+    clearTimeout(fineT);
+    if(lockTarget!=null){scrubRelease(lockTarget);try{activeMedia.currentTime=lockTarget}catch(e){}lockT=lockTarget;lockTAt=performance.now()}
     if(lockWasPaused){try{activeMedia.pause()}catch(e){}}
     lockTarget=null;
   }
@@ -3997,7 +4009,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     if(!lockDrag){lockDragUntil=now+250;clearTimeout(lockEndTimer);lockEndTimer=setTimeout(function(){if(!lockDrag)lockScrubEnd()},280)}  // still gliding
     var d=duration(),W=el('cutterStrip').clientWidth;if(!d||!W)return;
     lst.scroll++;var t=Math.max(0,Math.min(d,sc0.scrollLeft/W*d));lockScrubStart();
-    lockTarget=t;lockT=t;lockTAt=now;el('cutterPos').textContent=fmt(t)+' / '+fmt(d);
+    lockTarget=t;lockT=t;lockTAt=now;scrubHold(t);fineSeekSoon(t);el('cutterPos').textContent=fmt(t)+' / '+fmt(d);
     try{el('cutterPlayhead').style.left=(t/d*100)+'%'}catch(e){}
     lockSeek();
   },{passive:true});
