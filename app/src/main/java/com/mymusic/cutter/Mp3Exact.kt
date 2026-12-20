@@ -30,6 +30,11 @@ object Mp3Exact {
     fun prepare(ctx: Context, uri: Uri) {
         val key = uri.toString()
         if (tables.containsKey(key) || notMp3.containsKey(key)) return
+        // only MP3 files (by name or type): other files are never scanned
+        val name = (try { ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null } } catch (_: Exception) { null })
+            ?: uri.lastPathSegment ?: ""
+        val type = try { ctx.contentResolver.getType(uri) ?: "" } catch (_: Exception) { "" }
+        if (!name.lowercase().endsWith(".mp3") && type != "audio/mpeg" && type != "audio/mp3") { notMp3[key] = true; return }
         val t0 = android.os.SystemClock.uptimeMillis()
         val t = try { ctx.contentResolver.openInputStream(uri)?.use { scan(it) } } catch (e: Throwable) { null }
         if (t != null) tables[key] = t else notMp3[key] = true
@@ -66,7 +71,8 @@ object Mp3Exact {
             if (!ok) {
                 // not a frame here: step one byte on (stop on long junk such as a tag at the end)
                 input.reset(); skipIn(input, 1); pos += 1; junk++
-                if (frames == 0 && junk > 64 * 1024) return null
+                if (frames <= 0 && junk > 4096) return null      // no MP3 frame at the start: not an MP3
+                if (frames in 1..2) return null                   // the first frames must follow each other
                 if (frames > 0 && junk > 256 * 1024) break
                 continue
             }
