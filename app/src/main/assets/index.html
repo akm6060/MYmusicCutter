@@ -3204,7 +3204,9 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   }
   function addMark(type){
     var d=duration();if(!d){note('Choose a file first.');return}
-    var t=Math.max(0,Math.min(d,activeMedia.currentTime||0));marks.push({t:t,type:type});drawMarks();
+    // the time shown on the seeker (finger / step position), not a picture still being fetched
+    var t0=activeMedia.currentTime||0,hh=scrubHeld();if(hh!=null)t0=hh;else if(activeMedia.paused&&fineCur!=null&&Math.abs(t0-fineCur)<0.6)t0=fineCur;
+    var t=Math.max(0,Math.min(d,t0));marks.push({t:t,type:type});drawMarks();
     note((type==='s'?'Start':'End')+' at '+fmt(t)+(type==='s'?' — move on, then tap End.':''));
   }
   [video,audioMedia].forEach(function(m){m.addEventListener('loadedmetadata',function(){if(m!==activeMedia)return;if(urls[index]!==marksFor){marksFor=urls[index];marks=[]}drawMarks()})});

@@ -325,7 +325,7 @@ class NativePlayer(
             .setConstantBitrateSeekingEnabled(true)
             .setConstantBitrateSeekingAlwaysEnabled(true)
         player = ExoPlayer.Builder(activity, renderers,
-            androidx.media3.exoplayer.source.DefaultMediaSourceFactory(activity, extractors))
+            androidx.media3.exoplayer.source.DefaultMediaSourceFactory(activity, Mp3Exact.Factory(extractors)))
             .setDetachSurfaceTimeoutMs(8000)   // give a busy picture pipeline time to let go of the window
             // after a jump, start sound again as soon as 0.15 s is ready (the default waits for 2.5 s,
             // which made the seek slider feel stuck, worst with WebM / Opus files)
@@ -513,6 +513,16 @@ class NativePlayer(
             player.setMediaItem(MediaItem.fromUri(uri))
             player.playWhenReady = false
             player.prepare()
+            // MP3: count its frames once so seeking is exact (matches the waveform and the cut); the file is
+            // re-opened at the same spot when the count is ready (well under a second for most files)
+            if (Mp3Exact.get(uri) == null) Thread {
+                Mp3Exact.prepare(activity, uri)
+                if (Mp3Exact.get(uri) != null) main.post {
+                    if (released || currentUri != uri) return@post
+                    val pos = player.currentPosition; val play = player.playWhenReady
+                    player.setMediaItem(MediaItem.fromUri(uri), pos); player.prepare(); player.playWhenReady = play
+                }
+            }.apply { priority = Thread.NORM_PRIORITY - 1 }.start()
         }
     }
 
