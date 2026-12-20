@@ -17,6 +17,7 @@ import java.util.concurrent.ConcurrentHashMap
  * cutter count frames exactly, so they did not match what was heard. Here every frame of the file is counted once
  * (only the 4-byte headers are looked at) and the player is given the exact time -> byte table.
  */
+@androidx.media3.common.util.UnstableApi
 object Mp3Exact {
     class Table(val timesUs: LongArray, val positions: LongArray, val durationUs: Long, val dataEnd: Long)
 

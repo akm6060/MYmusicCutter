@@ -19,8 +19,6 @@ import static androidx.media3.common.util.Assertions.checkNotNull;
 import static java.lang.annotation.ElementType.TYPE_USE;
 import static java.lang.annotation.RetentionPolicy.SOURCE;
 
-import androidx.annotation.IntDef;
-import androidx.annotation.Nullable;
 import androidx.media3.common.C;
 import androidx.media3.common.Format;
 import androidx.media3.common.Metadata;
@@ -56,12 +54,12 @@ import java.lang.annotation.Target;
 import java.math.RoundingMode;
 
 /** Extracts data from the MP3 container format. */
-@UnstableApi
 /**
  * Ak Media Center: a copy of Media3 1.5.0's Mp3Extractor (Apache 2.0) that can be given an exact time -> byte table of
  * the file (made by scanning every frame), so seeking in VBR MP3s without a seek index lands on the exact time and
  * the player's clock matches the waveform, the song finder and the cutter (which all count frames exactly).
  */
+@UnstableApi
 public final class ExactMp3Extractor implements Extractor {
   private long[] exTimes, exPos; private long exDur = C.TIME_UNSET, exEnd = C.INDEX_UNSET;
   public ExactMp3Extractor(long[] timesUs, long[] positions, long durationUs, long dataEnd) {
@@ -78,18 +76,6 @@ public final class ExactMp3Extractor implements Extractor {
    * #FLAG_ENABLE_CONSTANT_BITRATE_SEEKING}, {@link #FLAG_ENABLE_CONSTANT_BITRATE_SEEKING_ALWAYS},
    * {@link #FLAG_ENABLE_INDEX_SEEKING} and {@link #FLAG_DISABLE_ID3_METADATA}.
    */
-  @Documented
-  @Retention(SOURCE)
-  @Target(TYPE_USE)
-  @IntDef(
-      flag = true,
-      value = {
-        FLAG_ENABLE_CONSTANT_BITRATE_SEEKING,
-        FLAG_ENABLE_CONSTANT_BITRATE_SEEKING_ALWAYS,
-        FLAG_ENABLE_INDEX_SEEKING,
-        FLAG_DISABLE_ID3_METADATA
-      })
-  public @interface Flags {}
 
   /**
    * Flag to force enable seeking using a constant bitrate assumption in cases where seeking would
@@ -156,18 +142,13 @@ public final class ExactMp3Extractor implements Extractor {
   /** Mask that includes the audio header values that must match between frames. */
   private static final int MPEG_AUDIO_HEADER_MASK = 0xFFFE0C00;
 
-  @Documented
-  @Target(TYPE_USE)
-  @Retention(SOURCE)
-  @IntDef(value = {SEEK_HEADER_XING, SEEK_HEADER_INFO, SEEK_HEADER_VBRI, SEEK_HEADER_UNSET})
-  private @interface SeekHeader {}
 
   private static final int SEEK_HEADER_XING = 0x58696e67;
   private static final int SEEK_HEADER_INFO = 0x496e666f;
   private static final int SEEK_HEADER_VBRI = 0x56425249;
   private static final int SEEK_HEADER_UNSET = 0;
 
-  private final @Flags int flags;
+  private final int flags;
   private final long forcedFirstSampleTimestampUs;
   private final ParsableByteArray scratch;
   private final MpegAudioUtil.Header synchronizedHeader;
@@ -181,7 +162,7 @@ public final class ExactMp3Extractor implements Extractor {
 
   private int synchronizedHeaderData;
 
-  @Nullable private Metadata metadata;
+  private Metadata metadata;
   private long basisTimeUs;
   private long samplesRead;
   private long firstSamplePosition;
@@ -200,7 +181,7 @@ public final class ExactMp3Extractor implements Extractor {
   /**
    * @param flags Flags that control the extractor's behavior.
    */
-  public ExactMp3Extractor(@Flags int flags) {
+  public ExactMp3Extractor(int flags) {
     this(flags, C.TIME_UNSET);
   }
 
@@ -209,7 +190,7 @@ public final class ExactMp3Extractor implements Extractor {
    * @param forcedFirstSampleTimestampUs A timestamp to force for the first sample, or {@link
    *     C#TIME_UNSET} if forcing is not required.
    */
-  public ExactMp3Extractor(@Flags int flags, long forcedFirstSampleTimestampUs) {
+  public ExactMp3Extractor(int flags, long forcedFirstSampleTimestampUs) {
     if ((flags & FLAG_ENABLE_CONSTANT_BITRATE_SEEKING_ALWAYS) != 0) {
       flags |= FLAG_ENABLE_CONSTANT_BITRATE_SEEKING;
     }
@@ -486,7 +467,7 @@ public final class ExactMp3Extractor implements Extractor {
       return exact;
     }
 
-    @Nullable Seeker resultSeeker = null;
+    Seeker resultSeeker = null;
     if ((flags & FLAG_ENABLE_INDEX_SEEKING) != 0) {
       long durationUs;
       long dataEndPosition = C.INDEX_UNSET;
@@ -528,7 +509,6 @@ public final class ExactMp3Extractor implements Extractor {
    * @throws IOException Thrown if there was an error reading from the stream. Not expected if the
    *     next two frames were already peeked during synchronization.
    */
-  @Nullable
   private Seeker maybeReadSeekFrame(ExtractorInput input) throws IOException {
     ParsableByteArray frame = new ParsableByteArray(synchronizedHeader.frameSize);
     input.peekFully(frame.getData(), 0, synchronizedHeader.frameSize);
@@ -536,8 +516,8 @@ public final class ExactMp3Extractor implements Extractor {
         (synchronizedHeader.version & 1) != 0
             ? (synchronizedHeader.channels != 1 ? 36 : 21) // MPEG 1
             : (synchronizedHeader.channels != 1 ? 21 : 13); // MPEG 2 or 2.5
-    @SeekHeader int seekHeader = getSeekFrameHeader(frame, xingBase);
-    @Nullable Seeker seeker;
+    int seekHeader = getSeekFrameHeader(frame, xingBase);
+    Seeker seeker;
     switch (seekHeader) {
       case SEEK_HEADER_XING:
       case SEEK_HEADER_INFO:
@@ -605,7 +585,6 @@ public final class ExactMp3Extractor implements Extractor {
    * @return A {@link Seeker} if the {@link XingFrame} contains enough info to seek, or {@code null}
    *     otherwise.
    */
-  @Nullable
   private Seeker getConstantBitrateSeeker(
       long infoFramePosition, XingFrame infoFrame, long fallbackStreamLength) {
     long durationUs = infoFrame.computeDurationUs();
@@ -682,7 +661,7 @@ public final class ExactMp3Extractor implements Extractor {
    * the provided {@code frame} may have seeking metadata, or {@link #SEEK_HEADER_UNSET} otherwise.
    * If seeking metadata is present, {@code frame}'s position is advanced past the header.
    */
-  private static @SeekHeader int getSeekFrameHeader(ParsableByteArray frame, int xingBase) {
+  private static int getSeekFrameHeader(ParsableByteArray frame, int xingBase) {
     if (frame.limit() >= xingBase + 4) {
       frame.setPosition(xingBase);
       int headerData = frame.readInt();
@@ -699,9 +678,8 @@ public final class ExactMp3Extractor implements Extractor {
     return SEEK_HEADER_UNSET;
   }
 
-  @Nullable
   private static MlltSeeker maybeHandleSeekMetadata(
-      @Nullable Metadata metadata, long firstFramePosition) {
+      Metadata metadata, long firstFramePosition) {
     if (metadata != null) {
       int length = metadata.length();
       for (int i = 0; i < length; i++) {
@@ -714,7 +692,7 @@ public final class ExactMp3Extractor implements Extractor {
     return null;
   }
 
-  private static long getId3TlenUs(@Nullable Metadata metadata) {
+  private static long getId3TlenUs(Metadata metadata) {
     if (metadata != null) {
       int length = metadata.length();
       for (int i = 0; i < length; i++) {
