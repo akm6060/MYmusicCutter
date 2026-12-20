@@ -326,6 +326,12 @@ object Mp3Tool {
                             }
                             pendingXing = null
                         }
+                        if (res.kept == 0 && res.xing == null && h.layer == 3) {
+                            // the source has no Xing / Info header (VBR without a seek table): add one, so every
+                            // player shows the exact length of the part and seeks in it exactly
+                            val sx = makeXing(frame, h)
+                            if (sx != null) { res.xing = sx.first; res.tagOffset = sx.second; res.xingPos = written; out.write(sx.first); written += sx.first.size }
+                        }
                         if (res.kept == res.offsets.size) res.offsets = res.offsets.copyOf(res.offsets.size * 2)
                         res.offsets[res.kept] = res.audioBytes
                         out.write(frame, 0, h.frameLength)
@@ -344,6 +350,22 @@ object Mp3Tool {
         out.flush()
         require(res.kept > 0) { "The selected range contained no audio to save." }
         return res
+    }
+
+    /** An empty Xing frame (frames, bytes, seek table) in the format of [first]; filled in by [patchXing]. */
+    fun makeXing(first: ByteArray, h: Mp3Header): Pair<ByteArray, Int>? {
+        val hb = first.copyOf(4)
+        hb[1] = (hb[1].toInt() or 1).toByte()                       // no CRC
+        hb[2] = ((hb[2].toInt() and 0x0D) or (14 shl 4)).toByte()   // highest bit rate (room for the table), no padding
+        val xh = Mp3Header.parse(hb, 0) ?: return null
+        val side = if (h.version == 1) (if (h.mono) 17 else 32) else (if (h.mono) 9 else 17)
+        if (xh.frameLength < 4 + side + 120) return null
+        val fr = ByteArray(xh.frameLength)
+        System.arraycopy(hb, 0, fr, 0, 4)
+        val t = 4 + side
+        fr[t] = 'X'.code.toByte(); fr[t + 1] = 'i'.code.toByte(); fr[t + 2] = 'n'.code.toByte(); fr[t + 3] = 'g'.code.toByte()
+        fr[t + 7] = 0x07                                            // frames + bytes + seek table
+        return Pair(fr, t)
     }
 
     /** Updates frame count, byte count, seek table and LAME CRC so players show the new length. */
