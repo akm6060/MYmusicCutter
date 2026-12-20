@@ -2961,6 +2961,8 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     stage.classList.remove('full-bleed');
     layer.classList.remove('native-fullscreen','force-landscape','gesture-landscape','quality-open','fs-controls-hidden','controls-hidden');
     clearTimeout(qualityTimer);unlockOrientation();showControls();
+    // back to portrait: normal speed again
+    try{var spd=el('videoSpeed');if(spd&&Math.abs(+spd.value-1)>0.001){spd.value=1;spd.dispatchEvent(new Event('input'));spd.dispatchEvent(new Event('change'))}}catch(e){}
     if(typeof rotLock!=='undefined'&&rotLock){rotHold();panX=0;panY=0;applyPicture();setTimeout(fitStage,300);setTimeout(fitStage,800);return}
     // phone still sideways: show the portrait page; turning it sideways again later opens full screen again
     try{if(!audioMode&&window.MYmusicNativeCutter&&window.MYmusicNativeCutter.portraitUntilTurned)window.MYmusicNativeCutter.portraitUntilTurned()}catch(e){}

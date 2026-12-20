@@ -132,11 +132,14 @@ class MYmusicNativeCutter(
             val w = object : android.view.OrientationEventListener(activity) {
                 override fun onOrientationChanged(a: Int) {
                     if (a == ORIENTATION_UNKNOWN) return
-                    val upright = a <= 20 || a >= 340
-                    if (!upright) { uprightSince = 0L; return }
+                    // upright within 35° (people rarely hold the phone exactly straight); clearly sideways resets
+                    val upright = a <= 35 || a >= 325
+                    val sideways = a in 55..125 || a in 235..305
                     val now = SystemClock.uptimeMillis()
+                    if (sideways) { uprightSince = 0L; return }
+                    if (!upright) return
                     if (uprightSince == 0L) { uprightSince = now; return }
-                    if (now - uprightSince >= 400) { uprightSince = Long.MAX_VALUE / 2; sendJs("window.__mmUpright&&window.__mmUpright()") }
+                    if (now - uprightSince >= 300) { uprightSince = now + 2500; sendJs("window.__mmUpright&&window.__mmUpright()") }
                 }
             }
             if (w.canDetectOrientation()) { uprightWatch = w; w.enable() }
