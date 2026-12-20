@@ -670,7 +670,6 @@ class NativePlayer(
                 player.playWhenReady = true          // plays on at once from the picture on the screen
                 return@post
             }
-            currentUri?.let { loadKeys(it) }
             ksDir = if (dir > 0) 1 else -1; ksRate = rate.coerceIn(2.0, 30.0)
             if (fastOn) { fastOn = false; main.removeCallbacks(fastTick) }
             player.playWhenReady = false
@@ -686,25 +685,17 @@ class NativePlayer(
         val dur = player.duration.let { if (it > 0) it.toDouble() else Double.MAX_VALUE }
         ksIdeal = (ksIdeal + ksDir * ksRate * dt).coerceIn(0.0, dur - 100)
         send("pos", JSONObject().put("t", ksIdeal / 1000.0).put("playing", false))
-        if (ksWaiting && now - ksSeekAt < 800) return
-        val keys = keyTimes
-        val target: Long
-        if (keys != null) {
-            // the last key frame at or before the moving position
-            var lo = 0; var hi = keys.size - 1; var at = -1
-            while (lo <= hi) { val m = (lo + hi) ushr 1; if (keys[m] <= ksIdeal) { at = m; lo = m + 1 } else hi = m - 1 }
-            if (at < 0) return
-            target = keys[at]
-            if (target == ksShown) return
-            if (ksDir > 0 && target < ksShown) return
-            // exact seek to a key frame = that one picture only is decoded
-            player.setSeekParameters(SeekParameters(200_000L, 200_000L))
-        } else {
-            // list not ready yet: nearest key frame, at most 5 a second
-            if (now - ksSeekAt < 200) return
-            target = ksIdeal.toLong()
-            player.setSeekParameters(if (ksDir > 0) SeekParameters(0L, 4_000_000L) else SeekParameters(4_000_000L, 0L))
-        }
+        // evenly timed pictures: 10 a second at 2x, falling steadily to 1 a second at 30x
+        val fps = (10.0 - 9.0 * (ksRate - 2.0) / 28.0).coerceIn(1.0, 10.0)
+        val every = (1000.0 / fps).toLong()
+        if (now - ksSeekAt < every) return
+        if (ksWaiting && now - ksSeekAt < 1500) return     // last picture not on the screen yet
+        val target = ksIdeal.toLong()
+        if (target == ksShown) return
+        // the exact picture at that moment; a key frame very close by is used instead (cheaper, same look)
+        val stepMs = ksRate * every
+        val tolUs = (stepMs * 0.12 * 1000.0).toLong().coerceIn(0L, 400_000L)
+        player.setSeekParameters(SeekParameters(tolUs, tolUs))
         ksWaiting = true; ksSeekAt = now; ksShown = target
         player.seekTo(target)
         player.setSeekParameters(SeekParameters.EXACT)
