@@ -1805,11 +1805,11 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
         <input id="cutterEnd" type="range" min="0" max="1000" value="0" step="1" aria-label="End marker from beginning" hidden>
       </div>
       <div class="cx-row cx-transport">
-        <button type="button" class="cx-frame" id="frameBack" aria-label="One frame back (audio: 0.01 s). Hold to repeat">◀|</button>
+        <button type="button" class="cx-frame" id="frameBack" aria-label="Step back (1, 0.1 or 0.01 s). Hold to repeat">◀|</button>
         <button type="button" class="cx-step" id="stepBack" aria-label="Tap: 1 s back. Hold: play backward 10x">◀◀</button>
         <button type="button" class="cx-play" id="cxPlay" aria-label="Play or pause">▶</button>
         <button type="button" class="cx-step" id="stepFwd" aria-label="Tap: 1 s forward. Hold: play forward 10x">▶▶</button>
-        <button type="button" class="cx-frame" id="frameFwd" aria-label="One frame forward (audio: 0.01 s). Hold to repeat">|▶</button>
+        <button type="button" class="cx-frame" id="frameFwd" aria-label="Step forward (1, 0.1 or 0.01 s). Hold to repeat">|▶</button>
       </div>
       <div class="cx-row cx-marks">
         <button type="button" class="cx-start" id="markStart">▍Start</button>
@@ -2919,11 +2919,16 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   function updatePos(){var m=activeMedia;var t=m&&m.currentTime||0;if(typeof scrubHeld==='function'){var h=scrubHeld();if(h!=null)t=h}if(m&&m.paused&&fineCur!=null&&Math.abs(t-fineCur)<0.6)t=fineCur;el('cutterPos').textContent=(m&&m.paused?fmtFine(t):fmt(t))+' / '+fmt(m&&isFinite(m.duration)?m.duration:0)}
   // ---- ◀| |▶ : one frame (video) or 0.01 s (sound) per tap; hold repeats
   var fineCur=null;
-  function frameDur(){if(audioMode)return 0.01;var f=+window.__mmFps;return 1/(f>1&&f<241?f:30)}
+  // step size for ◀| |▶ and the slow (fine) seeker drag: 1 s, 0.1 s or 0.01 s — tap the chip by the timer to change
+  function frameDur(){var v=0.1;try{v=+localStorage.getItem('mmFineStep')||0.1}catch(e){}return (v===1||v===0.1||v===0.01)?v:0.1}
+  function fineChip(){var b=el('fineStep');if(b)b.textContent='|'+(frameDur()===1?'1':frameDur()===0.1?'.1':'.01')+'s'}
+  (function(){var b=document.createElement('button');b.type='button';b.id='fineStep';b.className='sh-mute';b.setAttribute('aria-label','Step size of ◀| |▶ and fine drag: 1, 0.1 or 0.01 s');
+    var sm=el('shMute');if(sm&&sm.parentNode){sm.parentNode.insertBefore(b,sm.nextSibling);b.style.marginLeft='6px'}
+    fineChip();b.addEventListener('click',function(){var v=frameDur(),n=v===1?0.1:v===0.1?0.01:1;try{localStorage.setItem('mmFineStep',String(n))}catch(e){}fineChip();note('◀| |▶ step: '+n+' s')})})();
   function frameStep(dir){
     var d=duration();if(!d)return;try{if(!activeMedia.paused)activeMedia.pause()}catch(e){}
     var cur=activeMedia.currentTime||0,base=(fineCur!=null&&Math.abs(cur-fineCur)<1)?fineCur:cur,fd=frameDur();
-    var t=Math.max(0,Math.min(d,(Math.round(base/fd)+dir)*fd));fineCur=t;
+    var t=Math.max(0,Math.min(d,Math.round((Math.round(base/fd)+dir)*fd*100)/100));fineCur=t;
     if(NATIVE){try{NP.setScrubbing(false)}catch(e){}}
     try{activeMedia.currentTime=t}catch(e){}
     el('cutterPlayhead').style.left=(t/d*100)+'%';el('cutterPos').textContent=fmtFine(t)+' / '+fmt(d);if(window.__mmFollow)window.__mmFollow(t,d);
