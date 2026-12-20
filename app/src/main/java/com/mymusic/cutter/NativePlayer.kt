@@ -193,6 +193,7 @@ class NativePlayer(
 
     private val listener = object : Player.Listener {
         override fun onPlaybackStateChanged(state: Int) {
+            if (state == Player.STATE_READY || state == Player.STATE_ENDED) ksWaiting = false
             when (state) {
                 Player.STATE_BUFFERING -> send("waiting")
                 Player.STATE_READY -> {
@@ -632,6 +633,83 @@ class NativePlayer(
     @JavascriptInterface
     fun shuttle(dir: Int) { shuttle2(dir, false) }
     /** mute = picture only: smooth fast picture forward (3x + key-frame jumps), backward key frame by key frame. */
+    // ---- ◀◀ / ▶▶ held: ONLY key frames (full pictures) are decoded and shown, one after another, in step with the
+    // set speed (2x..30x). Nothing else is decoded, so the load stays low and nothing jumps back and forth.
+    @Volatile private var keyTimes: LongArray? = null      // ms
+    @Volatile private var keyUri: Uri? = null
+    @Volatile private var keyLoading = false
+    private var ksDir = 0
+    private var ksRate = 10.0
+    private var ksIdeal = 0.0
+    private var ksLast = 0L
+    private var ksShown = -1L
+    private var ksSeekAt = 0L
+    @Volatile private var ksWaiting = false
+    private val ksTick = object : Runnable { override fun run() { try { ksStep() } catch (_: Exception) {}; if (ksDir != 0) main.postDelayed(this, 25) } }
+    private fun loadKeys(u: Uri) {
+        if (keyUri == u && (keyTimes != null || keyLoading)) return
+        keyUri = u; keyTimes = null; keyLoading = true
+        Thread {
+            var k: LongArray? = null
+            try {
+                if (FfRemux.ok) activity.contentResolver.openFileDescriptor(u, "r")?.use { pfd ->
+                    k = FfRemux.keyframes(pfd.fd)?.let { a -> LongArray(a.size) { a[it] / 1000L } }
+                }
+            } catch (_: Throwable) {}
+            if (keyUri == u) { keyTimes = k; keyLoading = false }
+            Log.i("MMP", "key frames: ${k?.size ?: -1}")
+        }.apply { priority = Thread.MIN_PRIORITY + 1 }.start()
+    }
+    @JavascriptInterface
+    fun keyShuttle(dir: Int, rate: Double) {
+        main.post {
+            if (dir == 0) {
+                if (ksDir == 0) return@post
+                ksDir = 0; main.removeCallbacks(ksTick)
+                player.setSeekParameters(SeekParameters.EXACT)
+                player.playWhenReady = true          // plays on at once from the picture on the screen
+                return@post
+            }
+            currentUri?.let { loadKeys(it) }
+            ksDir = if (dir > 0) 1 else -1; ksRate = rate.coerceIn(2.0, 30.0)
+            if (fastOn) { fastOn = false; main.removeCallbacks(fastTick) }
+            player.playWhenReady = false
+            ksIdeal = player.currentPosition.toDouble(); ksShown = player.currentPosition
+            ksLast = android.os.SystemClock.elapsedRealtime(); ksSeekAt = 0L; ksWaiting = false
+            main.removeCallbacks(ksTick); main.post(ksTick)
+        }
+    }
+    private fun ksStep() {
+        if (ksDir == 0) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        val dt = (now - ksLast).coerceIn(0L, 200L); ksLast = now
+        val dur = player.duration.let { if (it > 0) it.toDouble() else Double.MAX_VALUE }
+        ksIdeal = (ksIdeal + ksDir * ksRate * dt).coerceIn(0.0, dur - 100)
+        send("pos", JSONObject().put("t", ksIdeal / 1000.0).put("playing", false))
+        if (ksWaiting && now - ksSeekAt < 800) return
+        val keys = keyTimes
+        val target: Long
+        if (keys != null) {
+            // the last key frame at or before the moving position
+            var lo = 0; var hi = keys.size - 1; var at = -1
+            while (lo <= hi) { val m = (lo + hi) ushr 1; if (keys[m] <= ksIdeal) { at = m; lo = m + 1 } else hi = m - 1 }
+            if (at < 0) return
+            target = keys[at]
+            if (target == ksShown) return
+            if (ksDir > 0 && target < ksShown) return
+            // exact seek to a key frame = that one picture only is decoded
+            player.setSeekParameters(SeekParameters(200_000L, 200_000L))
+        } else {
+            // list not ready yet: nearest key frame, at most 5 a second
+            if (now - ksSeekAt < 200) return
+            target = ksIdeal.toLong()
+            player.setSeekParameters(if (ksDir > 0) SeekParameters(0L, 4_000_000L) else SeekParameters(4_000_000L, 0L))
+        }
+        ksWaiting = true; ksSeekAt = now; ksShown = target
+        player.seekTo(target)
+        player.setSeekParameters(SeekParameters.EXACT)
+    }
+
     // ▶▶ held: the video simply PLAYS fast without sound and without any jumps. The decoder shows as many
     // pictures as it can; at high speed fewer pictures per second appear, but the movement is continuous.
     private var ffOn = false

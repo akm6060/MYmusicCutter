@@ -378,12 +378,11 @@ try:
         say("hold fwd 2.6 s", h1, "->", h2, "-> released", h3)
         js(P + "('stepBack','pointerdown')"); time.sleep(2.4); b2 = js(V); js(P + "('stepBack','pointerup')"); time.sleep(0.5); b3 = js(V)
         say("hold back 2.4 s", b2, "-> released", b3)
-        js("document.getElementById('shMute').click();'ok'"); time.sleep(0.5)
+        js("localStorage.setItem('mmShRate','10');'ok'"); time.sleep(0.2)
         js(P + "('stepFwd','pointerdown')"); time.sleep(2.4); m2 = js(V); js(P + "('stepFwd','pointerup')"); time.sleep(0.6); m3 = js(V)
         say("muted hold fwd 2.4 s", b3, "->", m2, "-> released", m3)
         js(P + "('stepBack','pointerdown')"); time.sleep(1.0); m4 = js(V); time.sleep(1.4); m5 = js(V); js(P + "('stepBack','pointerup')"); time.sleep(0.6); m6 = js(V)
         say("muted hold back 2.4 s", m3, "->", m4, "->", m5, "-> released", m6, js("document.getElementById('shMute').textContent"))
-        js("document.getElementById('shMute').click();'ok'")
         js(P + "('stepFwd','pointerdown')"); time.sleep(0.2); shot("cx_buttons_pressed"); js(P + "('stepFwd','pointerup')")
     except Exception as e:
         say("step test error", e)

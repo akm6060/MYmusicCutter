@@ -1304,7 +1304,11 @@ input[type=text],input[type=number],textarea,[contenteditable="true"]{-webkit-us
 .zoom-bar{display:inline-flex;align-items:center;gap:3px;margin-left:auto;margin-right:6px}
 .zoom-bar button{width:28px;height:24px;border-radius:6px;border:1px solid var(--hk2,#3d4566);background:var(--hk1,#1c2040);color:#e6e3ff;font:700 14px/1 system-ui,sans-serif;padding:0}
 .zoom-bar button:disabled{opacity:.35}
-.sh-mute{width:34px;height:24px;margin-left:auto;border-radius:6px;border:1px solid var(--hk2,#3d4566);background:var(--hk1,#1c2040);font:14px/1 system-ui,sans-serif;padding:0;flex:none;touch-action:manipulation}
+.sh-box{position:fixed;z-index:9999;background:#1c2040;color:#eee;border:1px solid #ffd23a;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;font:600 12.5px system-ui,sans-serif;box-shadow:0 6px 20px #000a}
+.sh-box input[type=number]{width:52px;font:700 14px system-ui;padding:2px 4px;border-radius:5px;border:1px solid #888;background:#fff;color:#000}
+.sh-box button{align-self:flex-end;padding:4px 14px;border-radius:6px;border:0;background:#ffd23a;color:#1a1200;font-weight:700}
+html.light .sh-box{background:#fff;color:#111}
+.sh-mute{min-width:34px;height:24px;margin-left:auto;border-radius:6px;border:1px solid var(--hk2,#3d4566);background:var(--hk1,#1c2040);font:700 11.5px/1 system-ui,sans-serif;padding:0 4px;color:#e6e3ff;flex:none;touch-action:manipulation}
 .sh-mute[aria-pressed="true"]{background:#ffd23a;border-color:#fff;box-shadow:0 0 0 1px #ffd23a}
 .sh-mute+.zoom-bar{margin-left:8px}
 .zoom-bar b{min-width:34px;text-align:center;font:700 11px/1 system-ui,sans-serif;color:#ffc24d}
@@ -3193,7 +3197,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
       if(!stepHeld)return;holding=true;clearTimeout(tapResume);tapResume=0;tapTarget=null;
       pos=activeMedia.currentTime||0;last=performance.now();
       shuttle=!!(NATIVE&&npOwner===activeMedia&&NP&&typeof NP.shuttle==='function');
-      if(shuttle&&dir>0&&typeof NP.ffPlay==='function'){ffHeld=true;cxPlayNow();try{NP.ffPlay(8)}catch(e){ffHeld=false}if(ffHeld)return}   // ▶▶: plain fast play, no jumps
+      if(shuttle&&typeof NP.keyShuttle==='function'){ffHeld=true;try{NP.keyShuttle(dir,shRate())}catch(e){ffHeld=false}if(ffHeld)return}   // only key frames, at the set speed
       if(shuttle){var mu=shMute();if(!(mu&&dir<0))cxPlayNow();try{if(typeof NP.shuttle2==='function')NP.shuttle2(dir,mu);else NP.shuttle(dir)}catch(e){shuttle=false}if(shuttle)return}   // tape-style search in the player itself
       activeMedia.playbackRate=dir>0?2:1;   // at 3x or less the sound stays on
       cxPlayNow();runTimer=setTimeout(run,dir>0?300:350);
@@ -3204,7 +3208,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
       clearTimeout(holdTimer);holdTimer=setTimeout(startHold,350)});
     function stop(){
       if(!stepHeld)return;stepHeld=false;clearTimeout(holdTimer);clearTimeout(runTimer);var d=duration();if(!d)return;
-      if(holding&&ffHeld){holding=false;shuttle=false;ffHeld=false;try{NP.ffStop()}catch(e){}cxPlayNow();return}
+      if(holding&&ffHeld){holding=false;shuttle=false;ffHeld=false;try{NP.keyShuttle(0,0)}catch(e){}cxPlayNow();return}
       if(holding&&shuttle){holding=false;shuttle=false;try{NP.shuttle(0)}catch(e){}cxPlayNow();return}
       if(holding){
         holding=false;activeMedia.playbackRate=userRate();
@@ -3224,8 +3228,19 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   // 🔊 / 🔇 : sound while ◀◀ / ▶▶ are held. Off = picture only, smooth like full-screen fast play
   function shMute(){try{return localStorage.getItem('mmShMute')==='1'}catch(e){return false}}
   function shMuteShow(){var b=el('shMute');if(!b)return;var m=shMute();b.textContent=m?'🔇':'🔊';b.setAttribute('aria-pressed',m?'true':'false')}
-  shMuteShow();
-  el('shMute').addEventListener('click',function(){var m=!shMute();try{localStorage.setItem('mmShMute',m?'1':'0')}catch(e){}shMuteShow();note(m?'🔇 ◀◀ / ▶▶ hold: picture only (smooth)':'🔊 ◀◀ / ▶▶ hold: with fast sound')});
+  function shRate(){var v=10;try{v=+localStorage.getItem('mmShRate')||10}catch(e){}return Math.max(2,Math.min(30,v))}
+  function shShow(){var b=el('shMute');if(b){b.textContent='⏩'+shRate()+'×';b.setAttribute('aria-pressed','false')}}
+  shShow();
+  // short touch: small box to set the ◀◀ / ▶▶ hold speed (2x to 30x); it is kept
+  el('shMute').addEventListener('click',function(e){e.stopPropagation();var old=el('shBox');if(old){old.remove();return}
+    var bx=document.createElement('div');bx.id='shBox';bx.className='sh-box';
+    bx.innerHTML='<b>◀◀ / ▶▶ hold speed</b><label><input id="shRateIn" type="number" inputmode="numeric" min="2" max="30" step="1" value="'+shRate()+'">× <small>(2–30)</small></label><button type="button" id="shOk">OK</button>';
+    document.body.appendChild(bx);var r=el('shMute').getBoundingClientRect();bx.style.top=Math.round(r.bottom+6)+'px';bx.style.left=Math.max(6,Math.round(r.left-40))+'px';
+    function save(){var v=Math.round(+el('shRateIn').value||10);v=Math.max(2,Math.min(30,v));try{localStorage.setItem('mmShRate',String(v))}catch(_){}shShow();note('◀◀ / ▶▶ hold: '+v+'×')}
+    el('shRateIn').addEventListener('change',save);
+    el('shRateIn').addEventListener('keydown',function(k){if(k.key==='Enter'){save();bx.remove()}});
+    el('shOk').addEventListener('click',function(){save();bx.remove()});
+    setTimeout(function(){document.addEventListener('pointerdown',function out(ev){if(!bx.isConnected){document.removeEventListener('pointerdown',out,true);return}if(!bx.contains(ev.target)&&ev.target!==el('shMute')){save();bx.remove();document.removeEventListener('pointerdown',out,true)}},true)},0)});
   // every cutter button lights up while it is touched
   Array.prototype.forEach.call(document.querySelectorAll('.cx-row button'),function(b){var off=0;
     function on(){clearTimeout(off);b.classList.add('cx-on')}function done(){clearTimeout(off);off=setTimeout(function(){b.classList.remove('cx-on')},160)}

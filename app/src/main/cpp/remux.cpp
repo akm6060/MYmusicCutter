@@ -403,3 +403,47 @@ done:
     LOG("multi remux failed: %s", out.c_str());
     return env->NewStringUTF(out.c_str());
 }
+
+// Times (µs from the start) of the key frames (full pictures) of the video: from the file's own index when it has one
+// (MP4), else by reading the packets without decoding anything.
+extern "C" JNIEXPORT jlongArray JNICALL
+Java_com_mymusic_cutter_FfRemux_keyframes(JNIEnv* env, jclass, jint inFd) {
+    AVFormatContext* ic = nullptr; AVIOContext* iio = nullptr; AVPacket* pk = av_packet_alloc();
+    FdIo fi{inFd, -1}; std::vector<jlong> out; int vs = -1; bool ok = false;
+    {
+        off_t c = lseek(inFd, 0, SEEK_CUR); fi.size = lseek(inFd, 0, SEEK_END); lseek(inFd, c < 0 ? 0 : c, SEEK_SET);
+        iio = avio_alloc_context((uint8_t*)av_malloc(1 << 18), 1 << 18, 0, &fi, rd, nullptr, sk);
+        ic = avformat_alloc_context(); ic->pb = iio;
+        if (avformat_open_input(&ic, nullptr, nullptr, nullptr) < 0) goto done;
+        if (avformat_find_stream_info(ic, nullptr) < 0) goto done;
+        vs = av_find_best_stream(ic, AVMEDIA_TYPE_VIDEO, -1, -1, nullptr, 0);
+        if (vs < 0) goto done;
+        AVStream* st = ic->streams[vs];
+        int64_t st0 = st->start_time != AV_NOPTS_VALUE ? st->start_time : 0;
+        int n = avformat_index_get_entries_count(st);
+        double durS = ic->duration > 0 ? ic->duration / 1e6 : 0;
+        for (int i = 0; i < n; i++) { const AVIndexEntry* e = avformat_index_get_entry(st, i); if (e && (e->flags & AVINDEX_KEYFRAME))
+            out.push_back(av_rescale_q(e->timestamp - st0, st->time_base, AVRational{1, 1000000})); }
+        // an index with few key frames (MKV/WebM cues) is not the full list: read the packets instead
+        if (out.size() < 2 || (durS > 0 && out.size() < durS / 12)) {
+            out.clear();
+            for (unsigned i = 0; i < ic->nb_streams; i++) if ((int)i != vs) ic->streams[i]->discard = AVDISCARD_ALL;
+            while (av_read_frame(ic, pk) >= 0) {
+                if (pk->stream_index == vs && (pk->flags & AV_PKT_FLAG_KEY)) {
+                    int64_t t = pk->pts != AV_NOPTS_VALUE ? pk->pts : pk->dts;
+                    if (t != AV_NOPTS_VALUE) out.push_back(av_rescale_q(t - st0, st->time_base, AVRational{1, 1000000}));
+                }
+                av_packet_unref(pk);
+            }
+        }
+        std::sort(out.begin(), out.end());
+        out.erase(std::unique(out.begin(), out.end()), out.end());
+        ok = out.size() >= 2;
+    }
+done:
+    if (pk) av_packet_free(&pk);
+    if (ic) avformat_close_input(&ic);
+    if (iio) { av_freep(&iio->buffer); avio_context_free(&iio); }
+    if (!ok) return nullptr;
+    jlongArray a = env->NewLongArray((jsize)out.size()); env->SetLongArrayRegion(a, 0, (jsize)out.size(), out.data()); return a;
+}
