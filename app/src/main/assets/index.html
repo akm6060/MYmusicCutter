@@ -3181,7 +3181,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   function userRate(){var v=+el('videoSpeed').value;return v>0?v:1}
   [video,audioMedia].forEach(function(m){m.addEventListener('play',function(){if(m===activeMedia&&!stepHeld&&tapTarget!=null&&!tapResume){tapTarget=null}})});
   function holdStep(id,dir){
-    var b=el(id),holdTimer=0,runTimer=0,holding=false,pos=0,last=0,shuttle=false;
+    var b=el(id),holdTimer=0,runTimer=0,holding=false,pos=0,last=0,shuttle=false,ffHeld=false;
     function run(){
       var d=duration();if(!d||!holding)return;var now=performance.now(),dt=Math.min(0.5,(now-last)/1000);last=now;
       pos=Math.max(0,Math.min(d,pos+dir*10*dt));cxShow(pos,d);
@@ -3193,6 +3193,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
       if(!stepHeld)return;holding=true;clearTimeout(tapResume);tapResume=0;tapTarget=null;
       pos=activeMedia.currentTime||0;last=performance.now();
       shuttle=!!(NATIVE&&npOwner===activeMedia&&NP&&typeof NP.shuttle==='function');
+      if(shuttle&&dir>0&&typeof NP.ffPlay==='function'){ffHeld=true;cxPlayNow();try{NP.ffPlay(8)}catch(e){ffHeld=false}if(ffHeld)return}   // ▶▶: plain fast play, no jumps
       if(shuttle){var mu=shMute();if(!(mu&&dir<0))cxPlayNow();try{if(typeof NP.shuttle2==='function')NP.shuttle2(dir,mu);else NP.shuttle(dir)}catch(e){shuttle=false}if(shuttle)return}   // tape-style search in the player itself
       activeMedia.playbackRate=dir>0?2:1;   // at 3x or less the sound stays on
       cxPlayNow();runTimer=setTimeout(run,dir>0?300:350);
@@ -3203,6 +3204,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
       clearTimeout(holdTimer);holdTimer=setTimeout(startHold,350)});
     function stop(){
       if(!stepHeld)return;stepHeld=false;clearTimeout(holdTimer);clearTimeout(runTimer);var d=duration();if(!d)return;
+      if(holding&&ffHeld){holding=false;shuttle=false;ffHeld=false;try{NP.ffStop()}catch(e){}cxPlayNow();return}
       if(holding&&shuttle){holding=false;shuttle=false;try{NP.shuttle(0)}catch(e){}cxPlayNow();return}
       if(holding){
         holding=false;activeMedia.playbackRate=userRate();

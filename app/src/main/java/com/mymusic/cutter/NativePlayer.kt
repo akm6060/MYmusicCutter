@@ -632,6 +632,34 @@ class NativePlayer(
     @JavascriptInterface
     fun shuttle(dir: Int) { shuttle2(dir, false) }
     /** mute = picture only: smooth fast picture forward (3x + key-frame jumps), backward key frame by key frame. */
+    // ▶▶ held: the video simply PLAYS fast without sound and without any jumps. The decoder shows as many
+    // pictures as it can; at high speed fewer pictures per second appear, but the movement is continuous.
+    private var ffOn = false
+    @JavascriptInterface
+    fun ffPlay(rate: Double) {
+        main.post {
+            ffOn = true
+            if (fastOn) { fastOn = false; main.removeCallbacks(fastTick) }
+            if (!speedMuted) {
+                speedMuted = true
+                try { player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true).build() } catch (_: Exception) {}
+            }
+            player.setSeekParameters(SeekParameters.EXACT)
+            player.playbackParameters = PlaybackParameters(rate.toFloat().coerceIn(1f, 16f))
+            if (player.playbackState == Player.STATE_IDLE) player.prepare()
+            player.playWhenReady = true
+        }
+    }
+    @JavascriptInterface
+    fun ffStop() {
+        main.post {
+            if (!ffOn) return@post
+            ffOn = false
+            player.playbackParameters = PlaybackParameters(1f)
+            setSpeed(userSpeed)
+            player.playWhenReady = true
+        }
+    }
     @JavascriptInterface
     fun shuttle2(dir: Int, mute: Boolean) {
         main.post {
