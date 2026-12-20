@@ -2362,14 +2362,8 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
   function seekFromPlayheadPointer(e){
     var d=duration(),r=el('cutterStrip').getBoundingClientRect();
     if(!d||!r.width)return;
-    var now=performance.now(),fd=frameDur();
-    if(e.type==='pointerdown'||phLastX==null||playheadSeekTarget==null){phLastX=e.clientX;phLastAt=now;phAcc=0;playheadSeekTarget=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*d}
-    else{
-      var dx=e.clientX-phLastX,dt=Math.max(1,now-phLastAt);phLastX=e.clientX;phLastAt=now;
-      // slow finger (under ~0.12 px per ms): fine mode, 1 frame (sound: 0.01 s) per 4 px; fast finger: follows the finger
-      if(Math.abs(dx)/dt<0.12){phAcc+=dx;var st=Math.trunc(phAcc/4);if(st){phAcc-=st*4;playheadSeekTarget=Math.max(0,Math.min(d,(Math.round(playheadSeekTarget/fd)+st)*fd))}}
-      else{phAcc=0;playheadSeekTarget=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*d}
-    }
+    // the seeker follows the finger freely (fine steps: ◀| |▶ buttons and zooming in)
+    playheadSeekTarget=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*d;
     fineCur=playheadSeekTarget;
     el('cutterPlayhead').style.left=(playheadSeekTarget/d*100)+'%';scrubHold(playheadSeekTarget);fineSeekSoon(playheadSeekTarget);
     el('cutterPos').textContent=fmtFine(playheadSeekTarget)+' / '+fmt(d);
