@@ -2509,7 +2509,7 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
   function eqXPayload(){var d=eqX.loud?Math.max(0,Math.min(1,(0.7-xVol)/0.6)):0;return {loudB:+(9*d).toFixed(1),loudT:+(4*d).toFixed(1),mega:false,spk:eqX.spk&&xOut==='speaker',deess:eqX.deess,m2s:eqX.m2s,tpeak:eqX.tpeak}}
   function eqXActive(x){return x.mega||x.loudB>0||x.spk||x.deess||x.m2s}
   function eqSave(){clearTimeout(eqSaveTimer);eqSaveTimer=setTimeout(function(){ls(EQ_STORE,JSON.stringify({s:eqState,lim:eqLimiter,hr:eqHeadroom,x:eqX,auto:eqAutoLevel,before:eqBeforeAuto}))},250)}
-  function eqLoad(){try{var o=JSON.parse(ls(EQ_STORE)||'null');if(!o||typeof o!=='object')return;eqState=eqCopy(o.s);eqLimiter=o.lim!==false;eqHeadroom=o.hr!==false;eqXSet(o.x);eqAutoLevel=[0,1,2,3].indexOf(o.auto)>=0?o.auto:0;eqBeforeAuto=o.before?eqCopy(o.before):null}catch(e){}}
+  function eqLoad(){try{var o=JSON.parse(ls(EQ_STORE)||'null');if(!o||typeof o!=='object')return;eqState=eqCopy(o.s);eqLimiter=o.lim!==false;eqHeadroom=o.hr!==false;if(eqHeadroom)eqState.preamp=0;eqXSet(o.x);eqAutoLevel=[0,1,2,3].indexOf(o.auto)>=0?o.auto:0;eqBeforeAuto=o.before?eqCopy(o.before):null}catch(e){}}
   function afxV(){return typeof afx!=='undefined'&&afx?afx.vs:0}
   function afxB(){return typeof afx!=='undefined'&&afx?afx.bs:0}
   function eqApply(){var vg=(typeof vmOn!=='undefined'&&vmOn)?vmGain:0,xp=eqXPayload();
@@ -2617,7 +2617,7 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
   if(lv>0&&autoHasMedia()){eqBeforeAuto=eqCopy(eqState);eqAutoLevel=lv;eqRefreshUi();eqApply();autoRun(lv,'reset');return}
   eqAutoLevel=0;eqRefreshUi();eqApply();eqStatus('Reset to neutral: sound is untouched. Saved song sound data deleted.')});
   el('audioEqLimiter').addEventListener('click',function(){eqLimiter=!eqLimiter;eqRefreshUi();eqApply();eqStatus(eqLimiter?'Limiter on: loud peaks cannot distort.':'Limiter off.')});
-  el('audioEqHeadroom').addEventListener('click',function(){eqHeadroom=!eqHeadroom;eqRefreshUi();eqApply();eqStatus(eqHeadroom?'Auto headroom on: Preamp lowers itself by as much as your settings raise the peaks, so the limiter does not pump.':'Auto headroom off: Preamp is yours to set.')});
+  el('audioEqHeadroom').addEventListener('click',function(){eqHeadroom=!eqHeadroom;if(eqHeadroom)eqState.preamp=0;eqRefreshUi();eqApply();eqStatus(eqHeadroom?'Auto headroom on: Preamp lowers itself by as much as your settings raise the peaks, so the limiter does not pump.':'Auto headroom off: Preamp is yours to set.')});
   var X_HELP={loud:['Loudness on: at low phone volume, bass and treble are lifted so quiet listening still sounds full.','Loudness off.'],
     spk:['Speaker bass on: on the phone speaker, deep bass it cannot play is turned into overtones you can hear. Earphones are not affected.','Speaker bass off.'],
     deess:['De-ess on: harsh “s” and “sh” sounds are softened.','De-ess off.'],
@@ -2636,7 +2636,8 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
   setInterval(function(){
     if(!NATIVE)return;var open=eqIsOpen(),now=performance.now();if(!open&&now-lvSlow<500)return;lvSlow=now;
     var r;try{r=JSON.parse(NP.limiterMeter())}catch(e){return}autoSilWatch(isFinite(r.pk)?r.pk:-90);
-    if(eqHeadroom&&isFinite(r.hr)){var want=Math.max(-20,Math.min(0,r.hr));if(Math.abs(want-eqState.preamp)>0.75){eqState.preamp=Math.round(want);if(open)eqRefreshUi();eqApply()}}
+    // auto headroom now glides inside the sound engine (no 1 dB steps from here); only shown
+    if(eqHeadroom&&isFinite(r.hr)&&open){el('eqPreampOut').textContent='auto '+r.hr.toFixed(1)+' dB'}
     if(!open)return;
     var pk=isFinite(r.pk)?r.pk:-90,dt=Math.min(0.5,(now-(lvLast||now))/1000);lvLast=now;
     lvShow=pk>lvShow?pk:Math.max(pk,lvShow-24*dt);if(pk>=lvHold||now-lvHoldAt>1500){lvHold=pk;lvHoldAt=now}
