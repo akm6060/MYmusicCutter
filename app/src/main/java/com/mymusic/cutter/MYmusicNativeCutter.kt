@@ -2054,8 +2054,15 @@ class MYmusicNativeCutter(
         } else {
             File(legacyRoot(), date).list()?.forEach { seen(it) }
         }
+        // also the folders on disk and the ones made since the app was opened (Android's list can lag behind):
+        // every new save of parts gets its own new folder
+        try { File(Environment.getExternalStorageDirectory(), "${Environment.DIRECTORY_DOWNLOADS}/$rootName/$date").list()?.forEach { seen(it) } } catch (_: Exception) {}
+        synchronized(dirsMade) { dirsMade.forEach { if (it.startsWith("$date/")) seen(it.substring(date.length + 1)) } }
         jobDir = if (max == 0) "$date/$stem" else "$date/$stem ${max + 1}"
+        dirsMade.add(jobDir)
     }
+
+    private val dirsMade = java.util.Collections.synchronizedSet(HashSet<String>())
 
     /** A name given to the part being saved (e.g. from the first words sung), or null. */
     @Volatile private var outLabel: String? = null

@@ -2256,6 +2256,18 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
     else{audioMedia.removeAttribute('src');audioMedia.load();setSource(video,urls[index]);video.load();video.style.display='block';empty.style.display='none';stage.classList.remove('audio-mode');el('videoLayer').classList.remove('audio-only');}
     el('videoTitle').textContent=f.name||((audioMode?'Audio ':'Video ')+(index+1));el('videoPlay').textContent='▶';el('videoCurrent').textContent='00:00';el('videoDuration').textContent='00:00';el('videoSeek').value=0;resetCutter();el('videoSpeed').value=1;el('videoSpeedOut').textContent='1.00×';activeMedia.playbackRate=1;el('videoPrev').disabled=files.length<2;el('videoNext').disabled=files.length<2;applyPicture();applyVolume();attachAudio();if(autoplay&&!(typeof resumeHold!=='undefined'&&resumeHold&&(resumeHold=false,true))){var p=activeMedia.play();if(p&&p.catch)p.catch(function(){el('videoPlay').textContent='▶';});}showControls();
   }
+  // empty playlist = empty player: nothing loaded, nothing to resume
+  function clearPlayer(){
+    try{activeMedia.pause()}catch(e){}
+    [video,audioMedia].forEach(function(m){try{m.removeAttribute('src');m.load()}catch(e){}});
+    if(NATIVE){try{NP.stop()}catch(e){}}
+    files=[];urls=[];index=-1;
+    try{localStorage.removeItem('mmLastKey')}catch(e){}
+    try{resetCutter()}catch(e){}
+    el('videoTitle').textContent='No file';el('videoPlay').textContent='▶';el('videoCurrent').textContent='00:00';el('videoDuration').textContent='00:00';
+    try{el('cutterPos').textContent='00:00 / 00:00';el('cxPlay').textContent='▶'}catch(e){}
+    video.style.display='none';empty.style.display='grid';empty.innerHTML='<b>No file</b>Add files to the list to play or cut';
+  }
   function openFiles(list){
     if(!list||!list.length)return;urls.forEach(function(u){if(/^blob:/.test(u||''))try{URL.revokeObjectURL(u)}catch(e){}});
     files=Array.prototype.slice.call(list).filter(function(f){return f.__shared||(f.type&&(f.type.indexOf('video/')===0||f.type.indexOf('audio/')===0))||/\.(mp4|m4v|webm|mkv|3gp|mov|avi|ogv|mp3|m4a|m4b|aac|wav|flac|ogg|oga|opus|weba|aif|aiff|wma)$/i.test(f.name)});
@@ -3431,12 +3443,16 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();finish(true)}else if(e.key==='Escape')finish(false)});
   });
   // renaming in the list: lift the list so the keyboard never hides the name being typed
-  var kbPx=0;window.__mmKb=function(h){kbPx=+h||0;setTimeout(liftRen,30)};
+  var kbPx=0,fullH=window.innerHeight;window.__mmKb=function(h){kbPx=+h||0;if(!kbPx)fullH=window.innerHeight;setTimeout(liftRen,30)};
+  window.addEventListener('resize',function(){if(!kbPx&&!document.querySelector('#mlItems .ml-ren'))fullH=Math.max(window.innerHeight,100)});
   // renaming: the playlist alone fills the screen above the keyboard (everything else hidden)
   function liftRen(){var ml=el('mediaList');if(!ml)return;var inp=document.querySelector('#mlItems .ml-ren');
     ml.style.transform='';ml.style.position='';ml.style.zIndex='';
     if(!inp||document.activeElement!==inp){document.documentElement.classList.remove('ml-renaming');ml.style.height='';return}
-    var vh=window.innerHeight-kbPx;if(window.visualViewport)vh=Math.min(vh,window.visualViewport.height);
+    // the screen height without the keyboard is remembered, so the keyboard is never taken off twice
+    // (some phones already shrink the page when the keyboard opens)
+    var vh=window.visualViewport?window.visualViewport.height:window.innerHeight;
+    if(kbPx>0&&fullH>0)vh=Math.min(vh,fullH-kbPx);
     document.documentElement.classList.add('ml-renaming');ml.style.height=Math.max(120,Math.round(vh))+'px';
     var row=inp.closest('.ml-item');if(row){var box=el('mlItems'),rr=row.getBoundingClientRect(),br=box.getBoundingClientRect();
       if(rr.bottom>br.bottom-6||rr.top<br.top)box.scrollTop+=Math.round(rr.top-br.top-(br.height-rr.height)/2)}}
@@ -3529,6 +3545,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   });
   el('mlRemove').addEventListener('click',function(){
     var cur=list[current];list=list.filter(function(x){return !x.checked});current=cur?list.indexOf(cur):-1;saveList();renderList();note('Removed from the list (the files themselves are not deleted).');
+    if(!list.length)clearPlayer();
   });
   // files arriving from Android (Add, Open with, Share, a tapped list item)
   window.__mymusicOpenShared=function(arr){
@@ -3592,7 +3609,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   el('mlEmpty').addEventListener('click',function(){
     if(!list.length)return;
     if(Date.now()-emptyArm>3000){emptyArm=Date.now();el('mlEmpty').textContent='Sure?';setTimeout(function(){el('mlEmpty').textContent='Empty'},3000);return}
-    emptyArm=0;el('mlEmpty').textContent='Empty';list=[];current=-1;saveList();renderList();note('Playlist emptied (the files themselves are not deleted).');
+    emptyArm=0;el('mlEmpty').textContent='Empty';list=[];current=-1;saveList();renderList();clearPlayer();note('Playlist emptied (the files themselves are not deleted).');
   });
   loadList();renderList();
 
