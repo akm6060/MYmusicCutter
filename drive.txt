@@ -1,0 +1,41 @@
+sdk 34
+shot start
+pid 2577
+pages ['https://appassets.androidplatform.net/assets/index.html']
+title Audio Studio | now: song | list: 1
+playing song.mp3 0:15 -> 0:19 playing
+shot player
+browser perm True | Internal storage
+roots [{"name":"Internal storage","path":"\/storage\/emulated\/0","free":5970800640,"total":6228115456}]
+in folder Internal storage/Download | rows: cassette, clip, opustone, song, webmtone
+shot browser
+after add: list song, cassette, clip, opustone, song, webmtone
+playing cassette.aac cassette 0:04 -> 0:07 playing
+format opustone.opus listed True title opustone pos 0:04 -> 0:07 playing
+format webmtone.webm listed True title webmtone pos 0:04 -> 0:07 playing
+format clip.webm listed True title clip pos 0:04 -> 0:07 playing
+reader T|mid ok in s 6.6 splitAt 128982.383 songStart -1 secs 9
+reader T|start ok in s 10.9 splitAt -1 songStart 128994.809 secs 18
+A-B A-B ✓ | pos after 5 s in a 3 s loop: 1:02
+toggles ✦ Auto enhancer: OFF | Limiter: ON | Auto headroom: ON | Equal volume: OFF
+band 100 Hz +8 +8
+classic fx 80% 70% | {"vs":80,"bs":70}
+auto enhancer ok
+first 100 s read in s 32.8
+auto ✦ Auto enhancer: 1 · Studio | Auto enhancer 1 (studio effects) — first 100 s: music, mono, AAC · tape hiss cleaned · mono made stereo · studio: clarity 50, Mach3 40, ViVA 0, exciter 35. Next songs are checked and re-tuned only if they sound clearly different. Tap again for level 2.
+auto full ✦ Auto enhancer: 3 · + EQ & bass | Auto enhancer 3 (+ EQ & bass) — first 100 s: music, mono, AAC · tape hiss cleaned · mono made stereo · studio: clarity 50, Mach3 40, ViVA 0, exciter 35 · Atmos: voice 25, width 100, bass 40, compressor 10, 3D 10 (speaker) · EQ balanced, classic 3D 0, classic bass 15. Next songs are checked and re-tuned only if they sound clearly different. Tap again for OFF. | measured: 0
+equal volume Equal volume: ON | map: None
+playing with effects 1:50 -> 1:54 meter {"gr":8.685890229287452E-9,"hr":-1.293197751045227,"pk":-22.89154052734375}
+shot sound
+shot sound2
+repeat Repeat: one
+next -> clip playing
+retune on next song, s 34.9 New song (changed: deep bass down 22 dB, bass down 30 dB, presence up 3 dB, treble up 4 dB) — Auto enhancer 3 (+ EQ & bass) — first 100 s: music, mono, WEBM · mono made stereo · studio: clarity 50, Mach3 45, ViVA 0, exciter 20 · Atmos: voice 25, width 100, bass 45, compressor 10, 3D 10 (speaker) · EQ balanced, classic 3D 0, classic bass 15. Next songs are checked and re-tuned only if they sound clearly different.
+reset with enhancer on, s 28.3 Auto enhancer 3 (+ EQ & bass) — first 100 s: music, mono, WEBM · mono made stereo · studio: clarity 50, Mach3 45, ViVA 0
+themes sea:rgb(6, 18, 31) sep:rgb(243, 234, 219) ros:rgb(251, 238, 242) mid:rgb(11, 10, 24)
+shot theme_sepia
+background 0:09 -> 0:13 | notification: True
+media key play/pause playing -> paused
+equal volume map later: {"/storage/emulated/0/Download/clip.webm":3.1} | sound sent: 0,0,0,0,0,0,0,0,6,6,6,-6,0,0,6,3,2,1,1,-1
+shot end
+done
