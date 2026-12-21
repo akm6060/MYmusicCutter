@@ -1209,7 +1209,7 @@ input[type=text],input[type=number],textarea,[contenteditable="true"]{-webkit-us
 .ml-head button{min-height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--hk2,#3d4566);background:var(--hk1,#1c2040);color:#e6e3ff;font-weight:700;font-size:12px}
 .ml-head button:disabled{opacity:.4}
 .ml-items{overflow-y:auto;overscroll-behavior:contain;min-height:60px;flex:1 1 auto}
-html.ml-renaming #mediaList{position:fixed!important;left:0!important;right:0!important;top:0!important;z-index:9000!important;margin:0!important;border-radius:0!important;display:flex!important;flex-direction:column!important;max-height:none!important;background:var(--hkb,#0d0e1c)}
+html.ml-renaming #mediaList{position:fixed!important;left:0!important;right:0!important;top:0!important;height:auto!important;z-index:9000!important;margin:0!important;border-radius:0!important;display:flex!important;flex-direction:column!important;max-height:none!important;background:var(--hkb,#0d0e1c)}
 html.light.ml-renaming #mediaList{background:#eef2fb}
 html.ml-renaming #mediaList .ml-items{max-height:none!important;flex:1 1 auto!important}
 .ml-item{display:flex;align-items:center;gap:4px;padding:2px 6px;border-bottom:1px solid #1f2140;min-height:48px}
@@ -2264,6 +2264,8 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
     files=[];urls=[];index=-1;
     try{localStorage.removeItem('mmLastKey')}catch(e){}
     try{resetCutter()}catch(e){}
+    // thumbnails, sound graph and marks of the last file go too
+    try{frameJob++;el('cutterFrames').innerHTML='';el('zoomThumbs').innerHTML='';marks=[];drawMarks();setZoom(0)}catch(e){}
     el('videoTitle').textContent='No file';el('videoPlay').textContent='▶';el('videoCurrent').textContent='00:00';el('videoDuration').textContent='00:00';
     try{el('cutterPos').textContent='00:00 / 00:00';el('cxPlay').textContent='▶'}catch(e){}
     video.style.display='none';empty.style.display='grid';empty.innerHTML='<b>No file</b>Add files to the list to play or cut';
@@ -3443,19 +3445,20 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();finish(true)}else if(e.key==='Escape')finish(false)});
   });
   // renaming in the list: lift the list so the keyboard never hides the name being typed
-  var kbPx=0,fullH=window.innerHeight;window.__mmKb=function(h){kbPx=+h||0;if(!kbPx)fullH=window.innerHeight;setTimeout(liftRen,30)};
-  window.addEventListener('resize',function(){if(!kbPx&&!document.querySelector('#mlItems .ml-ren'))fullH=Math.max(window.innerHeight,100)});
+  var kbPx=0,fullH=window.innerHeight;window.__mmKb=function(h){kbPx=+h||0;if(!kbPx)fullH=Math.max(fullH,window.innerHeight);setTimeout(liftRen,30)};
+  // full page height = the largest seen in this orientation (keyboard closed)
+  var fullW=window.innerWidth;
+  window.addEventListener('resize',function(){if(Math.abs(window.innerWidth-fullW)>40){fullW=window.innerWidth;fullH=window.innerHeight}else fullH=Math.max(fullH,window.innerHeight)});
   // renaming: the playlist alone fills the screen above the keyboard (everything else hidden)
   function liftRen(){var ml=el('mediaList');if(!ml)return;var inp=document.querySelector('#mlItems .ml-ren');
     ml.style.transform='';ml.style.position='';ml.style.zIndex='';
-    if(!inp||document.activeElement!==inp){document.documentElement.classList.remove('ml-renaming');ml.style.height='';return}
+    if(!inp||document.activeElement!==inp){document.documentElement.classList.remove('ml-renaming');ml.style.height='';ml.style.bottom='';return}
     // the screen height without the keyboard is remembered, so the keyboard is never taken off twice
     // (some phones already shrink the page when the keyboard opens)
-    var vh=window.visualViewport?window.visualViewport.height:window.innerHeight;
-    // page already made smaller for the keyboard: use it as it is; otherwise take the keyboard off once
-    var shrunk=window.innerHeight<(screen.availHeight||screen.height||9999)*0.8;
-    if(!shrunk&&kbPx>0)vh=Math.min(vh,window.innerHeight-kbPx);
-    document.documentElement.classList.add('ml-renaming');ml.style.height=Math.max(120,Math.round(vh))+'px';
+    // the list is pinned from the top of the screen down to the keyboard: when the page itself has already
+    // been made smaller for the keyboard it simply reaches the bottom; otherwise it stops at the keyboard
+    var shrunk=window.innerHeight<fullH-100;
+    document.documentElement.classList.add('ml-renaming');ml.style.height='auto';ml.style.bottom=(shrunk?0:Math.round(kbPx))+'px';
     var row=inp.closest('.ml-item');if(row){var box=el('mlItems'),rr=row.getBoundingClientRect(),br=box.getBoundingClientRect();
       if(rr.bottom>br.bottom-6||rr.top<br.top)box.scrollTop+=Math.round(rr.top-br.top-(br.height-rr.height)/2)}}
   if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){setTimeout(liftRen,30)});
