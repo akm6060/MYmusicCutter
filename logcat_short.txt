@@ -1,0 +1,787 @@
+12-21 17:11:37.471  2592  2592 I MMP     : layout stage=21,73 1040x585 video=0x0 fill=false -> 21,73 1040x585 texture=false
+12-21 17:11:37.597  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:11:37.912  2592  2592 I MMP     : size from track 1280x720 rot=0
+12-21 17:11:37.933  2592  2592 I MMP     : layout stage=21,73 1040x585 video=1280x720 fill=false -> 21,73 1040x585 texture=false
+12-21 17:11:38.651  2592  2592 I MMP     : layout stage=21,73 1040x585 video=1280x720 fill=false -> 21,73 1040x585 texture=false
+12-21 17:12:29.653  2592  2592 I MMP     : layout stage=21,73 1040x585 video=0x0 fill=false -> 21,73 1040x585 texture=false
+12-21 17:12:33.857  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:12:33.857  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:12:33.857  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:12:33.857  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:12:33.857  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:12:33.857  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:12:33.857  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:12:33.857  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:12:33.857  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:12:33.857  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:12:33.857  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:12:33.857  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:12:33.857  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:12:33.857  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:12:33.857  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:12:33.857  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:12:33.857  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:12:33.857  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:12:33.857  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:12:33.857  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:12:33.857  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:12:33.864  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:12:33.900  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:12:33.900  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:12:33.900  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:12:33.900  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:12:33.900  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:12:33.900  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:12:33.900  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:12:33.900  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:12:33.900  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:12:33.900  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:12:33.900  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:12:33.900  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:12:33.900  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:12:33.900  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:12:33.900  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:12:33.900  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:12:33.900  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:12:33.900  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:12:33.900  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:12:33.900  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:12:33.900  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:12:33.901  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:12:33.904  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=true fromEffects=true retries=0
+12-21 17:12:33.904  2592  2592 I MMP     : recover ERROR_CODE_UNSPECIFIED: retry 1
+12-21 17:12:33.922  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:12:33.922  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:12:33.922  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:12:33.922  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:12:33.922  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:12:33.922  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:12:33.922  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:12:33.922  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:12:33.922  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:12:33.922  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:12:33.922  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:12:33.922  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:12:33.922  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:12:33.922  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:12:33.922  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:12:33.922  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:12:33.922  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:12:33.922  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:12:33.922  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:12:33.922  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:12:33.922  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:12:33.922  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:12:33.925  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=true fromEffects=true retries=1
+12-21 17:12:33.955  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:12:33.955  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:12:33.955  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:12:33.955  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:12:33.955  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:12:33.955  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:12:33.955  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:12:33.955  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:12:33.955  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:12:33.955  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:12:33.955  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:12:33.955  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:12:33.955  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:12:33.955  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:12:33.955  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:12:33.955  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:12:33.955  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:12:33.955  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:12:33.955  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:12:33.955  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:12:33.955  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:12:33.956  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:12:33.959  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=1
+12-21 17:12:33.962  2592  2592 I MMP     : recover ERROR_CODE_UNSPECIFIED: retry 2
+12-21 17:12:34.002  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:12:34.002  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:12:34.002  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:12:34.002  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:12:34.002  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:12:34.002  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:12:34.002  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:12:34.002  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:12:34.002  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:12:34.002  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:12:34.002  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:12:34.002  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:12:34.002  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:12:34.002  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:12:34.002  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:12:34.002  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:12:34.002  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:12:34.002  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:12:34.002  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:12:34.002  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:12:34.002  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:12:34.003  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:12:34.006  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=2
+12-21 17:12:34.006  2592  2592 I MMP     : recover ERROR_CODE_UNSPECIFIED: retry 3
+12-21 17:12:34.041  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:12:34.041  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:12:34.041  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:12:34.041  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:12:34.041  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:12:34.041  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:12:34.041  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:12:34.041  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:12:34.041  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:12:34.041  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:12:34.041  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:12:34.041  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:12:34.041  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:12:34.041  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:12:34.041  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:12:34.041  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:12:34.041  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:12:34.041  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:12:34.041  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:12:34.041  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:12:34.041  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:12:34.042  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:12:34.044  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=3
+12-21 17:12:42.042  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:12:42.042  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:12:42.042  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:12:42.042  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:12:42.042  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:12:42.042  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:12:42.042  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:12:42.042  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:12:42.042  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:12:42.042  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:12:42.042  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:12:42.042  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:12:42.042  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:12:42.042  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:12:42.042  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:12:42.042  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:12:42.042  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:12:42.042  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:12:42.042  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:12:42.042  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:12:42.042  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:12:42.048  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:12:42.050  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=0
+12-21 17:12:42.050  2592  2592 I MMP     : recover ERROR_CODE_UNSPECIFIED: retry 1
+12-21 17:12:42.091  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:12:42.091  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:12:42.091  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:12:42.091  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:12:42.091  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:12:42.091  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:12:42.091  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:12:42.091  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:12:42.091  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:12:42.091  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:12:42.091  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:12:42.091  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:12:42.091  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:12:42.091  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:12:42.091  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:12:42.091  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:12:42.091  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:12:42.091  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:12:42.091  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:12:42.091  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:12:42.091  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:12:42.093  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:12:42.097  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=1
+12-21 17:12:42.097  2592  2592 I MMP     : recover ERROR_CODE_UNSPECIFIED: retry 2
+12-21 17:12:42.122  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:12:42.122  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:12:42.122  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:12:42.122  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:12:42.122  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:12:42.122  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:12:42.122  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:12:42.122  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:12:42.122  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:12:42.122  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:12:42.122  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:12:42.122  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:12:42.122  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:12:42.122  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:12:42.122  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:12:42.122  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:12:42.122  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:12:42.122  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:12:42.122  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:12:42.122  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:12:42.122  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:12:42.122  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:12:42.125  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=2
+12-21 17:12:42.125  2592  2592 I MMP     : recover ERROR_CODE_UNSPECIFIED: retry 3
+12-21 17:12:42.143  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:12:42.143  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:12:42.143  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:12:42.143  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:12:42.143  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:12:42.143  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:12:42.143  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:12:42.143  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:12:42.143  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:12:42.143  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:12:42.143  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:12:42.143  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:12:42.143  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:12:42.143  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:12:42.143  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:12:42.143  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:12:42.143  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:12:42.143  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:12:42.143  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:12:42.143  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:12:42.143  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:12:42.143  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:12:42.146  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=3
+12-21 17:12:50.151  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:12:50.151  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:12:50.151  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:12:50.151  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:12:50.151  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:12:50.151  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:12:50.151  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:12:50.151  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:12:50.151  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:12:50.151  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:12:50.151  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:12:50.151  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:12:50.151  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:12:50.151  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:12:50.151  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:12:50.151  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:12:50.151  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:12:50.151  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:12:50.151  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:12:50.151  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:12:50.151  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:12:50.163  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:12:50.165  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=0
+12-21 17:12:50.165  2592  2592 I MMP     : recover ERROR_CODE_UNSPECIFIED: retry 1
+12-21 17:12:50.182  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:12:50.182  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:12:50.182  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:12:50.182  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:12:50.182  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:12:50.182  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:12:50.182  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:12:50.182  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:12:50.182  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:12:50.182  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:12:50.182  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:12:50.182  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:12:50.182  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:12:50.182  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:12:50.182  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:12:50.182  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:12:50.182  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:12:50.182  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:12:50.182  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:12:50.182  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:12:50.182  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:12:50.183  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:12:50.185  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=1
+12-21 17:12:50.185  2592  2592 I MMP     : recover ERROR_CODE_UNSPECIFIED: retry 2
+12-21 17:12:50.203  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:12:50.203  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:12:50.203  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:12:50.203  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:12:50.203  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:12:50.203  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:12:50.203  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:12:50.203  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:12:50.203  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:12:50.203  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:12:50.203  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:12:50.203  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:12:50.203  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:12:50.203  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:12:50.203  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:12:50.203  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:12:50.203  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:12:50.203  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:12:50.203  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:12:50.203  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:12:50.203  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:12:50.204  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:12:50.206  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=2
+12-21 17:12:50.206  2592  2592 I MMP     : recover ERROR_CODE_UNSPECIFIED: retry 3
+12-21 17:12:50.224  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:12:50.224  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:12:50.224  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:12:50.224  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:12:50.224  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:12:50.224  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:12:50.224  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:12:50.224  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:12:50.224  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:12:50.224  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:12:50.224  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:12:50.224  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:12:50.224  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:12:50.224  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:12:50.224  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:12:50.224  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:12:50.224  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:12:50.224  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:12:50.224  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:12:50.224  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:12:50.224  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:12:50.225  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:12:50.226  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=3
+12-21 17:14:08.885  2592  2592 I MMP     : layout stage=21,73 1040x585 video=0x0 fill=false -> 21,73 1040x585 texture=false
+12-21 17:14:09.256  2592  2592 I MMP     : layout stage=21,73 1040x585 video=0x0 fill=false -> 21,73 1040x585 texture=false
+12-21 17:14:18.955  2592  2592 I MMP     : layout stage=21,73 1040x585 video=0x0 fill=false -> 21,73 1040x585 texture=false
+12-21 17:14:19.455  2592  2592 I MMP     : layout stage=21,73 1040x585 video=0x0 fill=false -> 21,73 1040x585 texture=false
+12-21 17:14:23.926   528   550 E BLASTSyncEngine: WM sent Transaction to organized, but never received commit callback. Application ANR likely to follow.
+12-21 17:14:27.673  2592  2592 I MMP     : layout stage=21,73 1040x585 video=0x0 fill=false -> 21,73 1040x585 texture=false
+12-21 17:14:28.116  2592  4450 I MMP     : mp3 exact table: 2202 points in 443 ms
+12-21 17:14:28.134  2592  2592 I MMP     : layout stage=21,73 1040x585 video=0x0 fill=false -> 21,73 1040x585 texture=false
+12-21 17:14:32.486   528   550 E BLASTSyncEngine: WM sent Transaction to organized, but never received commit callback. Application ANR likely to follow.
+12-21 17:14:49.867  4472  4472 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-21 17:14:49.873  4472  4472 I AndroidRuntime: Using default boot image
+12-21 17:14:49.874  4472  4472 I AndroidRuntime: Leaving lock profiling enabled
+12-21 17:14:50.043  4472  4472 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-21 17:15:12.557  4472  4472 D AndroidRuntime: Shutting down VM
+12-21 17:15:29.084  2592  2592 I MMP     : layout stage=21,73 1040x585 video=0x0 fill=false -> 21,73 1040x585 texture=false
+12-21 17:15:30.470  2592  2592 I MMP     : layout stage=21,73 1040x585 video=0x0 fill=false -> 21,73 1040x585 texture=false
+12-21 17:15:30.927  2592  2592 I MMP     : layout stage=21,73 1040x585 video=0x0 fill=false -> 21,73 1040x585 texture=false
+12-21 17:15:39.303  2592  2592 I MMP     : surfaceChanged 1040x585 playing=false
+12-21 17:15:39.349  2592  2592 I MMP     : layout stage=21,73 1040x585 video=0x0 fill=false -> 21,73 1040x585 texture=false
+12-21 17:15:39.353  2592  2592 I MMP     : layout stage=21,73 1040x472 video=0x0 fill=false -> 21,73 1040x472 texture=false
+12-21 17:15:39.357  2592  2592 I MMP     : surfaceChanged 1040x473 playing=false
+12-21 17:15:39.394  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:15:39.394  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:15:39.394  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:15:39.394  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:15:39.394  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:15:39.394  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:15:39.394  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:15:39.394  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:15:39.394  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:15:39.394  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:15:39.394  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:15:39.394  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:15:39.394  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:15:39.394  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:15:39.394  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:15:39.394  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:15:39.394  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:15:39.394  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:15:39.394  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:15:39.394  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:15:39.394  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:15:39.516  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:15:39.523  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=0
+12-21 17:15:39.523  2592  2592 I MMP     : recover ERROR_CODE_UNSPECIFIED: retry 1
+12-21 17:15:39.598  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:15:39.598  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:15:39.598  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:15:39.598  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:15:39.598  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:15:39.598  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:15:39.598  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:15:39.598  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:15:39.598  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:15:39.598  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:15:39.598  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:15:39.598  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:15:39.598  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:15:39.598  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:15:39.598  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:15:39.598  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:15:39.598  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:15:39.598  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:15:39.598  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:15:39.598  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:15:39.598  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:15:39.604  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:15:39.610  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=1
+12-21 17:15:39.610  2592  2592 I MMP     : recover ERROR_CODE_UNSPECIFIED: retry 2
+12-21 17:15:39.643  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:15:39.643  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:15:39.643  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:15:39.643  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:15:39.643  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:15:39.643  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:15:39.643  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:15:39.643  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:15:39.643  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:15:39.643  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:15:39.643  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:15:39.643  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:15:39.643  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:15:39.643  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:15:39.643  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:15:39.643  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:15:39.643  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:15:39.643  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:15:39.643  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:15:39.643  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:15:39.643  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:15:39.644  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:15:39.647  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=2
+12-21 17:15:39.650  2592  2592 I MMP     : recover ERROR_CODE_UNSPECIFIED: retry 3
+12-21 17:15:39.674  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:15:39.674  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:15:39.674  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:15:39.674  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:15:39.674  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:15:39.674  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:15:39.674  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:15:39.674  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:15:39.674  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:15:39.674  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:15:39.674  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:15:39.674  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:15:39.674  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:15:39.674  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:15:39.674  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:15:39.674  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:15:39.674  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:15:39.674  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:15:39.674  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:15:39.674  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:15:39.674  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:15:39.675  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:15:39.677  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=3
+12-21 17:15:47.672  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:15:47.672  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:15:47.672  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:15:47.672  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:15:47.672  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:15:47.672  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:15:47.672  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:15:47.672  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:15:47.672  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:15:47.672  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:15:47.672  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:15:47.672  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:15:47.672  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:15:47.672  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:15:47.672  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:15:47.672  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:15:47.672  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:15:47.672  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:15:47.672  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:15:47.672  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:15:47.672  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:15:47.681  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:15:47.684  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=0
+12-21 17:15:47.684  2592  2592 I MMP     : recover ERROR_CODE_UNSPECIFIED: retry 1
+12-21 17:15:47.704  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:15:47.704  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:15:47.704  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:15:47.704  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:15:47.704  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:15:47.704  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:15:47.704  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:15:47.704  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:15:47.704  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:15:47.704  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:15:47.704  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:15:47.704  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:15:47.704  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:15:47.704  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:15:47.704  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:15:47.704  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:15:47.704  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:15:47.704  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:15:47.704  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:15:47.704  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:15:47.704  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:15:47.705  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:15:47.708  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=1
+12-21 17:15:47.708  2592  2592 I MMP     : recover ERROR_CODE_UNSPECIFIED: retry 2
+12-21 17:15:47.740  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:15:47.740  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:15:47.740  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:15:47.740  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:15:47.740  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:15:47.740  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:15:47.740  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:15:47.740  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:15:47.740  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:15:47.740  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:15:47.740  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:15:47.740  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:15:47.740  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:15:47.740  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:15:47.740  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:15:47.740  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:15:47.740  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:15:47.740  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:15:47.740  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:15:47.740  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:15:47.740  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:15:47.743  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:15:47.746  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=2
+12-21 17:15:47.746  2592  2592 I MMP     : recover ERROR_CODE_UNSPECIFIED: retry 3
+12-21 17:15:47.777  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:15:47.777  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:15:47.777  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:15:47.777  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:15:47.777  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:15:47.777  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:15:47.777  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:15:47.777  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:15:47.777  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:15:47.777  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:15:47.777  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:15:47.777  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:15:47.777  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:15:47.777  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:15:47.777  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:15:47.777  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:15:47.777  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:15:47.777  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:15:47.777  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:15:47.777  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:15:47.777  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:15:47.778  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:15:47.781  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=3
+12-21 17:15:51.009  4574  4574 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-21 17:15:51.013  4574  4574 I AndroidRuntime: Using default boot image
+12-21 17:15:51.013  4574  4574 I AndroidRuntime: Leaving lock profiling enabled
+12-21 17:15:51.094  4574  4574 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-21 17:15:52.177  4574  4574 D AndroidRuntime: Shutting down VM
+12-21 17:15:53.355  4602  4602 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-21 17:15:53.359  4602  4602 I AndroidRuntime: Using default boot image
+12-21 17:15:53.359  4602  4602 I AndroidRuntime: Leaving lock profiling enabled
+12-21 17:15:53.431  4602  4602 D AndroidRuntime: Calling main entry com.android.commands.locksettings.LockSettingsCmd
+12-21 17:15:53.446  4602  4602 D AndroidRuntime: Shutting down VM
+12-21 17:15:56.032  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:15:56.032  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:15:56.032  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:15:56.032  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:15:56.032  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:15:56.032  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:15:56.032  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:15:56.032  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:15:56.032  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:15:56.032  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:15:56.032  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:15:56.032  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:15:56.032  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:15:56.032  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:15:56.032  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:15:56.032  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:15:56.032  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:15:56.032  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:15:56.032  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:15:56.032  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:15:56.032  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:15:56.043  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:15:56.045  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=0
+12-21 17:15:56.045  2592  2592 I MMP     : recover ERROR_CODE_UNSPECIFIED: retry 1
+12-21 17:15:56.057  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:15:56.057  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:15:56.057  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:15:56.057  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:15:56.057  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:15:56.057  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:15:56.057  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:15:56.057  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:15:56.057  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:15:56.057  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:15:56.057  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:15:56.057  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:15:56.057  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:15:56.057  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:15:56.057  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:15:56.057  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:15:56.057  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:15:56.057  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:15:56.057  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:15:56.057  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:15:56.057  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:15:56.058  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:15:56.060  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=1
+12-21 17:15:56.060  2592  2592 I MMP     : recover ERROR_CODE_UNSPECIFIED: retry 2
+12-21 17:15:56.071  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:15:56.071  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:15:56.071  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:15:56.071  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:15:56.071  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:15:56.071  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:15:56.071  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:15:56.071  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:15:56.071  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:15:56.071  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:15:56.071  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:15:56.071  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:15:56.071  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:15:56.071  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:15:56.071  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:15:56.071  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:15:56.071  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:15:56.071  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:15:56.071  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:15:56.071  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:15:56.071  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:15:56.073  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:15:56.075  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=2
+12-21 17:15:56.075  2592  2592 I MMP     : recover ERROR_CODE_UNSPECIFIED: retry 3
+12-21 17:15:56.086  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:15:56.086  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:15:56.086  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:15:56.086  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:15:56.086  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:15:56.086  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:15:56.086  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:15:56.086  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:15:56.086  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:15:56.086  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:15:56.086  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:15:56.086  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:15:56.086  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:15:56.086  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:15:56.086  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:15:56.086  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:15:56.086  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:15:56.086  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:15:56.086  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:15:56.086  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:15:56.086  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:15:56.086  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:15:56.089  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=3
+12-21 17:15:59.423  4649  4649 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-21 17:15:59.427  4649  4649 I AndroidRuntime: Using default boot image
+12-21 17:15:59.427  4649  4649 I AndroidRuntime: Leaving lock profiling enabled
+12-21 17:15:59.496  4649  4649 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-21 17:16:01.035  4649  4649 D AndroidRuntime: Shutting down VM
+12-21 17:16:02.845  2592  2592 I MMP     : surfaceChanged 1040x473 playing=false
+12-21 17:16:04.094  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:16:04.094  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:16:04.094  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:16:04.094  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:16:04.094  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:16:04.094  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:16:04.094  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:16:04.094  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:16:04.094  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:16:04.094  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:16:04.094  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:16:04.094  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:16:04.094  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:16:04.094  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:16:04.094  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:16:04.094  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:16:04.094  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:16:04.094  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:16:04.094  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:16:04.094  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:16:04.094  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:16:04.098  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:16:04.100  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=0
+12-21 17:16:04.100  2592  2592 I MMP     : recover ERROR_CODE_UNSPECIFIED: retry 1
+12-21 17:16:04.110  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:16:04.110  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:16:04.110  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:16:04.110  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:16:04.110  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:16:04.110  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:16:04.110  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:16:04.110  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:16:04.110  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:16:04.110  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:16:04.110  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:16:04.110  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:16:04.110  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:16:04.110  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:16:04.110  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:16:04.110  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:16:04.110  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:16:04.110  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:16:04.110  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:16:04.110  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:16:04.110  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:16:04.115  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:16:04.116  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=1
+12-21 17:16:04.116  2592  2592 I MMP     : recover ERROR_CODE_UNSPECIFIED: retry 2
+12-21 17:16:04.127  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:16:04.127  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:16:04.127  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:16:04.127  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:16:04.127  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:16:04.127  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:16:04.127  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:16:04.127  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:16:04.127  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:16:04.127  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:16:04.127  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:16:04.127  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:16:04.127  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:16:04.127  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:16:04.127  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:16:04.127  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:16:04.127  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:16:04.127  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:16:04.127  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:16:04.127  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:16:04.127  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:16:04.128  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:16:04.130  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=2
+12-21 17:16:04.130  2592  2592 I MMP     : recover ERROR_CODE_UNSPECIFIED: retry 3
+12-21 17:16:04.142  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:16:04.142  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:16:04.142  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:16:04.142  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:16:04.142  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:16:04.142  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:16:04.142  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:16:04.142  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:16:04.142  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:16:04.142  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:16:04.142  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:16:04.142  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:16:04.142  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:16:04.142  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:16:04.142  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:16:04.142  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:16:04.142  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:16:04.142  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:16:04.142  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:16:04.142  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:16:04.142  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:16:04.143  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:16:04.145  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=3
+12-21 17:16:06.881  4699  4699 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-21 17:16:06.884  4699  4699 I AndroidRuntime: Using default boot image
+12-21 17:16:06.884  4699  4699 I AndroidRuntime: Leaving lock profiling enabled
+12-21 17:16:06.955  4699  4699 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-21 17:16:08.036  4699  4699 D AndroidRuntime: Shutting down VM
+12-21 17:16:08.927  2592  2703 E ExoPlayerImplInternal: Playback error
+12-21 17:16:08.927  2592  2703 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Unexpected runtime error
+12-21 17:16:08.927  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:721)
+12-21 17:16:08.927  2592  2703 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-21 17:16:08.927  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:16:08.927  2592  2703 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
+12-21 17:16:08.927  2592  2703 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-21 17:16:08.927  2592  2703 E ExoPlayerImplInternal:   Caused by: java.util.NoSuchElementException
+12-21 17:16:08.927  2592  2703 E ExoPlayerImplInternal:       at java.util.AbstractQueue.remove(AbstractQueue.java:117)
+12-21 17:16:08.927  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.removeAllSurfaceTextureFrames(ExternalTextureManager.java:381)
+12-21 17:16:08.927  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.lambda$releaseAllRegisteredFrames$7(ExternalTextureManager.java:312)
+12-21 17:16:08.927  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager.$r8$lambda$NKn-Hmvd5q1hAHdKduikCFMXieU(ExternalTextureManager.java:0)
+12-21 17:16:08.927  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.ExternalTextureManager$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:0)
+12-21 17:16:08.927  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.lambda$wrapTaskAndSubmitToExecutorService$3(VideoFrameProcessingTaskExecutor.java:290)
+12-21 17:16:08.927  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor.$r8$lambda$RU0guXCvVeRBQaKDoXlF2As7MpE(VideoFrameProcessingTaskExecutor.java:0)
+12-21 17:16:08.927  2592  2703 E ExoPlayerImplInternal:       at androidx.media3.effect.VideoFrameProcessingTaskExecutor$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-21 17:16:08.927  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:16:08.927  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-21 17:16:08.927  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:16:08.927  2592  2703 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:16:08.927  2592  2703 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
+12-21 17:16:08.930  2592  2592 I MMP     : videoSize 0x0 rot=0 par=1.0
+12-21 17:16:08.937  2592  2592 I MMP     : player error ERROR_CODE_UNSPECIFIED effects=false fromEffects=true retries=3
+12-21 17:16:12.971  4733  4733 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-21 17:16:12.974  4733  4733 I AndroidRuntime: Using default boot image
+12-21 17:16:12.974  4733  4733 I AndroidRuntime: Leaving lock profiling enabled
+12-21 17:16:13.045  4733  4733 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-21 17:16:14.120  4733  4733 D AndroidRuntime: Shutting down VM
+12-21 17:16:15.620  2592  2592 I ExoPlayerImpl: Release 5a63fd [AndroidXMedia3/1.5.0] [emu64x, Android SDK built for x86_64, unknown, 34] [media3.common, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor, media3.decoder.ffmpeg, media3.effect]

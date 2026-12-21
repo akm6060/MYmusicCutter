@@ -1,0 +1,310 @@
+pid 2592
+pages ['https://appassets.androidplatform.net/assets/index.html']
+start page: {'cls': 'video-layer open', 'title': 't.mp4', 'fill': '▢ Fit', 'pos': '00:08 / 00:40', 'w': 412, 'h': 818}
+start dumpsys took 0.2
+shot 1_portrait
+ops hasAll True
+ops rename {"ok":true,"path":"/storage/emulated/0/Music/fm renamed.mp3","name":"fm renamed.mp3"} fm renamed.mp3 
+ops trash {"ok":true,"done":["/storage/emulated/0/Music/fm renamed.mp3"],"failed":[]} 
+ops bin {"ok":true,"items":[{"id":"mxxiqz670","name":"fm renamed.mp3","orig":"/storage/emulated/0/Music/fm renamed.mp3","time":1797872302751,"size":3768915,"dir":false,"bin":"/storage/emulated/0/.AKMediaBin/mxxiqz670__fm renamed.mp3"}]}
+ops restore {"ok":true,"count":1,"failed":[]} fm renamed.mp3 
+ops copy {"ok":true,"count":1,"failed":[]} True
+click Full ok
+full page: {'cls': 'video-layer open native-fullscreen gesture-landscape', 'title': 't.mp4', 'fill': '▢ Fit', 'pos': '00:30 / 00:40', 'w': 915, 'h': 412}
+full dumpsys took 0.1
+shot 2_full_fit
+click Fill ok
+fill page: {'cls': 'video-layer open native-fullscreen gesture-landscape', 'title': 't.mp4', 'fill': '▣ Fill', 'pos': '00:36 / 00:40', 'w': 915, 'h': 412}
+fill dumpsys took 0.1
+shot 3_full_fill
+swipe right edge
+screen 1080 2400
+volume will get volume
+[V] Connecting to AudioService
+[V] volume is 15 in range [0..15]
+click Fill again (Fit) ok
+fit2 page: {'cls': 'video-layer open native-fullscreen gesture-landscape', 'title': 't.mp4', 'fill': '▢ Fit', 'pos': '00:40 / 00:40', 'w': 915, 'h': 412}
+fit2 dumpsys took 0.0
+shot 4_full_fit_again
+click Full (exit) ok
+exit page: {'cls': 'video-layer open', 'title': 't.mp4', 'fill': '▢ Fit', 'pos': '00:40 / 00:40', 'w': 412, 'h': 818}
+exit dumpsys took 0.0
+shot 5_portrait_again
+play ok
+playing page: {'cls': 'video-layer open', 'title': 't.mp4', 'fill': '▢ Fit', 'pos': '00:40.00 / 00:40', 'w': 412, 'h': 818}
+playing dumpsys took 0.0
+shot 6_playing
+Full while playing ok
+full-playing page: {'cls': 'video-layer open native-fullscreen gesture-landscape', 'title': 't.mp4', 'fill': '▢ Fit', 'pos': '00:39.99 / 00:40', 'w': 915, 'h': 412}
+full-playing dumpsys took 0.0
+shot 7_full_playing
+Fill while playing ok
+fill-playing page: {'cls': 'video-layer open native-fullscreen gesture-landscape', 'title': 't.mp4', 'fill': '▣ Fill', 'pos': '00:39.99 / 00:40', 'w': 915, 'h': 412}
+fill-playing dumpsys took 0.0
+shot 8_fill_playing
+exit while playing ok
+exit-playing page: {'cls': 'video-layer open', 'title': 't.mp4', 'fill': '▣ Fill', 'pos': '00:39.99 / 00:40', 'w': 412, 'h': 818}
+exit-playing dumpsys took 0.1
+shot 9_exit_playing
+cycle 0 ok
+cycle0-in page: {'cls': 'video-layer open native-fullscreen gesture-landscape', 'title': 't.mp4', 'fill': '▣ Fill', 'pos': '00:39.99 / 00:40', 'w': 915, 'h': 412}
+cycle0-in dumpsys took 0.0
+fill toggle ok
+cycle0-fill page: {'cls': 'video-layer open native-fullscreen gesture-landscape', 'title': 't.mp4', 'fill': '▢ Fit', 'pos': '00:39.99 / 00:40', 'w': 915, 'h': 412}
+cycle0-fill dumpsys took 0.0
+shot c0_fill
+exit ok
+cycle0-out page: {'cls': 'video-layer open', 'title': 't.mp4', 'fill': '▢ Fit', 'pos': '00:39.99 / 00:40', 'w': 412, 'h': 818}
+cycle0-out dumpsys took 0.0
+cycle 1 ok
+cycle1-in page: {'cls': 'video-layer open native-fullscreen gesture-landscape', 'title': 't.mp4', 'fill': '▢ Fit', 'pos': '00:39.99 / 00:40', 'w': 915, 'h': 412}
+cycle1-in dumpsys took 0.0
+fill toggle ok
+cycle1-fill page: {'cls': 'video-layer open native-fullscreen gesture-landscape', 'title': 't.mp4', 'fill': '▣ Fill', 'pos': '00:39.99 / 00:40', 'w': 915, 'h': 412}
+cycle1-fill dumpsys took 0.0
+shot c1_fill
+exit ok
+cycle1-out page: {'cls': 'video-layer open', 'title': 't.mp4', 'fill': '▣ Fill', 'pos': '00:39.99 / 00:40', 'w': 412, 'h': 818}
+cycle1-out dumpsys took 0.0
+cycle 2 ok
+cycle2-in page: {'cls': 'video-layer open native-fullscreen gesture-landscape', 'title': 't.mp4', 'fill': '▣ Fill', 'pos': '00:39.99 / 00:40', 'w': 915, 'h': 412}
+cycle2-in dumpsys took 0.0
+fill toggle ok
+cycle2-fill page: {'cls': 'video-layer open native-fullscreen gesture-landscape', 'title': 't.mp4', 'fill': '▢ Fit', 'pos': '00:39.99 / 00:40', 'w': 915, 'h': 412}
+cycle2-fill dumpsys took 0.0
+shot c2_fill
+exit ok
+cycle2-out page: {'cls': 'video-layer open', 'title': 't.mp4', 'fill': '▢ Fit', 'pos': '00:39.99 / 00:40', 'w': 412, 'h': 818}
+cycle2-out dumpsys took 0.0
+cycle 3 ok
+cycle3-in page: {'cls': 'video-layer open native-fullscreen gesture-landscape', 'title': 't.mp4', 'fill': '▢ Fit', 'pos': '00:39.99 / 00:40', 'w': 915, 'h': 412}
+cycle3-in dumpsys took 0.0
+fill toggle ok
+cycle3-fill page: {'cls': 'video-layer open native-fullscreen gesture-landscape', 'title': 't.mp4', 'fill': '▣ Fill', 'pos': '00:39.99 / 00:40', 'w': 915, 'h': 412}
+cycle3-fill dumpsys took 0.0
+shot c3_fill
+exit ok
+cycle3-out page: {'cls': 'video-layer open', 'title': 't.mp4', 'fill': '▣ Fill', 'pos': '00:39.99 / 00:40', 'w': 412, 'h': 818}
+cycle3-out dumpsys took 0.0
+tap on screen
+end page: {'cls': 'video-layer open', 'title': 't.mp4', 'fill': '▣ Fill', 'pos': '00:40.00 / 00:40', 'w': 412, 'h': 818}
+end dumpsys took 0.0
+shot z_end
+open network file
+net 0 {'cls': 'video-layer open', 'title': 't.mp4', 'fill': '▣ Fill', 'pos': '00:01 / 00:40', 'w': 412, 'h': 818}
+net 1 {'cls': 'video-layer open', 'title': 't.mp4', 'fill': '▣ Fill', 'pos': '00:04 / 00:40', 'w': 412, 'h': 818}
+net 2 {'cls': 'video-layer open', 'title': 't.mp4', 'fill': '▣ Fill', 'pos': '00:06 / 00:40', 'w': 412, 'h': 818}
+shot n1_network
+note 
+mark start
+mark end end
+save save
+note Copying from network storage… 3 MB
+note Copying from network storage… 8 MB
+note Saving 0%
+note ✓ Saved 1 t.mp4
+shot n2_after_cut
+files 
+open aac
+aac {'cls': 'video-layer open audio-only', 'title': 'cassette.aac', 'fill': '▣ Fill', 'pos': '00:06 / 06:16', 'w': 412, 'h': 818}
+fx on ❚❚
+fx playing 00:09 / 06:16 -> 00:12 / 06:16 cassette.aac
+equal volume Equal volume: ON
+heavy bass +14
+classic fx 80% 70% | {"vs":80,"bs":70}
+meter {"gr":8.685890229287452E-9,"hr":-0.5188778042793274,"pk":-13.36702823638916}   | Headroom — |  | preamp 0 dB 00:14 / 06:16
+meter {"gr":8.685890229287452E-9,"hr":-0.7052067518234253,"pk":-12.665163040161133}   | Headroom — |  | preamp 0 dB 00:17 / 06:16
+meter {"gr":8.685890229287452E-9,"hr":-0.8357580304145813,"pk":-12.46395206451416}   | Headroom — |  | preamp 0 dB 00:19 / 06:16
+shot sound_page
+auto on ok
+first 100 s read in s 50.9
+auto on status ✦ Auto enhancer: 1 · Studio | Auto enhancer 1 (studio effects) — first 100 s: music, mono, AAC · tape hiss cleaned · mono made stereo · studio: clarity 50, Mach3 40, ViVA 0, exciter 35. Next songs are checked and re-tuned only if they sound clearly different. Tap again for level 2.
+auto full ok
+auto full status ✦ Auto enhancer: 3 · + EQ & bass | Auto enhancer 3 (+ EQ & bass) — first 100 s: music, mono, AAC · tape hiss cleaned · mono made stereo · studio: clarity 50, Mach3 40, ViVA 0, exciter 35 · Atmos: voice 25, width 100, bass 40, compressor 10, 3D 10 (speaker) · EQ balanced, classic 3D 0, classic bass 15. Next songs are checked and re-tuned only if they sound clearly different. Tap again for OFF. | measured: 0 | sent: mode custom viva 0 width 100
+full playing 01:22 / 06:16
+auto off ✦ Auto enhancer: OFF
+themes sea:-1:rgba(0, 0, 0, 0) sep:13:rgba(0, 0, 0, 0) blk:-1:rgba(0, 0, 0, 0) mid:-1:rgba(0, 0, 0, 0)
+shot theme_ocean
+resume rule None
+shot sound_page2
+eq status Auto enhancer off: its settings stay, and you can change any of them by hand. 01:38 / 06:16
+songs ok
+status Found 3 songs (silence below -52 dB).
+close ok
+save ok
+note ✓ Saved 3 parts
+files 
+playhead [125.23214721679688, 157.6547622680664, 2.625]
+locked True
+shot l1_locked
+offset 126 page 818
+pos before 01:44 / 06:16
+scroll before 99.80952453613281 swipe 826 350 436
+pos after drag 04:46 / 06:16 {"down":1,"move":15,"scroll":13,"seek":0} 273.1428527832031
+shot l2_dragged
+open album
+album {'cls': 'video-layer open audio-only', 'title': 'album.mp3', 'fill': '▣ Fill', 'pos': '00:06 / 02:15', 'w': 412, 'h': 818}
+songs ok
+album status Found 3 songs (silence below -52 dB).
+save ok
+album note ✓ Saved 3 parts
+save fallback ok
+fallback note ✓ Saved 2 of 3 parts (part 3 could not be read and was skipped)
+fallback files /sdcard/Download/Media Center/2026-12-21/album 2:
+total 2120
+-rwxrwx--- 1 u0_a137 media_rw 2120306 2026-12-21 17:02 1 album.mp3
+-rwxrwx--- 1 u0_a137 media_rw   39707 2026-12-21 17:02 2 album.mp3
+
+/sdcard/Download/Media Center/2026-12-21/album:
+total 11808
+-rwxrwx--- 1 u0_a137 media_rw 3984552 2026-12-21 17:02 1 album.mp3
+-rwxrwx--- 1 u0_a137 media_rw 4024819 2026-12-21 17:02 2 album.mp3
+-rwxrwx--- 1 u0_a137 media_rw 4065122 2026-12-21 17:02 3 album.mp3
+
+ytm4a.mp3 {'cls': 'video-layer open audio-only', 'title': 'ytm4a.mp3', 'fill': '▣ Fill', 'pos': '00:06 / 06:30', 'w': 412, 'h': 818}
+ytm4a.mp3 songs: Found 3 songs (silence below -40 dB).
+ytm4a.mp3 save: ✓ Saved 3 parts
+ytwebm.mp3 {'cls': 'video-layer open audio-only', 'title': 'ytwebm.mp3', 'fill': '▣ Fill', 'pos': '00:07 / 06:30', 'w': 412, 'h': 818}
+ytwebm.mp3 songs: Found 3 songs (silence below -40 dB).
+ytwebm.mp3 save: ✓ Saved 3 parts
+saved files /sdcard/Download/Media Center:
+total 8
+drwxrws--- 8 u0_a137 media_rw 4096 2026-12-21 17:02 2026-12-21
+
+/sdcard/Download/Media Center/2026-12-21:
+total 48
+drwxrws--- 2 u0_a137 media_rw 4096 2026-12-21 17:00 Single files
+drwxrws--- 2 u0_a137 media_rw 4096 2026-12-21 17:02 album
+drwxrws--- 2 u0_a137 media_rw 4096 2026-12-21 17:02 album 2
+drwxrws--- 2 u0_a137 media_rw 4096 2026-12-21 17:02 cassette
+drwxrws--- 2 u0_a137 media_rw 4096 2026-12-21 17:02 ytm4a
+drwxrws--- 2 u0_a137 media_rw 4096 2026-12-21 17:02 ytwebm
+
+/sdcard/Download/Media Center/2026-12-21/Single files:
+total 1912
+-rwxrwx--- 1 u0_a137 media_rw 1951058 2026-12-21 17:00 1 t.mp4
+
+/sdcard/Download/Media Center/2026-12-21/album:
+total 11808
+-rwxrwx--- 1 u0_a137 media_rw 3984552 2026-12-21 17:02 1 album.mp3
+-rwxrwx--- 1 u0_a137 media_rw 4024819 2026-12-21 17:02 2 album.mp3
+-rwxrwx--- 1 u0_a137 media_rw 4065122 2026-12-21 17:02 3 album.mp3
+
+/sdcard/Download/Media Center/2026-12-21/album 2:
+total 2120
+-rwxrwx--- 1 u0_a137 media_rw 2120306 2026-12-21 17:02 1 album.mp3
+-rwxrwx--- 1 u0_a137 media_rw   39707 2026-12-21 17:02 2 album.mp3
+
+/sdcard/Download/Media Center/2026-12-21/cassette:
+total 4544
+-rwxrwx--- 1 u0_a137 media_rw 1543503 2026-12-21 17:02 1 cassette.aac
+-rwxrwx--- 1 u0_a137 media_rw 1547727 2026-12-21 17:02 2 cassette.aac
+-rwxrwx--- 1 u0_a137 media_rw 1545876 2026-12-21 17:02 3 cassette.aac
+
+/sdcard/Download/Media Center/2026-12-21/ytm4a:
+total 5960
+-rwxrwx--- 1 u0_a137 media_rw 2023439 2026-12-21 17:02 1 ytm4a.m4a
+-rwxrwx--- 1 u0_a137 media_rw 2025161 2026-12-21 17:02 2 ytm4a.m4a
+-rwxrwx--- 1 u0_a137 media_rw 2033887 2026-12-21 17:02 3 ytm4a.m4a
+
+/sdcard/Download/Media Center/2026-12-21/ytwebm:
+total 5752
+-rwxrwx--- 1 u0_a137 media_rw 2049817 2026-12-21 17:02 1 ytwebm.opus
+-rwxrwx--- 1 u0_a137 media_rw 1944153 2026-12-21 17:02 2 ytwebm.opus
+-rwxrwx--- 1 u0_a137 media_rw 1877366 2026-12-21 17:02 3 ytwebm.opus
+
+part sound ytm4a [] []
+part sound 1 ytm4a.m4a ['Duration: 00:02:07.50, start: 0.000000, bitrate: 126 kb/s'] ['silence_start: 124.999977', 'silence_end: 127.500771 | silence_duration: 2.500794']
+part sound 2 ytm4a.m4a ['Duration: 00:02:09.99, start: 0.000000, bitrate: 124 kb/s'] ['silence_start: 0', 'silence_end: 2.476054 | silence_duration: 2.476054', 'silence_start: 127.475986', 'silence_end: 129.985306 | silence_duration: 2.50932']
+part sound 3 ytm4a.m4a ['Duration: 00:02:12.47, start: 0.000000, bitrate: 122 kb/s'] ['silence_start: 0', 'silence_end: 2.467506 | silence_duration: 2.467506', 'silence_start: 127.467483', 'silence_end: 132.469841 | silence_duration: 5.002358']
+part sound ytwebm [] []
+part sound 1 ytwebm.opus ['Duration: 00:02:07.51, start: 0.006500, bitrate: 128 kb/s'] ['silence_start: 124.979979', 'silence_end: 127.4935 | silence_duration: 2.513521']
+part sound 2 ytwebm.opus ['Duration: 00:02:09.99, start: 0.006500, bitrate: 119 kb/s'] ['silence_start: 0', 'silence_end: 2.480042 | silence_duration: 2.480042', 'silence_start: 127.479979', 'silence_end: 129.9735 | silence_duration: 2.493521']
+part sound 3 ytwebm.opus ['Duration: 00:02:12.49, start: 0.006500, bitrate: 113 kb/s'] ['silence_start: 0', 'silence_end: 2.480021 | silence_duration: 2.480021', 'silence_start: 127.48', 'silence_end: 132.4735 | silence_duration: 4.9935']
+opus parts ['1 ytwebm.opus', '2 ytwebm.opus', '3 ytwebm.opus'] | webm parts: []
+opus part state {'cls': 'video-layer open audio-only', 'title': '1 ytwebm.opus', 'fill': '▣ Fill', 'pos': '00:05 / 02:07', 'w': 412, 'h': 818}
+opus seek to 0.7 of 02:07 positions every 0.25 s: 01:29 01:29 01:29 01:29 01:29 01:30 01:30 01:30 01:31 01:31 01:31 01:32
+opus seek to 0.2 of 02:07 positions every 0.25 s: 00:25 00:25 00:26 00:26 00:26 00:26 00:27 00:27 00:27 00:28 00:28 00:28
+opus seek to 0.9 of 02:07 positions every 0.25 s: 01:54 01:54 01:54 01:55 01:55 01:55 01:55 01:56 01:56 01:57 01:57 01:57
+ab on A-B repeat on: 00:00 – 02:07 plays again and again. Tap A↔B to stop.
+ab positions ['00:11 / 06:16', '00:13 / 06:16', '00:15 / 06:16', '00:17 / 06:16', '00:19 / 06:16', '00:21 / 06:16']
+ab off A-B repeat off.
+fastplay start {"pos":12294,"rendered":98,"dropped":199,"skipped":0,"dropToKey":1,"state":3,"fx":true}
+   positions each second [4.3, 5.2, 6.3, 7.3, 8.4] stopped: False
+fastplay nofx=False 1x: speed 1.04x  shown 7 fps  dropped 186  skipped 0  toKey 1  state 3 fx True
+   positions each second [12.1, 13.7, 14.8, 15.9, 17.1] stopped: False
+fastplay nofx=False 3x: speed 1.26x  shown 8 fps  dropped 200  skipped 0  toKey 1  state 3 fx True
+   positions each second [34.7, 43.0, 50.0, 58.6, 60.6] stopped: False
+fastplay nofx=False 6x: speed 6.57x  shown 10 fps  dropped 1  skipped 0  toKey 0  state 3 fx True
+   positions each second [91.7, 102.6, 116.7, 125.0, 135.2] stopped: False
+fastplay nofx=False 10x: speed 10.36x  shown 11 fps  dropped 1  skipped 0  toKey 0  state 2 fx True
+   positions each second [191.7, 204.2, 228.4, 233.3, 250.0] stopped: False
+fastplay nofx=False 20x: speed 16.67x  shown 13 fps  dropped 0  skipped 0  toKey 0  state 2 fx True
+   positions each second [291.7, 291.7, 325.0, 325.0, 325.0] stopped: True
+fastplay nofx=False 30x: speed 6.80x  shown 0 fps  dropped 0  skipped 0  toKey 0  state 2 fx True
+fastplay-nofx-False page: {'cls': 'video-layer open native-fullscreen gesture-landscape', 'title': 'fast.mp4', 'fill': '▣ Fill', 'pos': '04:51 / 20:00', 'w': 915, 'h': 412}
+fastplay-nofx-False dumpsys took 0.0
+made 3060
+browser 3060 items: list shown ms 5335 | folder counts ms 5860 | rows 1750
+fragmented m4a 8 parts save s 300.6 Choose a file first. | duration 00:00
+frag timing 
+big size -rw-rw---- 1 u0_a137 media_rw 165240553 2026-12-21 16:55 /sdcard/Download/big.mp4
+plain copy s 0.4
+big duration 20:00 2 ["s1","e1190"]
+step taps x5 00:07.96 / 20:00 ▶ 00:07 -> 00:12 / 20:00 ▶ 00:07 -> 1 s later 00:13 / 20:00 ❚❚ 00:13
+hold fwd 2.6 s 00:15.63 / 20:00 ▶ 00:15 -> 00:37.08 / 20:00 ▶ 00:37 -> released 00:33 / 20:00 ❚❚ 00:33
+hold back 2.4 s 00:13.51 / 20:00 ▶ 00:13 -> released 00:08 / 20:00 ❚❚ 00:08
+frame steps +3 / -1 00:08 / 20:00 ❚❚ 00:08 -> 00:09.00 / 20:00 ▶ 00:09 -> 00:08.90 / 20:00 ▶ 00:08 30
+muted hold fwd 2.4 s 00:08 / 20:00 ❚❚ 00:08 -> 00:28.87 / 20:00 ▶ 00:28 -> released 00:25 / 20:00 ❚❚ 00:25
+muted hold back 2.4 s 00:25 / 20:00 ❚❚ 00:25 -> 00:18.76 / 20:00 ▶ 00:18 -> 00:04.75 / 20:00 ▶ 00:04 -> released 00:00 / 20:00 ❚❚ 00:00 ⏩10×
+shot cx_buttons_pressed
+big video part save s 5.9 ✓ Saved 1 big.mp4
+cut timing --------- beginning of main
+12-21 17:11:29.070  2592  3212 I MMCUT   : container part big.mp4: create 174 ms, copy 3983 ms, finish 177 ms
+
+big video 8 parts save s 5.8 ✓ Saved 8 parts
+8 parts timing --------- beginning of main
+12-21 17:11:35.704  2592  3212 I MMCUT   : one-pass 8 parts in 4994 ms
+
+big part files ['/sdcard/Download/Media Center/2026-12-21/Single files/1 big.mp4', '/sdcard/Download/Media Center/2026-12-21/big', '/sdcard/Download/Media Center/2026-12-21/big/2 big.mp4', '/sdcard/Download/Media Center/2026-12-21/big/3 big.mp4', '/sdcard/Download/Media Center/2026-12-21/big/4 big.mp4', '/sdcard/Download/Media Center/2026-12-21/big/5 big.mp4', '/sdcard/Download/Media Center/2026-12-21/big/6 big.mp4', '/sdcard/Download/Media Center/2026-12-21/big/7 big.mp4', '/sdcard/Download/Media Center/2026-12-21/big/8 big.mp4', '/sdcard/Download/Media Center/2026-12-21/big/1 big.mp4']
+big part opens 1 big.mp4 | 00:07 / 19:50
+big part probe h264
+aac
+1190.022987
+ [mov,mp4,m4a,3gp,3g2,mj2 @ 0x55dc88703100] stream 0, offset 0x30: partial file
+
+extras on true,true,true,true,true out: speaker
+extras playing 00:30 / 19:50 -> 00:34 / 19:50 meter {"gr":8.685890229287452E-9,"hr":-0.00206517125479877,"pk":-16.775514602661133}
+speed 10x/8x/1x 00:34 / 19:50 -> 00:46 / 19:50 -> 00:46 / 19:50 -> 00:00.00 / 00:00
+extras off ok
+media key play/pause Ⅱ -> Ⅱ -> Ⅱ | session: True
+banner off ok
+hidden channel in use: True
+banner on ok
+dnd allowed: False
+fast finder ytvideo.mkv in s 1.0 Found 3 songs (silence below -40 dB). marks ["s0","e127.5","s127.5","e257.5","s257.5","e390"] | expected video + AC3 sound: s0 e127.5 s127.5 e257.5 s257.5 e390 | reader: ffmpeg from 0s: 40833 wins in 3583ms | ffmpeg from 792s: 39742 wins in 3855ms | ffmpeg from 396s: 40833 wins in 4111ms | 3 parts, 4 cores, 4375 ms
+mkv parts save in s 90.2 Video was stuck: reloading at 00:00… | --------- beginning of main
+12-21 17:11:35.704  2592  3212 I MMCUT   : one-pass 8 parts in 4994 ms
+
+fast finder ytwebm.mp3 in s 2.0 Found 3 songs (silence below -40 dB). marks ["s0","e127.5","s127.5","e257.5","s257.5","e390"] | expected s0 e127.5 s127.5 e257.5 s257.5 e390 | reader: ffmpeg from 260s: 12999 wins in 1343ms | ffmpeg from 0s: 14200 wins in 1431ms | ffmpeg from 130s: 14200 wins in 1645ms | part 1: match 1.00 at 0 | part 2: match 1.00 at 0 | 3 parts, 4 cores, 1701 ms
+fast finder cassette.aac in s 0.5 Found 3 songs (silence below -52 dB). marks ["s0","e127","s127","e256","s256","e383"] | expected mid-silence: s0 e~127 s~127 e~256 s~256 end | reader: ffmpeg from 0s: 13967 wins in 382ms | ffmpeg from 127s: 13967 wins in 450ms | ffmpeg from 255s: 12769 wins in 507ms | part 1: match 1.00 at 0 | part 2: match 1.00 at 0 | 3 parts, 4 cores, 619 ms
+fast finder vbr3.mp3 in s 0.6 Found 3 songs (silence below -37 dB). marks ["s0","e152.5","s152.5","e307.5","s307.5","e460"] | expected s0 e152.5 s152.5 e307.5 s307.5 e460 | reader: ffmpeg from 0s: 13967 wins in 382ms | ffmpeg from 127s: 13967 wins in 450ms | ffmpeg from 255s: 12769 wins in 507ms | part 1: match 1.00 at 0 | part 2: match 1.00 at 0 | 3 parts, 4 cores, 619 ms
+mp3 parts save in s 1.1 ✓ Saved 3 parts
+mp3 part sound 1 vbr3.mp3 ['Duration: 00:02:32.53, start: 0.000000, bitrate: 58 kb/s'] ['silence_start: 150.025034', 'silence_end: 152.52898 | silence_duration: 2.503946']
+mp3 part sound 2 vbr3.mp3 ['Duration: 00:02:34.98, start: 0.000000, bitrate: 73 kb/s'] ['silence_start: 0', 'silence_end: 2.4961 | silence_duration: 2.4961', 'silence_start: 152.496077', 'silence_end: 154.98449 | silence_duration: 2.488413']
+mp3 part sound 3 vbr3.mp3 ['Duration: 00:02:32.53, start: 0.000000, bitrate: 64 kb/s'] ['silence_start: 0', 'silence_end: 2.51161 | silence_duration: 2.51161']
+cut list option ✓ Show saved parts in the list
+rename result {"op":"rename","ok":true,"key":"file:///storage/emulated/0/Music/renamed%20ok.mp3","name":"renamed ok.mp3"} | allow box:  | files: fm renamed.mp3 renamed ok.mp3 
+delete result {"op":"delete","ok":true} | allow box:  | files: fm renamed.mp3 
+hold down
+rename box t
+format tone.opus pos 00:04 / 01:00 -> 00:08 / 01:00
+format clip.webm pos 00:09 / 00:00 -> 00:00.00 / 00:00
+shot notif
+notif nodes {'nTitle': (461, 761), 'nToggle': (807, 762), 'nExit': (933, 762)}
+notif default view: our row True | system title-only view: False
+channel playback_line shortcut=null contentView=com.mymusic.cutter/0x7f070001 vibrate=null sound=null defaults=0x0 flags=0x68 color=0x00000000 vis=PUBLIC))       uid=10141 userId=0       opPkg=com.mymusic.cutter       icon=Icon(typ=RESOURCE pkg=com.mymusic.cutter id=0x01080024)       flags=0x68       origin
+shot lockscreen
+lock screen: keyguard True | banner shown: True | exit shown: True
+toggle via notification Ⅱ -> Ⅱ
+after Exit app process: 2592 activity on top: False notif left: False

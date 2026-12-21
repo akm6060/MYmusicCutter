@@ -1,0 +1,1349 @@
+16:58:16
+Tasks: 307 total,   4 running, 303 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3041360K used,   974744K free,   246688K buffers
+ Swap:  3012072K total,    92928K used,  2919144K free,  1716716K cached
+400%cpu  26%user   0%nice 116%sys 116%idle   0%iow   0%irq   0%sirq 142%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 243M 148M R  106   6.2   0:20.00 com.mymusic.cutter
+ 2910 shell        20   0 3.4M 1.2M 1.0M R 22.5   0.0   0:00.00 screencap -p
+  377 system       -3 -10  11G  29M  15M S 16.1   0.7   0:06.05 android.hardware.graphics.composer3-service.ranchu
+  360 media        20   0  11G  30M  16M S 12.9   0.7   0:02.26 android.hardware.media.c2@1.0-service-goldfish
+  774 root         20   0    0    0    0 I  9.6   0.0   0:00.23 [kworker/u8:3-phy1]
+ 2630 u0_i9000     10 -10 231G 186M 123M S  6.4   4.7   0:00.63 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  409 system       -3  -8  11G  39M  25M S  6.4   0.9   0:11.73 surfaceflinger
+ 2908 shell        20   0  10G 3.6M 3.0M S  0.0   0.0   0:00.00 head -14
+ 2907 shell        20   0  10G 4.9M 4.1M R  0.0   0.1   0:00.03 top -b -n 1
+MemTotal:        4016104 kB
+MemFree:          973484 kB
+MemAvailable:    2619880 kB
+Buffers:          246688 kB
+16:58:32
+Tasks: 305 total,   2 running, 303 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3037292K used,   978812K free,   246736K buffers
+ Swap:  3012072K total,    98816K used,  2913256K free,  1732052K cached
+400%cpu  15%user   0%nice 144%sys  22%idle   0%iow   0%irq   4%sirq 215%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 246M 149M S  118   6.2   0:39.87 com.mymusic.cutter
+  377 system       -3 -10  11G  29M  15M S 40.7   0.7   0:10.34 android.hardware.graphics.composer3-service.ranchu
+ 2930 shell        20   0  10G 5.1M 4.3M R  7.4   0.1   0:00.02 top -b -n 1
+  774 root         20   0    0    0    0 I  7.4   0.0   0:00.28 [kworker/u8:3-phy1]
+  360 media        20   0  11G  30M  16M S  3.7   0.7   0:04.02 android.hardware.media.c2@1.0-service-goldfish
+  358 system       20   0  10G  15M 9.2M S  3.7   0.3   0:01.36 android.hardware.graphics.allocator@3.0-service.ranchu
+ 2931 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 head -14
+ 2928 shell        20   0  10G 3.3M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 2680 u0_a103      20   0  29G 133M  87M S  0.0   3.3   0:00.06 com.android.webview:webview_apk
+MemTotal:        4016104 kB
+MemFree:          978308 kB
+MemAvailable:    2639732 kB
+Buffers:          246736 kB
+16:58:48
+Tasks: 305 total,   1 running, 304 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3078952K used,   937152K free,   246776K buffers
+ Swap:  3012072K total,    98816K used,  2913256K free,  1732388K cached
+400%cpu  18%user   0%nice 107%sys 121%idle   0%iow   0%irq   4%sirq 150%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 250M 151M S 96.4   6.3   0:53.40 com.mymusic.cutter
+  360 media        20   0  11G  30M  16M S 39.2   0.7   0:06.69 android.hardware.media.c2@1.0-service-goldfish
+  377 system       -3  10  11G  29M  15M S 35.7   0.7   0:15.58 android.hardware.graphics.composer3-service.ranchu
+  774 root         20   0    0    0    0 I 14.2   0.0   0:00.46 [kworker/u8:3-phy1]
+ 2980 shell        20   0  10G 5.0M 4.1M R  7.1   0.1   0:00.01 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 189M 124M S  7.1   4.8   0:01.55 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  165 root         20   0    0    0    0 I  3.5   0.0   0:00.16 [kworker/0:2-events]
+ 2981 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 head -14
+ 2978 shell        20   0  10G 3.3M 2.6M S  0.0   0.0   0:00.01 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+MemTotal:        4016104 kB
+MemFree:          937152 kB
+MemAvailable:    2598688 kB
+Buffers:          246776 kB
+16:59:03
+Tasks: 305 total,   1 running, 304 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3070580K used,   945524K free,   246792K buffers
+ Swap:  3012072K total,    98816K used,  2913256K free,  1732220K cached
+400%cpu   4%user   0%nice  85%sys 219%idle   0%iow   0%irq   4%sirq  88%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  360 media        20   0  11G  30M  16M S 76.9   0.7   0:08.46 android.hardware.media.c2@1.0-service-goldfish
+ 2592 u0_a141      10 -10  29G 251M 151M S 19.2   6.4   0:55.47 com.mymusic.cutter
+ 3021 shell        20   0  10G 5.1M 4.3M R  3.8   0.1   0:00.01 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 193M 126M S  3.8   4.9   0:02.10 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  364 system       20   0  10G 6.8M 5.8M S  3.8   0.1   0:00.49 android.hardware.sensors-service.multihal
+ 3022 shell        20   0  10G 3.6M 3.0M S  0.0   0.0   0:00.00 head -14
+ 3019 shell        20   0  10G 3.2M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 2680 u0_a103      20   0  29G 133M  87M S  0.0   3.3   0:00.06 com.android.webview:webview_apk
+ 2622 u0_a103      20   0  13G 104M  56M S  0.0   2.6   0:00.07 com.android.webview:webview_service
+MemTotal:        4016104 kB
+MemFree:          944768 kB
+MemAvailable:    2606436 kB
+Buffers:          246792 kB
+16:59:18
+Tasks: 305 total,   2 running, 303 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3093392K used,   922712K free,   246824K buffers
+ Swap:  3012072K total,    98816K used,  2913256K free,  1732652K cached
+400%cpu  12%user   0%nice  92%sys 200%idle   0%iow   0%irq   0%sirq  96%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  360 media        20   0  11G  30M  16M S 76.9   0.7   0:16.92 android.hardware.media.c2@1.0-service-goldfish
+ 2592 u0_a141      10 -10  29G 255M 153M R 26.9   6.4   0:59.59 com.mymusic.cutter
+ 3071 shell        20   0  10G 5.0M 4.2M R  3.8   0.1   0:00.01 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 196M 126M S  3.8   4.9   0:02.75 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  174 root         20   0    0    0    0 I  3.8   0.0   0:00.38 [kworker/3:2-virtio_vsock]
+ 3072 shell        20   0  10G 3.6M 2.9M S  0.0   0.0   0:00.00 head -14
+ 3069 shell        20   0  10G 3.3M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 2680 u0_a103      20   0  29G 133M  87M S  0.0   3.3   0:00.06 com.android.webview:webview_apk
+ 2622 u0_a103      20   0  13G 104M  56M S  0.0   2.6   0:00.07 com.android.webview:webview_service
+MemTotal:        4016104 kB
+MemFree:          922712 kB
+MemAvailable:    2584504 kB
+Buffers:          246824 kB
+16:59:34
+Tasks: 305 total,   1 running, 304 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3089252K used,   926852K free,   246840K buffers
+ Swap:  3012072K total,    98816K used,  2913256K free,  1733020K cached
+400%cpu   8%user   0%nice  77%sys 215%idle   0%iow   0%irq   0%sirq 100%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  360 media        20   0  11G  30M  17M S 76.9   0.7   0:25.57 android.hardware.media.c2@1.0-service-goldfish
+ 2592 u0_a141      10 -10  29G 256M 153M S 19.2   6.5   1:04.52 com.mymusic.cutter
+ 3120 shell        20   0  10G 5.2M 4.3M R  7.6   0.1   0:00.01 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 192M 127M S  7.6   4.8   0:03.45 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  409 system       -3  -8  11G  40M  25M S  3.8   1.0   0:14.43 surfaceflinger
+ 3121 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 head -14
+ 3118 shell        20   0  10G 3.4M 2.8M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 2680 u0_a103      20   0  29G 133M  87M S  0.0   3.3   0:00.06 com.android.webview:webview_apk
+ 2622 u0_a103      20   0  13G 104M  56M S  0.0   2.6   0:00.07 com.android.webview:webview_service
+MemTotal:        4016104 kB
+MemFree:          953332 kB
+MemAvailable:    2615120 kB
+Buffers:          246840 kB
+16:59:49
+Tasks: 305 total,   6 running, 299 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3074476K used,   941628K free,   246856K buffers
+ Swap:  3012072K total,    97280K used,  2914792K free,  1733464K cached
+400%cpu  23%user   0%nice  54%sys 235%idle   0%iow   0%irq   0%sirq  88%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  360 media        20   0  11G  31M  17M S 80.7   0.7   0:34.66 android.hardware.media.c2@1.0-service-goldfish
+ 2592 u0_a141      10 -10  29G 258M 153M R 23.0   6.5   1:09.62 com.mymusic.cutter
+ 3168 shell        20   0  10G 5.0M 4.2M R  3.8   0.1   0:00.01 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 194M 127M S  3.8   4.9   0:04.09 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  174 root         20   0    0    0    0 I  3.8   0.0   0:00.73 [kworker/3:2-virtio_vsock]
+ 3170 shell        20   0  10G 3.5M 2.9M S  0.0   0.0   0:00.00 head -14
+ 3166 shell        20   0  10G 3.2M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 2680 u0_a103      20   0  29G 133M  87M S  0.0   3.3   0:00.06 com.android.webview:webview_apk
+ 2622 u0_a103      20   0  13G 104M  56M S  0.0   2.6   0:00.07 com.android.webview:webview_service
+MemTotal:        4016104 kB
+MemFree:          941628 kB
+MemAvailable:    2603460 kB
+Buffers:          246856 kB
+17:00:05
+Tasks: 305 total,   3 running, 302 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3086788K used,   929316K free,   246936K buffers
+ Swap:  3012072K total,    96512K used,  2915560K free,  1733644K cached
+400%cpu  14%user   0%nice 124%sys  45%idle   0%iow   0%irq   3%sirq 214%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 260M 154M S  124   6.6   1:15.24 com.mymusic.cutter
+  360 media        20   0  11G  31M  17M S 17.2   0.7   0:36.28 android.hardware.media.c2@1.0-service-goldfish
+  377 system       -3  10  11G  29M  15M R 13.7   0.7   0:22.20 android.hardware.graphics.composer3-service.ranchu
+ 3204 shell        20   0  10G 4.9M 4.1M R  3.4   0.1   0:00.02 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 194M 127M S  3.4   4.9   0:04.62 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  468 mediacodec   20   0  11G  36M  23M S  3.4   0.9   0:01.84 media.swcodec oid.media.swcodec/bin/mediaswcodec
+  353 audioserver  20   0  10G  15M  13M S  3.4   0.3   0:00.47 android.hardware.audio.service
+  174 root         20   0    0    0    0 I  3.4   0.0   0:01.40 [kworker/3:2-events]
+ 3205 shell        20   0  10G 3.6M 2.9M S  0.0   0.0   0:00.00 head -14
+MemTotal:        4016104 kB
+MemFree:          929316 kB
+MemAvailable:    2595340 kB
+Buffers:          246936 kB
+17:00:20
+Tasks: 305 total,   2 running, 303 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3103828K used,   912276K free,   246976K buffers
+ Swap:  3012072K total,    96512K used,  2915560K free,  1743080K cached
+400%cpu  14%user   0%nice  84%sys 119%idle   0%iow   0%irq   3%sirq 181%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 261M 155M S  102   6.6   1:34.66 com.mymusic.cutter
+  377 system       -3  10  11G  29M  15M S 24.3   0.7   0:26.11 android.hardware.graphics.composer3-service.ranchu
+  360 media        20   0  11G  31M  17M S 10.8   0.7   0:38.20 android.hardware.media.c2@1.0-service-goldfish
+ 3215 shell        20   0  10G 5.1M 4.3M R  5.4   0.1   0:00.02 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 196M 127M S  5.4   4.9   0:05.05 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  528 system       18  -2  15G 347M 237M S  2.7   8.8   0:16.37 system_server
+  174 root         20   0    0    0    0 R  2.7   0.0   0:01.64 [kworker/3:2-events]
+ 3216 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 head -14
+ 3213 shell        20   0  10G 3.4M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+MemTotal:        4016104 kB
+MemFree:          912276 kB
+MemAvailable:    2587520 kB
+Buffers:          246976 kB
+17:00:36
+Tasks: 305 total,   2 running, 303 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3126228K used,   889876K free,   247052K buffers
+ Swap:  3012072K total,    96512K used,  2915560K free,  1735508K cached
+400%cpu  27%user   0%nice  96%sys  69%idle   0%iow   0%irq   0%sirq 208%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 275M 156M R 84.6   7.0   1:51.50 com.mymusic.cutter
+  377 system       -3  10  11G  29M  15M S 19.2   0.7   0:29.49 android.hardware.graphics.composer3-service.ranchu
+ 2630 u0_i9000     10 -10 231G 198M 128M S 11.5   5.0   0:05.84 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  409 system       -3  -8  11G  40M  25M S  7.6   1.0   0:15.70 surfaceflinger
+ 3249 shell        20   0  10G 5.1M 4.3M R  3.8   0.1   0:00.01 top -b -n 1
+  774 root         20   0    0    0    0 I  3.8   0.0   0:01.31 [kworker/u8:3-phy1]
+  400 audioserver  20   0  11G  27M  22M S  3.8   0.6   0:01.23 audioserver
+  353 audioserver  20   0  10G  15M  13M S  3.8   0.3   0:00.66 android.hardware.audio.service
+ 3250 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 head -14
+MemTotal:        4016104 kB
+MemFree:          889624 kB
+MemAvailable:    2573188 kB
+Buffers:          247052 kB
+17:00:51
+Tasks: 305 total,   6 running, 299 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3109468K used,   906636K free,   247068K buffers
+ Swap:  3012072K total,    96512K used,  2915560K free,  1735704K cached
+400%cpu  19%user   7%nice 159%sys 104%idle   0%iow   0%irq   0%sirq 111%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 271M 156M R  140   6.9   2:06.66 com.mymusic.cutter
+  468 mediacodec   20   0  11G  36M  23M S 14.8   0.9   0:02.88 media.swcodec oid.media.swcodec/bin/mediaswcodec
+  377 system       -3  10  11G  29M  15M R 14.8   0.7   0:32.33 android.hardware.graphics.composer3-service.ranchu
+ 2630 u0_i9000     10 -10 231G 204M 129M S  7.4   5.1   0:06.97 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+ 3262 shell        20   0  10G 5.1M 4.3M R  3.7   0.1   0:00.02 top -b -n 1
+  330 root         20   0    0    0    0 R  3.7   0.0   0:00.86 [kworker/1:4-events]
+ 3263 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 head -14
+ 3260 shell        20   0  10G 3.3M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 2680 u0_a103      20   0  29G 133M  87M S  0.0   3.3   0:00.06 com.android.webview:webview_apk
+MemTotal:        4016104 kB
+MemFree:          906636 kB
+MemAvailable:    2590280 kB
+Buffers:          247068 kB
+17:01:06
+Tasks: 305 total,   1 running, 304 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3110728K used,   905376K free,   247084K buffers
+ Swap:  3012072K total,    96512K used,  2915560K free,  1736500K cached
+400%cpu  37%user   4%nice 130%sys  33%idle   0%iow   0%irq   0%sirq 196%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 258M 157M S  125   6.5   2:24.38 com.mymusic.cutter
+  377 system       -3  10  11G  29M  15M S 18.5   0.7   0:34.53 android.hardware.graphics.composer3-service.ranchu
+ 2630 u0_i9000     10 -10 231G 203M 129M S 11.1   5.1   0:08.83 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  468 mediacodec   20   0  11G  37M  24M S 11.1   0.9   0:03.86 media.swcodec oid.media.swcodec/bin/mediaswcodec
+ 3268 shell        20   0  10G 5.0M 4.2M R  7.4   0.1   0:00.01 top -b -n 1
+  774 root         20   0    0    0    0 I  3.7   0.0   0:01.61 [kworker/u8:3-phy1]
+  330 root         20   0    0    0    0 I  3.7   0.0   0:00.95 [kworker/1:4-events]
+ 3269 shell        20   0  10G 3.5M 2.9M S  0.0   0.0   0:00.00 head -14
+ 3266 shell        20   0  10G 3.3M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+MemTotal:        4016104 kB
+MemFree:          905124 kB
+MemAvailable:    2588780 kB
+Buffers:          247084 kB
+17:01:22
+Tasks: 305 total,   1 running, 304 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3110980K used,   905124K free,   247116K buffers
+ Swap:  3012072K total,    96512K used,  2915560K free,  1737296K cached
+400%cpu  33%user   4%nice 137%sys  33%idle   0%iow   0%irq   4%sirq 189%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 260M 158M S  133   6.6   2:42.48 com.mymusic.cutter
+  377 system       -3  10  11G  29M  15M S 14.8   0.7   0:36.77 android.hardware.graphics.composer3-service.ranchu
+ 2630 u0_i9000     10 -10 231G 204M 129M S 11.1   5.1   0:10.59 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+ 3274 shell        20   0  10G 5.0M 4.2M R  7.4   0.1   0:00.01 top -b -n 1
+  468 mediacodec   20   0  11G  38M  24M S  7.4   0.9   0:04.90 media.swcodec oid.media.swcodec/bin/mediaswcodec
+ 3275 shell        20   0  10G 3.5M 2.9M S  0.0   0.0   0:00.00 head -14
+ 3272 shell        20   0  10G 3.3M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 2680 u0_a103      20   0  29G 133M  87M S  0.0   3.3   0:00.06 com.android.webview:webview_apk
+ 2622 u0_a103      20   0  13G 104M  56M S  0.0   2.6   0:00.07 com.android.webview:webview_service
+MemTotal:        4016104 kB
+MemFree:          905124 kB
+MemAvailable:    2588816 kB
+Buffers:          247116 kB
+17:01:37
+Tasks: 305 total,   1 running, 304 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3110980K used,   905124K free,   247140K buffers
+ Swap:  3012072K total,    96512K used,  2915560K free,  1738112K cached
+400%cpu  25%user   4%nice 114%sys  89%idle   0%iow   0%irq   0%sirq 168%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 263M 159M S  110   6.6   2:59.87 com.mymusic.cutter
+  377 system       -3  10  11G  29M  15M S 14.2   0.7   0:39.05 android.hardware.graphics.composer3-service.ranchu
+ 2630 u0_i9000     10 -10 231G 205M 129M S 10.7   5.2   0:12.34 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+ 3281 shell        20   0  10G 5.0M 4.2M R  3.5   0.1   0:00.01 top -b -n 1
+  468 mediacodec   20   0  11G  38M  25M S  3.5   0.9   0:05.87 media.swcodec oid.media.swcodec/bin/mediaswcodec
+  409 system       -3  -8  11G  40M  25M S  3.5   1.0   0:17.19 surfaceflinger
+  400 audioserver  20   0  11G  27M  22M S  3.5   0.6   0:01.59 audioserver
+  353 audioserver  20   0  10G  15M  13M S  3.5   0.3   0:01.31 android.hardware.audio.service
+  330 root         20   0    0    0    0 I  3.5   0.0   0:01.14 [kworker/1:4-events]
+MemTotal:        4016104 kB
+MemFree:          905124 kB
+MemAvailable:    2588840 kB
+Buffers:          247140 kB
+17:01:53
+Tasks: 306 total,   2 running, 304 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3113460K used,   902644K free,   247164K buffers
+ Swap:  3012072K total,    96256K used,  2915816K free,  1738860K cached
+400%cpu  59%user   0%nice 137%sys  56%idle   0%iow   0%irq   4%sirq 144%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 265M 159M S 92.5   6.7   3:16.40 com.mymusic.cutter
+  377 system       -3  10  11G  29M  15M S 11.1   0.7   0:41.44 android.hardware.graphics.composer3-service.ranchu
+ 3288 shell        20   0  10G 5.0M 4.2M R  7.4   0.1   0:00.01 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 209M 130M S  7.4   5.3   0:14.25 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  409 system       -3  -8  11G  40M  25M S  7.4   1.0   0:17.58 surfaceflinger
+  528 system       18  -2  15G 349M 237M S  3.7   8.8   0:16.77 system_server
+  468 mediacodec   20   0  11G  38M  25M S  3.7   0.9   0:06.36 media.swcodec oid.media.swcodec/bin/mediaswcodec
+  423 shell        20   0  10G  11M 5.6M S  3.7   0.2   0:01.31 adbd --root_seclabel=u:r:su:s0
+  358 system       20   0  10G  15M 9.2M S  3.7   0.3   0:04.13 android.hardware.graphics.allocator@3.0-service.ranchu
+MemTotal:        4016104 kB
+MemFree:          902644 kB
+MemAvailable:    2586436 kB
+Buffers:          247164 kB
+17:02:08
+Tasks: 297 total,   2 running, 295 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3116180K used,   899924K free,   247180K buffers
+ Swap:  3012072K total,    96256K used,  2915816K free,  1739588K cached
+400%cpu  31%user   4%nice 131%sys   0%idle   0%iow   0%irq   0%sirq 235%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 267M 160M S  119   6.8   3:30.69 com.mymusic.cutter
+  377 system       -3  10  11G  29M  15M R 19.2   0.7   0:44.53 android.hardware.graphics.composer3-service.ranchu
+ 3305 shell        20   0  10G 5.1M 4.3M R  7.6   0.1   0:00.01 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 211M 131M S  7.6   5.3   0:15.65 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  468 mediacodec   20   0  11G  38M  25M S  7.6   0.9   0:06.71 media.swcodec oid.media.swcodec/bin/mediaswcodec
+  409 system       -3  -8  11G  40M  25M S  3.8   1.0   0:18.02 surfaceflinger
+  353 audioserver  20   0  10G  15M  13M S  3.8   0.3   0:01.85 android.hardware.audio.service
+ 3306 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 head -14
+ 3303 shell        20   0  10G 3.3M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+MemTotal:        4016104 kB
+MemFree:          899924 kB
+MemAvailable:    2583812 kB
+Buffers:          247180 kB
+17:02:24
+Tasks: 297 total,   3 running, 294 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3122796K used,   893308K free,   247216K buffers
+ Swap:  3012072K total,    96256K used,  2915816K free,  1741936K cached
+400%cpu  35%user   8%nice  23%sys 285%idle   0%iow   0%irq   0%sirq  50%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  874 u0_a117      20   0  13G 245M 131M R 23.0   6.2   0:13.05 com.android.systemui
+ 2592 u0_a141      10 -10  29G 261M 158M S 15.3   6.6   3:46.10 com.mymusic.cutter
+ 2630 u0_i9000     10 -10 231G 210M 130M S  7.6   5.3   0:16.98 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  409 system       -3  -8  11G  40M  25M S  3.8   1.0   0:18.37 surfaceflinger
+  400 audioserver  20   0  11G  28M  23M S  3.8   0.7   0:01.96 audioserver
+  377 system       -3  10  11G  29M  15M S  3.8   0.7   0:46.80 android.hardware.graphics.composer3-service.ranchu
+  358 system       20   0  10G  15M 9.2M S  3.8   0.3   0:04.24 android.hardware.graphics.allocator@3.0-service.ranchu
+ 3383 shell        20   0  10G 3.5M 2.8M R  0.0   0.0   0:00.00 head -14
+ 3382 shell        20   0  10G 5.0M 4.2M R  0.0   0.1   0:00.02 top -b -n 1
+MemTotal:        4016104 kB
+MemFree:          893308 kB
+MemAvailable:    2581864 kB
+Buffers:          247216 kB
+17:02:39
+Tasks: 297 total,   1 running, 296 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3127016K used,   889088K free,   247292K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1754488K cached
+400%cpu  23%user   0%nice  54%sys 265%idle   0%iow   0%irq   0%sirq  58%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 248M 157M S 42.3   6.3   3:58.73 com.mymusic.cutter
+ 2630 u0_i9000     10 -10 231G 207M 129M S 11.5   5.2   0:18.60 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  377 system       -3  10  11G  29M  15M S 11.5   0.7   0:49.21 android.hardware.graphics.composer3-service.ranchu
+ 3412 shell        20   0  10G 5.2M 4.4M R  3.8   0.1   0:00.01 top -b -n 1
+  409 system       -3  -8  11G  40M  25M S  3.8   1.0   0:18.74 surfaceflinger
+  353 audioserver  20   0  10G  15M  13M S  3.8   0.3   0:02.17 android.hardware.audio.service
+ 3413 shell        20   0  10G 3.5M 2.9M S  0.0   0.0   0:00.00 head -14
+ 3410 shell        20   0  10G 3.3M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3300 root         20   0    0    0    0 I  0.0   0.0   0:00.18 [kworker/1:1-events]
+MemTotal:        4016104 kB
+MemFree:          888836 kB
+MemAvailable:    2591640 kB
+Buffers:          247292 kB
+17:02:54
+Tasks: 297 total,   1 running, 296 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3122416K used,   893688K free,   247332K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1762040K cached
+400%cpu  44%user   0%nice  78%sys 137%idle   4%iow   0%irq   4%sirq 133%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 247M 157M S 70.3   6.3   4:09.53 com.mymusic.cutter
+ 2630 u0_i9000     10 -10 231G 210M 129M S 11.1   5.3   0:20.31 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  377 system       -3  10  11G  29M  15M S 11.1   0.7   0:50.89 android.hardware.graphics.composer3-service.ranchu
+  528 system       18  -2  15G 354M 238M S  7.4   9.0   0:17.35 system_server
+ 3441 shell        20   0  10G 5.0M 4.2M R  3.7   0.1   0:00.01 top -b -n 1
+ 1537 u0_a137      20   0  13G 141M  75M S  3.7   3.5   0:01.45 com.android.providers.media.module
+  459 mediaex      20   0  11G  28M  24M S  3.7   0.7   0:00.94 media.extractor aextractor
+  353 audioserver  20   0  10G  15M  13M S  3.7   0.3   0:02.32 android.hardware.audio.service
+  148 logd         30  10  10G 7.9M 4.4M S  3.7   0.2   0:01.18 logd
+MemTotal:        4016104 kB
+MemFree:          893436 kB
+MemAvailable:    2604364 kB
+Buffers:          247332 kB
+17:03:10
+Tasks: 297 total,   1 running, 296 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3171704K used,   844400K free,   247360K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1798964K cached
+400%cpu  32%user   0%nice  96%sys  96%idle   0%iow   0%irq   0%sirq 175%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 247M 157M S 82.1   6.3   4:21.89 com.mymusic.cutter
+  377 system       -3  10  11G  29M  15M S 17.8   0.7   0:53.58 android.hardware.graphics.composer3-service.ranchu
+ 2630 u0_i9000     10 -10 231G 210M 129M S 14.2   5.3   0:21.92 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+ 3475 shell        20   0  10G 5.0M 4.1M R  3.5   0.1   0:00.02 top -b -n 1
+  400 audioserver  20   0  11G  28M  23M S  3.5   0.7   0:02.36 audioserver
+  353 audioserver  20   0  10G  15M  13M S  3.5   0.3   0:02.51 android.hardware.audio.service
+ 3476 shell        20   0  10G 3.5M 2.9M S  0.0   0.0   0:00.00 head -14
+ 3473 shell        20   0  10G 3.4M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3300 root         20   0    0    0    0 I  0.0   0.0   0:00.23 [kworker/1:1-virtio_vsock]
+MemTotal:        4016104 kB
+MemFree:          842888 kB
+MemAvailable:    2589824 kB
+Buffers:          247360 kB
+17:03:25
+Tasks: 297 total,   3 running, 294 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3180524K used,   835580K free,   247384K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1798680K cached
+400%cpu  23%user   0%nice  35%sys 273%idle   0%iow   0%irq   0%sirq  69%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 246M 157M S 38.4   6.2   4:34.56 com.mymusic.cutter
+ 2630 u0_i9000     10 -10 231G 212M 129M S  7.6   5.3   0:23.51 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  468 mediacodec   20   0  11G  36M  23M S  7.6   0.9   0:08.36 media.swcodec oid.media.swcodec/bin/mediaswcodec
+ 3506 shell        20   0  10G 5.1M 4.3M R  3.8   0.1   0:00.02 top -b -n 1
+  377 system       -3  10  11G  29M  15M R  3.8   0.7   0:56.66 android.hardware.graphics.composer3-service.ranchu
+  353 audioserver  20   0  10G  15M  13M S  3.8   0.3   0:02.68 android.hardware.audio.service
+ 3507 shell        20   0  71M 1.8M 1.4M R  0.0   0.0   0:00.00 head -14
+ 3504 shell        20   0  10G 3.3M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3300 root         20   0    0    0    0 I  0.0   0.0   0:00.23 [kworker/1:1-virtio_vsock]
+MemTotal:        4016104 kB
+MemFree:          834572 kB
+MemAvailable:    2581708 kB
+Buffers:          247384 kB
+17:03:41
+Tasks: 297 total,   1 running, 296 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3161268K used,   854836K free,   247408K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1799048K cached
+400%cpu  31%user   0%nice  73%sys 200%idle   0%iow   0%irq   4%sirq  92%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 247M 157M S 57.6   6.2   4:40.91 com.mymusic.cutter
+ 2630 u0_i9000     10 -10 231G 210M 129M S 15.3   5.3   0:25.27 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  377 system       -3  10  11G  29M  15M S  7.6   0.7   0:58.05 android.hardware.graphics.composer3-service.ranchu
+  364 system       20   0  10G 6.8M 5.8M S  7.6   0.1   0:01.41 android.hardware.sensors-service.multihal
+ 3512 shell        20   0  10G 4.9M 4.1M R  3.8   0.1   0:00.01 top -b -n 1
+  409 system       -3  -8  11G  40M  25M S  3.8   1.0   0:20.17 surfaceflinger
+ 3513 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 head -14
+ 3510 shell        20   0  10G 3.3M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3300 root         20   0    0    0    0 I  0.0   0.0   0:00.23 [kworker/1:1-events]
+MemTotal:        4016104 kB
+MemFree:          854836 kB
+MemAvailable:    2602000 kB
+Buffers:          247408 kB
+17:03:56
+Tasks: 298 total,   1 running, 297 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3217088K used,   799016K free,   247496K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1798472K cached
+400%cpu  24%user   0%nice 118%sys  45%idle   0%iow   0%irq   3%sirq 209%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 286M 157M S 72.7   7.2   4:53.69 com.mymusic.cutter
+  874 u0_a117      20   0  13G 243M 131M S 27.2   6.2   0:14.89 com.android.systemui
+  409 system       -3  -8  11G  41M  25M S 15.1   1.0   0:20.57 surfaceflinger
+  174 root         20   0    0    0    0 I 12.1   0.0   0:02.84 [kworker/3:2-events]
+  377 system       -3  10  11G  29M  15M S  9.0   0.7   1:00.98 android.hardware.graphics.composer3-service.ranchu
+ 3555 shell        20   0  10G 4.8M 4.0M R  6.0   0.1   0:00.01 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 211M 129M S  3.0   5.3   0:26.22 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  528 system       18  -2  15G 359M 238M S  3.0   9.1   0:18.11 system_server
+  468 mediacodec   20   0  11G  37M  24M S  3.0   0.9   0:09.15 media.swcodec oid.media.swcodec/bin/mediaswcodec
+MemTotal:        4016104 kB
+MemFree:          798512 kB
+MemAvailable:    2530388 kB
+Buffers:          247496 kB
+17:04:12
+Tasks: 298 total,   3 running, 295 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3237080K used,   779024K free,   247560K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1799184K cached
+400%cpu  17%user   3%nice  79%sys 148%idle   0%iow   0%irq   0%sirq 152%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 298M 158M R 93.1   7.6   5:07.93 com.mymusic.cutter
+  360 media        20   0  11G  31M  17M S 34.4   0.7   0:43.94 android.hardware.media.c2@1.0-service-goldfish
+  377 system       -3  10  11G  29M  15M S 31.0   0.7   1:04.65 android.hardware.graphics.composer3-service.ranchu
+ 3567 shell        20   0  10G 5.1M 4.3M R  6.8   0.1   0:00.02 top -b -n 1
+  443 logd         30  10  10G 3.9M 3.1M S  6.8   0.1   0:05.51 logcat -f /dev/hvc1 *:V
+  468 mediacodec   20   0  11G  38M  24M S  3.4   0.9   0:09.96 media.swcodec oid.media.swcodec/bin/mediaswcodec
+ 3568 shell        20   0  10G 4.3M 3.7M S  0.0   0.1   0:00.00 head -14
+ 3565 shell        20   0  10G 3.4M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3551 root         20   0    0    0    0 I  0.0   0.0   0:00.08 [kworker/0:0-events]
+MemTotal:        4016104 kB
+MemFree:          778524 kB
+MemAvailable:    2510460 kB
+Buffers:          247560 kB
+17:04:27
+Tasks: 298 total,   8 running, 290 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3245532K used,   770572K free,   247592K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1799568K cached
+400%cpu  19%user   0%nice  71%sys 123%idle   0%iow   0%irq   3%sirq 184%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 301M 158M S 67.7   7.6   5:21.32 com.mymusic.cutter
+  360 media        20   0  11G  31M  17M S 25.8   0.7   0:47.90 android.hardware.media.c2@1.0-service-goldfish
+  874 u0_a117      20   0  13G 234M 131M R 12.9   5.9   0:18.27 com.android.systemui
+  443 logd         30  10  10G 3.9M 3.1M S  9.6   0.1   0:05.83 logcat -f /dev/hvc1 *:V
+  528 system       18  -2  15G 337M 232M R  6.4   8.5   0:18.52 system_server
+ 3577 shell        20   0  10G 5.0M 4.2M R  3.2   0.1   0:00.02 top -b -n 1
+ 3300 root         20   0    0    0    0 R  3.2   0.0   0:00.45 [kworker/1:1+virtio_vsock]
+ 2630 u0_i9000     10 -10 231G 211M 129M S  3.2   5.3   0:27.03 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+ 1070 bluetooth    20   0  13G 128M  77M R  3.2   3.2   0:00.47 com.android.bluetooth
+MemTotal:        4016104 kB
+MemFree:          770068 kB
+MemAvailable:    2499000 kB
+Buffers:          247592 kB
+17:04:43
+Tasks: 299 total,   1 running, 298 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3259532K used,   756572K free,   247664K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1800240K cached
+400%cpu  36%user   4%nice  57%sys 218%idle   0%iow   0%irq   0%sirq  86%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 304M 159M S 60.7   7.7   5:31.02 com.mymusic.cutter
+  468 mediacodec   20   0  11G  38M  25M S 32.1   0.9   0:11.04 media.swcodec oid.media.swcodec/bin/mediaswcodec
+  874 u0_a117      20   0  13G 239M 131M S 10.7   6.0   0:22.86 com.android.systemui
+ 3584 shell        20   0  10G 5.1M 4.3M R  3.5   0.1   0:00.02 top -b -n 1
+  459 mediaex      20   0  11G  32M  24M S  3.5   0.8   0:01.12 media.extractor aextractor
+  377 system       -3  10  11G  29M  15M S  3.5   0.7   1:12.62 android.hardware.graphics.composer3-service.ranchu
+ 3585 shell        20   0  10G 3.5M 2.9M S  0.0   0.0   0:00.01 head -14
+ 3582 shell        20   0  10G 3.3M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3581 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/u8:1]
+MemTotal:        4016104 kB
+MemFree:          756572 kB
+MemAvailable:    2485584 kB
+Buffers:          247664 kB
+17:04:58
+Tasks: 302 total,   2 running, 300 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3290708K used,   725396K free,   249092K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1801436K cached
+400%cpu  46%user   4%nice 100%sys 121%idle   7%iow   0%irq  14%sirq 107%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 305M 159M S 46.4   7.7   5:42.63 com.mymusic.cutter
+ 1537 u0_a137      20   0  13G 144M  76M S 46.4   3.6   0:04.56 com.android.providers.media.module
+  174 root         20   0    0    0    0 I 21.4   0.0   0:06.55 [kworker/3:2-events]
+  468 mediacodec   20   0  11G  39M  25M S 10.7   0.9   0:13.44 media.swcodec oid.media.swcodec/bin/mediaswcodec
+  360 media        20   0  11G  31M  17M S 10.7   0.7   0:53.23 android.hardware.media.c2@1.0-service-goldfish
+  528 system       18  -2  15G 360M 232M S  7.1   9.1   0:19.59 system_server
+  329 root         20   0  10G 3.0M 2.5M S  7.1   0.0   0:01.78 dhcpclient -i wlan0 --no-gateway
+   33 root         20   0    0    0    0 S  7.1   0.0   0:03.00 [ksoftirqd/3]
+ 3622 shell        20   0  10G 5.1M 4.3M R  3.5   0.1   0:00.02 top -b -n 1
+MemTotal:        4016104 kB
+MemFree:          752036 kB
+MemAvailable:    2484084 kB
+Buffers:          249092 kB
+17:05:14
+Tasks: 302 total,   3 running, 299 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3286664K used,   729440K free,   251852K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1802536K cached
+400%cpu  46%user   4%nice 123%sys  58%idle   4%iow   0%irq  15%sirq 150%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 1537 u0_a137      20   0  13G 146M  76M S 65.3   3.7   0:11.89 com.android.providers.media.module
+ 2592 u0_a141      10 -10  29G 296M 159M S 53.8   7.5   5:52.35 com.mymusic.cutter
+  174 root         20   0    0    0    0 R 19.2   0.0   0:08.96 [kworker/3:2+events]
+  468 mediacodec   20   0  11G  39M  26M S 11.5   0.9   0:15.16 media.swcodec oid.media.swcodec/bin/mediaswcodec
+ 3661 shell        20   0  10G 5.1M 4.2M R  7.6   0.1   0:00.01 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 208M 129M S  7.6   5.2   0:28.65 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  528 system       18  -2  15G 367M 232M S  7.6   9.3   0:20.84 system_server
+  329 root         20   0  10G 3.0M 2.5M S  7.6   0.0   0:02.60 dhcpclient -i wlan0 --no-gateway
+   33 root         20   0    0    0    0 R  7.6   0.0   0:04.31 [ksoftirqd/3]
+MemTotal:        4016104 kB
+MemFree:          729188 kB
+MemAvailable:    2467652 kB
+Buffers:          251852 kB
+17:05:29
+Tasks: 299 total,   1 running, 298 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3304172K used,   711932K free,   253160K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1803444K cached
+400%cpu  73%user   0%nice 108%sys  54%idle   0%iow   0%irq   4%sirq 162%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 301M 160M S 65.3   7.6   6:07.09 com.mymusic.cutter
+ 2630 u0_i9000     10 -10 231G 252M 133M S 50.0   6.4   0:30.36 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  360 media        20   0  11G  32M  17M S 26.9   0.8   0:58.43 android.hardware.media.c2@1.0-service-goldfish
+  443 logd         30  10  10G 3.9M 3.1M S 15.3   0.1   0:09.33 logcat -f /dev/hvc1 *:V
+ 3741 shell        20   0  10G 5.2M 4.4M R  7.6   0.1   0:00.01 top -b -n 1
+ 3300 root         20   0    0    0    0 I  7.6   0.0   0:01.13 [kworker/1:1-events]
+  528 system       18  -2  15G 358M 232M S  7.6   9.1   0:21.24 system_server
+  468 mediacodec   20   0  11G  39M  26M S  7.6   0.9   0:16.15 media.swcodec oid.media.swcodec/bin/mediaswcodec
+  409 system       -3  -8  11G  41M  25M S  7.6   1.0   0:22.01 surfaceflinger
+MemTotal:        4016104 kB
+MemFree:          710924 kB
+MemAvailable:    2454684 kB
+Buffers:          253160 kB
+17:05:45
+Tasks: 299 total,   2 running, 297 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3263320K used,   752784K free,   253184K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1802328K cached
+400%cpu  20%user   0%nice  12%sys 344%idle   0%iow   0%irq   0%sirq  24%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 264M 159M S 16.0   6.7   6:11.94 com.mymusic.cutter
+ 3767 shell        20   0  10G 5.1M 4.3M R  4.0   0.1   0:00.01 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 228M 133M S  4.0   5.8   0:31.41 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  400 audioserver  20   0  11G  28M  23M S  4.0   0.7   0:03.34 audioserver
+  377 system       -3  10  11G  29M  15M S  4.0   0.7   1:16.33 android.hardware.graphics.composer3-service.ranchu
+ 3768 shell        20   0  10G 3.5M 2.9M S  0.0   0.0   0:00.00 head -14
+ 3765 shell        20   0  10G 3.4M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3581 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/u8:1]
+ 3551 root         20   0    0    0    0 I  0.0   0.0   0:00.52 [kworker/0:0-events_power_efficient]
+MemTotal:        4016104 kB
+MemFree:          752784 kB
+MemAvailable:    2511976 kB
+Buffers:          253184 kB
+17:06:00
+Tasks: 299 total,   1 running, 298 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3263572K used,   752532K free,   253188K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1802596K cached
+400%cpu  16%user   0%nice  12%sys 372%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 265M 159M S 12.0   6.7   6:14.14 com.mymusic.cutter
+ 3773 shell        20   0  10G 5.0M 4.3M R  4.0   0.1   0:00.00 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 228M 133M S  4.0   5.8   0:32.02 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+ 3774 shell        20   0  10G 3.5M 2.9M S  0.0   0.0   0:00.00 head -14
+ 3771 shell        20   0  10G 3.3M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3581 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/u8:1]
+ 3551 root         20   0    0    0    0 I  0.0   0.0   0:00.52 [kworker/0:0-virtio_vsock]
+ 3300 root         20   0    0    0    0 I  0.0   0.0   0:01.39 [kworker/1:1-events]
+ 2680 u0_a103      20   0  29G 133M  87M S  0.0   3.3   0:00.06 com.android.webview:webview_apk
+MemTotal:        4016104 kB
+MemFree:          750768 kB
+MemAvailable:    2509964 kB
+Buffers:          253188 kB
+17:06:15
+Tasks: 299 total,   1 running, 298 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3265588K used,   750516K free,   253196K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1802860K cached
+400%cpu  24%user   0%nice   4%sys 372%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 266M 159M S 12.0   6.7   6:16.22 com.mymusic.cutter
+ 3779 shell        20   0  10G 5.0M 4.2M R  4.0   0.1   0:00.01 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 228M 133M S  4.0   5.8   0:32.64 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  409 system       -3  -8  11G  40M  25M S  4.0   1.0   0:22.43 surfaceflinger
+  377 system       -3  10  11G  29M  15M S  4.0   0.7   1:16.51 android.hardware.graphics.composer3-service.ranchu
+  353 audioserver  20   0  10G  15M  13M S  4.0   0.3   0:03.59 android.hardware.audio.service
+ 3780 shell        20   0  10G 3.6M 2.9M S  0.0   0.0   0:00.00 head -14
+ 3777 shell        20   0  10G 3.2M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3581 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/u8:1]
+MemTotal:        4016104 kB
+MemFree:          749508 kB
+MemAvailable:    2508712 kB
+Buffers:          253196 kB
+17:06:31
+Tasks: 299 total,   1 running, 298 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3265084K used,   751020K free,   253196K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1803128K cached
+400%cpu  12%user   0%nice  23%sys 338%idle   0%iow   0%irq   0%sirq  27%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 267M 160M S 19.2   6.7   6:18.36 com.mymusic.cutter
+ 3785 shell        20   0  10G 5.1M 4.3M R  3.8   0.1   0:00.01 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 228M 133M S  3.8   5.8   0:33.24 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  409 system       -3  -8  11G  40M  25M S  3.8   1.0   0:22.57 surfaceflinger
+  400 audioserver  20   0  11G  28M  23M S  3.8   0.7   0:03.65 audioserver
+ 3786 shell        20   0  10G 4.2M 3.5M S  0.0   0.1   0:00.00 head -14
+ 3783 shell        20   0  10G 3.3M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3581 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/u8:1]
+ 3551 root         20   0    0    0    0 I  0.0   0.0   0:00.53 [kworker/0:0-virtio_vsock]
+MemTotal:        4016104 kB
+MemFree:          750012 kB
+MemAvailable:    2509216 kB
+Buffers:          253196 kB
+17:06:46
+Tasks: 299 total,   1 running, 298 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3266092K used,   750012K free,   253196K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1803376K cached
+400%cpu  16%user   0%nice   8%sys 376%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 267M 160M S 12.0   6.8   6:20.49 com.mymusic.cutter
+ 3791 shell        20   0  10G 5.1M 4.3M R  4.0   0.1   0:00.00 top -b -n 1
+ 3300 root         20   0    0    0    0 I  4.0   0.0   0:01.72 [kworker/1:1-virtio_vsock]
+ 2630 u0_i9000     10 -10 231G 228M 133M S  4.0   5.8   0:33.87 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  377 system       -3  10  11G  29M  15M S  4.0   0.7   1:16.71 android.hardware.graphics.composer3-service.ranchu
+ 3792 shell        20   0  10G 3.6M 2.9M S  0.0   0.0   0:00.00 head -14
+ 3789 shell        20   0  10G 3.4M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3581 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/u8:1]
+ 3551 root         20   0    0    0    0 I  0.0   0.0   0:00.53 [kworker/0:0-events]
+MemTotal:        4016104 kB
+MemFree:          749760 kB
+MemAvailable:    2508964 kB
+Buffers:          253196 kB
+17:07:01
+Tasks: 299 total,   1 running, 298 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3265588K used,   750516K free,   253196K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1803648K cached
+400%cpu  12%user   0%nice   4%sys 385%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 268M 160M S 15.3   6.8   6:22.59 com.mymusic.cutter
+ 2630 u0_i9000     10 -10 231G 229M 133M S  3.8   5.8   0:34.48 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  468 mediacodec   20   0  11G  38M  25M S  3.8   0.9   0:17.75 media.swcodec oid.media.swcodec/bin/mediaswcodec
+ 3798 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 head -14
+ 3797 shell        20   0  10G 4.9M 4.1M R  0.0   0.1   0:00.01 top -b -n 1
+ 3795 shell        20   0  10G 3.2M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3581 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/u8:1]
+ 3551 root         20   0    0    0    0 I  0.0   0.0   0:00.53 [kworker/0:0-events]
+ 3300 root         20   0    0    0    0 I  0.0   0.0   0:01.84 [kworker/1:1-events]
+MemTotal:        4016104 kB
+MemFree:          749004 kB
+MemAvailable:    2508208 kB
+Buffers:          253196 kB
+17:07:16
+Tasks: 298 total,   1 running, 297 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3265336K used,   750768K free,   253224K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1803920K cached
+400%cpu   8%user   0%nice  16%sys 372%idle   0%iow   0%irq   0%sirq   4%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 269M 160M S 16.0   6.8   6:24.68 com.mymusic.cutter
+ 3803 shell        20   0  10G 5.1M 4.3M R  8.0   0.1   0:00.00 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 227M 133M S  8.0   5.7   0:35.13 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  468 mediacodec   20   0  11G  39M  26M S  8.0   0.9   0:18.00 media.swcodec oid.media.swcodec/bin/mediaswcodec
+ 3300 root         20   0    0    0    0 I  4.0   0.0   0:01.95 [kworker/1:1-events]
+  409 system       -3  -8  11G  40M  25M S  4.0   1.0   0:22.97 surfaceflinger
+ 3804 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 head -14
+ 3801 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3581 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/u8:1]
+MemTotal:        4016104 kB
+MemFree:          750768 kB
+MemAvailable:    2510004 kB
+Buffers:          253224 kB
+17:07:32
+Tasks: 298 total,   1 running, 297 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3265084K used,   751020K free,   253224K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1804204K cached
+400%cpu  12%user   0%nice   8%sys 380%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 270M 161M S 12.0   6.8   6:26.86 com.mymusic.cutter
+ 2630 u0_i9000     10 -10 231G 227M 133M S  4.0   5.8   0:35.74 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  874 u0_a117      20   0  13G 244M 132M S  4.0   6.2   0:23.55 com.android.systemui
+  409 system       -3  -8  11G  40M  25M S  4.0   1.0   0:23.11 surfaceflinger
+   18 root         RT   0    0    0    0 S  4.0   0.0   0:00.04 [migration/0]
+ 3810 shell        20   0  10G 4.7M 4.0M S  0.0   0.1   0:00.00 head -14
+ 3809 shell        20   0  10G 5.0M 4.2M R  0.0   0.1   0:00.01 top -b -n 1
+ 3807 shell        20   0  10G 3.2M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3581 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/u8:1]
+MemTotal:        4016104 kB
+MemFree:          751020 kB
+MemAvailable:    2510256 kB
+Buffers:          253224 kB
+17:07:47
+Tasks: 298 total,   1 running, 297 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3253744K used,   762360K free,   253224K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1804280K cached
+400%cpu  12%user   0%nice   4%sys 384%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 271M 161M S  8.0   6.9   6:28.97 com.mymusic.cutter
+ 3815 shell        20   0  10G 5.1M 4.3M R  4.0   0.1   0:00.01 top -b -n 1
+ 3816 shell        20   0  10G 3.6M 2.9M S  0.0   0.0   0:00.00 head -14
+ 3813 shell        20   0  10G 3.3M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3581 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/u8:1]
+ 3551 root         20   0    0    0    0 I  0.0   0.0   0:00.54 [kworker/0:0-events]
+ 3300 root         20   0    0    0    0 I  0.0   0.0   0:02.18 [kworker/1:1-events]
+ 2680 u0_a103      20   0  29G 133M  87M S  0.0   3.3   0:00.06 com.android.webview:webview_apk
+ 2630 u0_i9000     10 -10 231G 227M 133M S  0.0   5.7   0:36.35 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+MemTotal:        4016104 kB
+MemFree:          788552 kB
+MemAvailable:    2547788 kB
+Buffers:          253224 kB
+17:08:02
+Tasks: 298 total,   1 running, 297 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3228792K used,   787312K free,   253224K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1804392K cached
+400%cpu  12%user   0%nice   8%sys 380%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 271M 161M S 12.0   6.9   6:31.08 com.mymusic.cutter
+ 3821 shell        20   0  10G 5.1M 4.3M R  8.0   0.1   0:00.00 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 228M 133M S  4.0   5.8   0:36.95 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+ 3822 shell        20   0  10G 3.5M 2.9M S  0.0   0.0   0:00.00 head -14
+ 3819 shell        20   0  10G 3.3M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3581 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/u8:1]
+ 3551 root         20   0    0    0    0 I  0.0   0.0   0:00.54 [kworker/0:0-virtio_vsock]
+ 3300 root         20   0    0    0    0 I  0.0   0.0   0:02.30 [kworker/1:1-events]
+ 2680 u0_a103      20   0  29G 133M  87M S  0.0   3.3   0:00.06 com.android.webview:webview_apk
+MemTotal:        4016104 kB
+MemFree:          787312 kB
+MemAvailable:    2546548 kB
+Buffers:          253224 kB
+17:08:18
+Tasks: 298 total,   1 running, 297 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3228792K used,   787312K free,   253224K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1804500K cached
+400%cpu  16%user   0%nice  12%sys 356%idle   0%iow   0%irq   0%sirq  16%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 272M 161M S 24.0   6.9   6:33.16 com.mymusic.cutter
+ 3827 shell        20   0  10G 5.2M 4.2M R  4.0   0.1   0:00.00 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 228M 133M S  4.0   5.8   0:37.56 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  468 mediacodec   20   0  11G  39M  26M S  4.0   1.0   0:19.04 media.swcodec oid.media.swcodec/bin/mediaswcodec
+  443 logd         30  10  10G 3.9M 3.1M S  4.0   0.1   0:09.45 logcat -f /dev/hvc1 *:V
+  423 shell        20   0  10G  11M 5.6M S  4.0   0.2   0:02.82 adbd --root_seclabel=u:r:su:s0
+  377 system       -3  10  11G  29M  15M S  4.0   0.7   1:17.29 android.hardware.graphics.composer3-service.ranchu
+ 3828 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 head -14
+ 3825 shell        20   0  10G 3.3M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+MemTotal:        4016104 kB
+MemFree:          787312 kB
+MemAvailable:    2546548 kB
+Buffers:          253224 kB
+17:08:33
+Tasks: 298 total,   1 running, 297 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3229044K used,   787060K free,   253224K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1804620K cached
+400%cpu  16%user   0%nice   4%sys 376%idle   0%iow   0%irq   4%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 273M 161M S 12.0   6.9   6:35.32 com.mymusic.cutter
+ 3833 shell        20   0  10G 5.1M 4.3M R  4.0   0.1   0:00.01 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 229M 133M S  4.0   5.8   0:38.15 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  423 shell        20   0  10G  11M 5.6M S  4.0   0.2   0:02.83 adbd --root_seclabel=u:r:su:s0
+ 3834 shell        20   0  10G 3.6M 2.9M S  0.0   0.0   0:00.00 head -14
+ 3831 shell        20   0  10G 3.3M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3581 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/u8:1]
+ 3551 root         20   0    0    0    0 I  0.0   0.0   0:00.55 [kworker/0:0-virtio_vsock]
+ 3300 root         20   0    0    0    0 I  0.0   0.0   0:02.52 [kworker/1:1-events]
+MemTotal:        4016104 kB
+MemFree:          785548 kB
+MemAvailable:    2544784 kB
+Buffers:          253224 kB
+17:08:48
+Tasks: 298 total,   1 running, 297 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3231816K used,   784288K free,   253224K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1804688K cached
+400%cpu  16%user   0%nice  12%sys 372%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 273M 161M S 12.0   6.9   6:37.46 com.mymusic.cutter
+ 3839 shell        20   0  10G 5.1M 4.2M R  4.0   0.1   0:00.01 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 229M 133M S  4.0   5.8   0:38.78 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  528 system       18  -2  15G 360M 232M S  4.0   9.1   0:21.96 system_server
+  409 system       -3  -8  11G  40M  25M S  4.0   1.0   0:23.79 surfaceflinger
+ 3840 shell        20   0  10G 3.5M 2.9M S  0.0   0.0   0:00.00 head -14
+ 3837 shell        20   0  10G 3.3M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3581 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/u8:1]
+ 3551 root         20   0    0    0    0 I  0.0   0.0   0:00.55 [kworker/0:0-virtio_vsock]
+MemTotal:        4016104 kB
+MemFree:          783532 kB
+MemAvailable:    2542768 kB
+Buffers:          253224 kB
+17:09:04
+Tasks: 298 total,   1 running, 297 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3233300K used,   782804K free,   253224K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1804704K cached
+400%cpu  24%user   0%nice  16%sys 348%idle   0%iow   0%irq   0%sirq  12%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 274M 161M S 20.0   6.9   6:39.64 com.mymusic.cutter
+ 3845 shell        20   0  10G 4.9M 4.0M R  4.0   0.1   0:00.01 top -b -n 1
+  409 system       -3  -8  11G  40M  25M S  4.0   1.0   0:23.93 surfaceflinger
+  377 system       -3  10  11G  29M  15M S  4.0   0.7   1:17.56 android.hardware.graphics.composer3-service.ranchu
+ 3846 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 head -14
+ 3843 shell        20   0  10G 3.3M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3581 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/u8:1]
+ 3551 root         20   0    0    0    0 I  0.0   0.0   0:00.55 [kworker/0:0-mm_percpu_wq]
+ 3300 root         20   0    0    0    0 I  0.0   0.0   0:02.75 [kworker/1:1-events]
+MemTotal:        4016104 kB
+MemFree:          781040 kB
+MemAvailable:    2540276 kB
+Buffers:          253224 kB
+17:09:19
+Tasks: 297 total,   1 running, 296 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3235316K used,   780788K free,   253244K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1804712K cached
+400%cpu  15%user   0%nice   0%sys 385%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 274M 161M S 11.5   6.9   6:41.83 com.mymusic.cutter
+ 3851 shell        20   0  10G 5.3M 4.4M R  3.8   0.1   0:00.01 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 228M 133M S  3.8   5.8   0:40.15 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+ 3852 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 head -14
+ 3849 shell        20   0  10G 3.3M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3581 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/u8:1]
+ 3551 root         20   0    0    0    0 I  0.0   0.0   0:00.55 [kworker/0:0-virtio_vsock]
+ 3300 root         20   0    0    0    0 I  0.0   0.0   0:02.86 [kworker/1:1-events]
+ 2680 u0_a103      20   0  29G 133M  87M S  0.0   3.3   0:00.06 com.android.webview:webview_apk
+MemTotal:        4016104 kB
+MemFree:          779276 kB
+MemAvailable:    2538532 kB
+Buffers:          253244 kB
+17:09:34
+Tasks: 297 total,   1 running, 296 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3233048K used,   783056K free,   253244K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1804740K cached
+400%cpu  24%user   0%nice   4%sys 372%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 262M 161M S 16.0   6.6   6:44.12 com.mymusic.cutter
+ 3857 shell        20   0  10G 5.1M 4.3M R  4.0   0.1   0:00.00 top -b -n 1
+ 3300 root         20   0    0    0    0 I  4.0   0.0   0:02.97 [kworker/1:1-events]
+ 2630 u0_i9000     10 -10 231G 227M 133M S  4.0   5.7   0:40.88 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+ 3858 shell        20   0  10G 3.6M 2.9M S  0.0   0.0   0:00.00 head -14
+ 3855 shell        20   0  10G 3.3M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3581 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/u8:1]
+ 3551 root         20   0    0    0    0 I  0.0   0.0   0:00.55 [kworker/0:0-events]
+ 2680 u0_a103      20   0  29G 133M  87M S  0.0   3.3   0:00.06 com.android.webview:webview_apk
+MemTotal:        4016104 kB
+MemFree:          781292 kB
+MemAvailable:    2540548 kB
+Buffers:          253244 kB
+17:09:50
+Tasks: 297 total,   1 running, 296 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3235568K used,   780536K free,   253248K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1804752K cached
+400%cpu  16%user   0%nice  20%sys 344%idle   0%iow   0%irq   0%sirq  20%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 260M 161M S 20.0   6.6   6:46.40 com.mymusic.cutter
+ 2630 u0_i9000     10 -10 231G 228M 133M S  8.0   5.8   0:41.57 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  400 audioserver  20   0  11G  28M  23M S  8.0   0.7   0:05.03 audioserver
+  409 system       -3  -8  11G  40M  25M S  4.0   1.0   0:24.37 surfaceflinger
+  377 system       -3  10  11G  29M  15M S  4.0   0.7   1:17.85 android.hardware.graphics.composer3-service.ranchu
+ 3864 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 head -14
+ 3863 shell        20   0  10G 5.1M 4.3M R  0.0   0.1   0:00.01 top -b -n 1
+ 3861 shell        20   0  10G 3.3M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3581 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/u8:1]
+MemTotal:        4016104 kB
+MemFree:          808484 kB
+MemAvailable:    2567744 kB
+Buffers:          253248 kB
+17:10:05
+Tasks: 296 total,   1 running, 295 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3208792K used,   807312K free,   253248K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1804756K cached
+400%cpu  16%user   0%nice  16%sys 368%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 260M 161M S 16.0   6.6   6:48.70 com.mymusic.cutter
+ 2630 u0_i9000     10 -10 231G 228M 133M S  8.0   5.8   0:42.31 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+ 3870 shell        20   0  10G 4.9M 4.1M R  4.0   0.1   0:00.01 top -b -n 1
+  468 mediacodec   20   0  11G  40M  27M S  4.0   1.0   0:20.88 media.swcodec oid.media.swcodec/bin/mediaswcodec
+  377 system       -3  10  11G  29M  15M S  4.0   0.7   1:17.95 android.hardware.graphics.composer3-service.ranchu
+ 3871 shell        20   0  10G 3.5M 2.9M S  0.0   0.0   0:00.00 head -14
+ 3868 shell        20   0  10G 3.3M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3867 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/u8:1-phy1]
+ 3551 root         20   0    0    0    0 I  0.0   0.0   0:00.55 [kworker/0:0-events]
+MemTotal:        4016104 kB
+MemFree:          806304 kB
+MemAvailable:    2565564 kB
+Buffers:          253248 kB
+17:10:20
+Tasks: 296 total,   1 running, 295 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3211048K used,   805056K free,   253248K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1804756K cached
+400%cpu  20%user   0%nice   8%sys 372%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 261M 161M S 12.0   6.6   6:50.98 com.mymusic.cutter
+ 2630 u0_i9000     10 -10 231G 229M 133M S  4.0   5.8   0:43.05 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+ 1045 network_stack 20  0  13G 116M  65M S  4.0   2.9   0:00.35 com.android.networkstack.process
+ 3877 shell        20   0  10G 3.6M 3.0M S  0.0   0.0   0:00.00 head -14
+ 3876 shell        20   0  10G 4.9M 4.2M R  0.0   0.1   0:00.01 top -b -n 1
+ 3874 shell        20   0  10G 3.3M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3867 root         20   0    0    0    0 I  0.0   0.0   0:00.02 [kworker/u8:1-events_unbound]
+ 3551 root         20   0    0    0    0 I  0.0   0.0   0:00.56 [kworker/0:0-events]
+ 3300 root         20   0    0    0    0 I  0.0   0.0   0:03.33 [kworker/1:1-events]
+MemTotal:        4016104 kB
+MemFree:          804552 kB
+MemAvailable:    2563812 kB
+Buffers:          253248 kB
+17:10:35
+Tasks: 296 total,   1 running, 295 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3211552K used,   804552K free,   253248K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1804772K cached
+400%cpu  16%user   0%nice   4%sys 380%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 261M 161M S 12.0   6.6   6:53.10 com.mymusic.cutter
+ 3882 shell        20   0  10G 5.1M 4.1M R  4.0   0.1   0:00.01 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 229M 133M S  4.0   5.8   0:43.69 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  409 system       -3  -8  11G  40M  25M S  4.0   1.0   0:24.81 surfaceflinger
+ 3883 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 head -14
+ 3880 shell        20   0  10G 3.3M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 3867 root         20   0    0    0    0 I  0.0   0.0   0:00.03 [kworker/u8:1-cfg80211]
+ 3551 root         20   0    0    0    0 I  0.0   0.0   0:00.56 [kworker/0:0-virtio_vsock]
+ 3300 root         20   0    0    0    0 I  0.0   0.0   0:03.44 [kworker/1:1-events]
+MemTotal:        4016104 kB
+MemFree:          804300 kB
+MemAvailable:    2563560 kB
+Buffers:          253248 kB
+17:10:51
+Tasks: 297 total,   2 running, 295 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3322688K used,   693416K free,   253248K buffers
+ Swap:  3012072K total,    95488K used,  2916584K free,  1905372K cached
+400%cpu  27%user   0%nice 131%sys 177%idle   0%iow   0%irq   0%sirq  65%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  423 shell        20   0  10G  16M 5.6M S 57.6   0.4   0:03.01 adbd --root_seclabel=u:r:su:s0
+ 2592 u0_a141      10 -10  29G 262M 161M S 19.2   6.6   6:55.20 com.mymusic.cutter
+ 3551 root         20   0    0    0    0 I  7.6   0.0   0:00.56 [kworker/0:0-virtio_vsock]
+  174 root         20   0    0    0    0 R  7.6   0.0   0:10.36 [kworker/3:2+virtio_vsock]
+ 3895 shell        20   0  10G 5.1M 4.3M R  3.8   0.1   0:00.02 top -b -n 1
+ 3892 root         20   0    0    0    0 I  3.8   0.0   0:00.02 [kworker/1:0-virtio_vsock]
+ 2630 u0_i9000     10 -10 231G 228M 133M S  3.8   5.8   0:44.34 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  409 system       -3  -8  11G  40M  25M S  3.8   1.0   0:24.94 surfaceflinger
+  377 system       -3  10  11G  29M  15M S  3.8   0.7   1:18.23 android.hardware.graphics.composer3-service.ranchu
+MemTotal:        4016104 kB
+MemFree:          689888 kB
+MemAvailable:    2552900 kB
+Buffers:          253248 kB
+17:11:06
+Tasks: 285 total,   3 running, 282 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3330948K used,   685156K free,   253284K buffers
+ Swap:  3012072K total,    64512K used,  2947560K free,  1962260K cached
+400%cpu  13%user   0%nice 137%sys  57%idle   0%iow   0%irq   0%sirq 193%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 274M 158M S 93.3   6.9   7:09.14 com.mymusic.cutter
+  377 system       -3  10  11G  29M  15M R 43.3   0.7   1:20.69 android.hardware.graphics.composer3-service.ranchu
+  874 u0_a117      20   0  13G 243M 132M R 13.3   6.2   0:24.66 com.android.systemui
+  360 media        20   0  11G  32M  17M S 10.0   0.8   1:01.82 android.hardware.media.c2@1.0-service-goldfish
+ 4074 shell        20   0  10G 5.0M 4.1M R  6.6   0.1   0:00.01 top -b -n 1
+  774 root         20   0    0    0    0 I  6.6   0.0   0:03.14 [kworker/u8:3-phy1]
+  468 mediacodec   20   0  11G  36M  23M S  6.6   0.9   0:22.64 media.swcodec oid.media.swcodec/bin/mediaswcodec
+ 2630 u0_i9000     10 -10 231G 229M 133M S  3.3   5.8   0:45.24 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+   32 root         RT   0    0    0    0 S  3.3   0.0   0:00.38 [migration/3]
+MemTotal:        4016104 kB
+MemFree:          685156 kB
+MemAvailable:    2590760 kB
+Buffers:          253284 kB
+17:11:22
+Tasks: 285 total,   4 running, 281 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3341696K used,   674408K free,   253312K buffers
+ Swap:  3012072K total,    64512K used,  2947560K free,  1962532K cached
+400%cpu  30%user   4%nice 115%sys  74%idle   0%iow   0%irq   0%sirq 178%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 276M 158M R  140   7.0   7:24.39 com.mymusic.cutter
+  360 media        20   0  11G  32M  17M S 25.9   0.8   1:04.77 android.hardware.media.c2@1.0-service-goldfish
+ 2630 u0_i9000     10 -10 231G 230M 133M S  7.4   5.8   0:46.55 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  377 system       -3  10  11G  29M  15M S  7.4   0.7   1:23.75 android.hardware.graphics.composer3-service.ranchu
+ 4113 shell        20   0  10G 5.0M 4.1M R  3.7   0.1   0:00.02 top -b -n 1
+  468 mediacodec   20   0  11G  37M  24M S  3.7   0.9   0:22.82 media.swcodec oid.media.swcodec/bin/mediaswcodec
+  400 audioserver  20   0  11G  28M  23M S  3.7   0.7   0:05.80 audioserver
+ 4114 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 head -14
+ 4110 shell        20   0  10G 3.3M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+MemTotal:        4016104 kB
+MemFree:          673652 kB
+MemAvailable:    2579284 kB
+Buffers:          253312 kB
+17:11:37
+Tasks: 285 total,   2 running, 283 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3675688K used,   340416K free,   253348K buffers
+ Swap:  3012072K total,    64512K used,  2947560K free,  2296020K cached
+400%cpu  46%user   0%nice  96%sys 100%idle   0%iow   0%irq   0%sirq 157%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 285M 159M S 85.7   7.2   7:41.89 com.mymusic.cutter
+  360 media        20   0  11G  32M  17M S 14.2   0.8   1:06.53 android.hardware.media.c2@1.0-service-goldfish
+  874 u0_a117      20   0  13G 243M 132M S 10.7   6.1   0:25.73 com.android.systemui
+ 4149 shell        20   0  10G 5.1M 4.3M R  7.1   0.1   0:00.01 top -b -n 1
+  443 logd         30  10  10G 3.9M 3.1M R  7.1   0.1   0:10.70 logcat -f /dev/hvc1 *:V
+  377 system       -3  10  11G  29M  15M S  7.1   0.7   1:27.63 android.hardware.graphics.composer3-service.ranchu
+ 4064 root         20   0    0    0    0 I  3.5   0.0   0:00.12 [kworker/0:2-events]
+ 3897 root         20   0    0    0    0 I  3.5   0.0   0:00.26 [kworker/2:0-virtio_vsock]
+ 2630 u0_i9000     10 -10 231G 235M 133M S  3.5   5.9   0:47.80 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+MemTotal:        4016104 kB
+MemFree:          339912 kB
+MemAvailable:    2583132 kB
+Buffers:          253348 kB
+17:11:53
+Tasks: 290 total,   3 running, 287 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3771080K used,   245024K free,   253384K buffers
+ Swap:  3012072K total,    64512K used,  2947560K free,  2346756K cached
+400%cpu  17%user   0%nice 128%sys  79%idle   0%iow   0%irq   3%sirq 172%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 297M 160M S  124   7.5   7:57.69 com.mymusic.cutter
+  377 system       -3  10  11G  29M  15M R 20.6   0.7   1:31.61 android.hardware.graphics.composer3-service.ranchu
+  360 media        20   0  11G  32M  17M S 17.2   0.8   1:08.32 android.hardware.media.c2@1.0-service-goldfish
+    8 root         20   0    0    0    0 I 10.3   0.0   0:02.53 [kworker/u8:0-events_unbound]
+ 2630 u0_i9000     10 -10 231G 235M 133M S  6.8   5.9   0:48.94 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  423 shell        20   0  10G  13M 5.6M S  6.8   0.3   0:04.16 adbd --root_seclabel=u:r:su:s0
+ 3867 root         20   0    0    0    0 I  3.4   0.0   0:00.71 [kworker/u8:1-phy1]
+  409 system       -3  -8  11G  40M  25M S  3.4   1.0   0:26.02 surfaceflinger
+ 4291 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.01 head -14
+MemTotal:        4016104 kB
+MemFree:          245024 kB
+MemAvailable:    2536708 kB
+Buffers:          253384 kB
+17:12:08
+Tasks: 288 total,   3 running, 285 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3782944K used,   233160K free,   253404K buffers
+ Swap:  3012072K total,    64512K used,  2947560K free,  2347080K cached
+400%cpu  27%user   4%nice 127%sys  81%idle   0%iow   0%irq   0%sirq 162%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 299M 160M S  103   7.6   8:11.79 com.mymusic.cutter
+  377 system       -3  10  11G  29M  15M S 50.0   0.7   1:35.63 android.hardware.graphics.composer3-service.ranchu
+  360 media        20   0  11G  32M  17M S 11.5   0.8   1:10.47 android.hardware.media.c2@1.0-service-goldfish
+ 2630 u0_i9000     10 -10 231G 236M 133M S  7.6   6.0   0:50.12 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+ 4297 shell        20   0  10G 5.1M 4.3M R  3.8   0.1   0:00.01 top -b -n 1
+  468 mediacodec   20   0  11G  37M  24M S  3.8   0.9   0:24.42 media.swcodec oid.media.swcodec/bin/mediaswcodec
+  409 system       -3  -8  11G  41M  25M S  3.8   1.0   0:26.26 surfaceflinger
+  353 audioserver  20   0  10G  15M  13M S  3.8   0.3   0:06.35 android.hardware.audio.service
+   33 root         20   0    0    0    0 S  3.8   0.0   0:04.99 [ksoftirqd/3]
+MemTotal:        4016104 kB
+MemFree:          233160 kB
+MemAvailable:    2524856 kB
+Buffers:          253404 kB
+17:12:24
+Tasks: 288 total,   2 running, 286 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3780580K used,   235524K free,   253440K buffers
+ Swap:  3012072K total,    64512K used,  2947560K free,  2346440K cached
+400%cpu   4%user   0%nice   8%sys 388%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 289M 159M R  3.8   7.3   8:17.47 com.mymusic.cutter
+  409 system       -3  -8  11G  41M  25M S  3.8   1.0   0:26.45 surfaceflinger
+ 4313 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 head -14
+ 4312 shell        20   0  10G 5.0M 4.1M R  0.0   0.1   0:00.01 top -b -n 1
+ 4310 shell        20   0  10G 3.4M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 4287 root         20   0    0    0    0 I  0.0   0.0   0:00.55 [kworker/u8:2-phy1]
+ 4219 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/u9:3-fscrypt_read_queue]
+ 4215 root          0 -20    0    0    0 I  0.0   0.0   0:00.01 [kworker/u9:1-fscrypt_read_queue]
+ 4064 root         20   0    0    0    0 I  0.0   0.0   0:00.30 [kworker/0:2-virtio_vsock]
+MemTotal:        4016104 kB
+MemFree:          235272 kB
+MemAvailable:    2527048 kB
+Buffers:          253440 kB
+17:12:39
+Tasks: 288 total,   1 running, 287 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3777500K used,   238604K free,   253452K buffers
+ Swap:  3012072K total,    64512K used,  2947560K free,  2346156K cached
+400%cpu   8%user   0%nice   4%sys 388%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2630 u0_i9000     10 -10 231G 233M 133M S  4.0   5.9   0:51.59 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+ 4344 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 head -14
+ 4343 shell        20   0  10G 5.1M 4.3M R  0.0   0.1   0:00.01 top -b -n 1
+ 4341 shell        20   0  10G 3.3M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 4287 root         20   0    0    0    0 I  0.0   0.0   0:00.57 [kworker/u8:2-phy1]
+ 4219 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/u9:3-fscrypt_read_queue]
+ 4215 root          0 -20    0    0    0 I  0.0   0.0   0:00.01 [kworker/u9:1-fscrypt_read_queue]
+ 4064 root         20   0    0    0    0 I  0.0   0.0   0:00.30 [kworker/0:2-events]
+ 3899 root         20   0    0    0    0 I  0.0   0.0   0:00.27 [kworker/3:1-events]
+MemTotal:        4016104 kB
+MemFree:          238604 kB
+MemAvailable:    2545840 kB
+Buffers:          253452 kB
+17:12:54
+Tasks: 288 total,   1 running, 287 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3777248K used,   238856K free,   253464K buffers
+ Swap:  3012072K total,    64512K used,  2947560K free,  2346108K cached
+400%cpu   4%user   0%nice   8%sys 388%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  409 system       -3  -8  11G  41M  25M S  8.0   1.0   0:26.70 surfaceflinger
+ 2630 u0_i9000     10 -10 231G 232M 133M S  4.0   5.9   0:52.11 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+ 2592 u0_a141      10 -10  29G 297M 159M S  4.0   7.5   8:19.60 com.mymusic.cutter
+  364 system       20   0  10G 6.8M 5.8M S  4.0   0.1   0:02.64 android.hardware.sensors-service.multihal
+ 4360 shell        20   0  10G 3.6M 2.9M S  0.0   0.0   0:00.00 head -14
+ 4359 shell        20   0  10G 5.1M 4.1M R  0.0   0.1   0:00.01 top -b -n 1
+ 4357 shell        20   0  10G 3.3M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 4287 root         20   0    0    0    0 I  0.0   0.0   0:00.58 [kworker/u8:2-phy1]
+ 4219 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/u9:3-fscrypt_read_queue]
+MemTotal:        4016104 kB
+MemFree:          238856 kB
+MemAvailable:    2546108 kB
+Buffers:          253464 kB
+17:13:09
+Tasks: 288 total,   1 running, 287 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3777248K used,   238856K free,   253464K buffers
+ Swap:  3012072K total,    64512K used,  2947560K free,  2346108K cached
+400%cpu   4%user   0%nice   8%sys 384%idle   0%iow   0%irq   0%sirq   4%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 4365 shell        20   0  10G 5.0M 4.2M R  4.0   0.1   0:00.00 top -b -n 1
+ 4366 shell        20   0  10G 3.7M 3.0M S  0.0   0.0   0:00.00 head -14
+ 4363 shell        20   0  10G 3.2M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 4287 root         20   0    0    0    0 I  0.0   0.0   0:00.59 [kworker/u8:2-events_unbound]
+ 4219 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/u9:3-fscrypt_read_queue]
+ 4215 root          0 -20    0    0    0 I  0.0   0.0   0:00.01 [kworker/u9:1-fscrypt_read_queue]
+ 4064 root         20   0    0    0    0 I  0.0   0.0   0:00.31 [kworker/0:2-virtio_vsock]
+ 3899 root         20   0    0    0    0 I  0.0   0.0   0:00.29 [kworker/3:1-events]
+ 3898 root         20   0    0    0    0 I  0.0   0.0   0:00.61 [kworker/1:2-virtio_vsock]
+MemTotal:        4016104 kB
+MemFree:          238856 kB
+MemAvailable:    2546108 kB
+Buffers:          253464 kB
+17:13:25
+Tasks: 288 total,   1 running, 287 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3776996K used,   239108K free,   253480K buffers
+ Swap:  3012072K total,    64512K used,  2947560K free,  2346108K cached
+400%cpu   4%user   0%nice   4%sys 392%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 297M 159M S  4.0   7.5   8:20.26 com.mymusic.cutter
+ 4373 shell        20   0  10G 4.8M 4.1M S  0.0   0.1   0:00.00 head -14
+ 4372 shell        20   0  10G 5.0M 4.2M R  0.0   0.1   0:00.01 top -b -n 1
+ 4370 shell        20   0  10G 3.4M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 4287 root         20   0    0    0    0 I  0.0   0.0   0:00.59 [kworker/u8:2-phy1]
+ 4219 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/u9:3-fscrypt_read_queue]
+ 4215 root          0 -20    0    0    0 I  0.0   0.0   0:00.01 [kworker/u9:1-fscrypt_read_queue]
+ 4064 root         20   0    0    0    0 I  0.0   0.0   0:00.31 [kworker/0:2-virtio_vsock]
+ 3899 root         20   0    0    0    0 I  0.0   0.0   0:00.30 [kworker/3:1-events]
+MemTotal:        4016104 kB
+MemFree:          239108 kB
+MemAvailable:    2546376 kB
+Buffers:          253480 kB
+17:13:40
+Tasks: 288 total,   1 running, 287 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3776240K used,   239864K free,   253480K buffers
+ Swap:  3012072K total,    64512K used,  2947560K free,  2346108K cached
+400%cpu   8%user   0%nice   8%sys 380%idle   0%iow   0%irq   0%sirq   4%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 4378 shell        20   0  10G 5.0M 4.2M R  4.0   0.1   0:00.00 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 232M 133M S  4.0   5.9   0:53.62 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+ 4379 shell        20   0  10G 3.6M 2.9M S  0.0   0.0   0:00.00 head -14
+ 4376 shell        20   0  10G 3.3M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 4287 root         20   0    0    0    0 I  0.0   0.0   0:00.60 [kworker/u8:2-phy1]
+ 4219 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/u9:3-fscrypt_read_queue]
+ 4215 root          0 -20    0    0    0 I  0.0   0.0   0:00.01 [kworker/u9:1-fscrypt_read_queue]
+ 4064 root         20   0    0    0    0 I  0.0   0.0   0:00.31 [kworker/0:2-events]
+ 3899 root         20   0    0    0    0 I  0.0   0.0   0:00.32 [kworker/3:1-events]
+MemTotal:        4016104 kB
+MemFree:          239864 kB
+MemAvailable:    2547132 kB
+Buffers:          253480 kB
+17:13:55
+Tasks: 288 total,   1 running, 287 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3768176K used,   247928K free,   253480K buffers
+ Swap:  3012072K total,    64512K used,  2947560K free,  2346108K cached
+400%cpu  12%user   0%nice   4%sys 384%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 4384 shell        20   0  10G 5.1M 4.3M R  4.0   0.1   0:00.00 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 232M 133M S  4.0   5.9   0:54.12 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+ 2592 u0_a141      10 -10  29G 297M 159M S  4.0   7.5   8:20.92 com.mymusic.cutter
+ 4385 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 head -14
+ 4382 shell        20   0  10G 3.3M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 4287 root         20   0    0    0    0 I  0.0   0.0   0:00.62 [kworker/u8:2-phy1]
+ 4219 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/u9:3-fscrypt_read_queue]
+ 4215 root          0 -20    0    0    0 I  0.0   0.0   0:00.01 [kworker/u9:1-fscrypt_read_queue]
+ 4064 root         20   0    0    0    0 I  0.0   0.0   0:00.31 [kworker/0:2-events]
+MemTotal:        4016104 kB
+MemFree:          247928 kB
+MemAvailable:    2555196 kB
+Buffers:          253480 kB
+17:14:11
+Tasks: 288 total,   1 running, 287 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3744712K used,   271392K free,   253480K buffers
+ Swap:  3012072K total,    64512K used,  2947560K free,  2345896K cached
+400%cpu  12%user   0%nice  16%sys 352%idle   0%iow   0%irq   0%sirq  20%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 259M 159M S 16.0   6.6   8:22.19 com.mymusic.cutter
+ 2630 u0_i9000     10 -10 231G 234M 133M S  8.0   5.9   0:54.81 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+ 4287 root         20   0    0    0    0 I  4.0   0.0   0:00.63 [kworker/u8:2-phy1]
+  468 mediacodec   20   0  11G  36M  23M S  4.0   0.9   0:24.54 media.swcodec oid.media.swcodec/bin/mediaswcodec
+ 4411 shell        20   0  10G 3.7M 3.0M S  0.0   0.0   0:00.00 head -14
+ 4410 shell        20   0  10G 5.1M 4.3M R  0.0   0.1   0:00.01 top -b -n 1
+ 4408 shell        20   0  10G 3.3M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 4219 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/u9:3-fscrypt_read_queue]
+ 4215 root          0 -20    0    0    0 I  0.0   0.0   0:00.01 [kworker/u9:1-fscrypt_read_queue]
+MemTotal:        4016104 kB
+MemFree:          271392 kB
+MemAvailable:    2578456 kB
+Buffers:          253480 kB
+17:14:26
+Tasks: 288 total,   1 running, 287 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3747400K used,   268704K free,   253492K buffers
+ Swap:  3012072K total,    64512K used,  2947560K free,  2346132K cached
+400%cpu  21%user   0%nice  32%sys 293%idle   0%iow   0%irq   0%sirq  54%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 263M 159M S 28.5   6.7   8:30.74 com.mymusic.cutter
+ 2630 u0_i9000     10 -10 231G 237M 133M S 10.7   6.0   0:56.73 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  377 system       -3  10  11G  29M  15M S  7.1   0.7   1:38.49 android.hardware.graphics.composer3-service.ranchu
+  409 system       -3  -8  11G  40M  25M S  3.5   1.0   0:27.57 surfaceflinger
+  353 audioserver  20   0  10G  15M  13M S  3.5   0.3   0:06.57 android.hardware.audio.service
+ 4441 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 head -14
+ 4440 shell        20   0  10G 5.1M 4.3M R  0.0   0.1   0:00.02 top -b -n 1
+ 4438 shell        20   0  10G 3.3M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 4287 root         20   0    0    0    0 I  0.0   0.0   0:00.69 [kworker/u8:2-events_unbound]
+MemTotal:        4016104 kB
+MemFree:          268704 kB
+MemAvailable:    2575956 kB
+Buffers:          253492 kB
+17:14:41
+Tasks: 288 total,   4 running, 284 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3812436K used,   203668K free,   253516K buffers
+ Swap:  3012072K total,    64512K used,  2947560K free,  2491652K cached
+400%cpu  26%user   0%nice 115%sys  78%idle   4%iow   0%irq   0%sirq 178%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 258M 159M S 81.4   6.5   8:44.70 com.mymusic.cutter
+  377 system       -3  10  11G  29M  15M R 25.9   0.7   1:41.66 android.hardware.graphics.composer3-service.ranchu
+ 2630 u0_i9000     10 -10 231G 236M 133M S 22.2   6.0   0:58.89 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+ 4467 shell        20   0  10G 4.9M 4.1M R  7.4   0.1   0:00.01 top -b -n 1
+ 3899 root         20   0    0    0    0 I  3.7   0.0   0:00.37 [kworker/3:1-events]
+  468 mediacodec   20   0  11G  36M  23M S  3.7   0.9   0:25.07 media.swcodec oid.media.swcodec/bin/mediaswcodec
+  423 shell        20   0  10G  12M 5.6M S  3.7   0.3   0:05.76 adbd --root_seclabel=u:r:su:s0
+  409 system       -3  -8  11G  40M  25M S  3.7   1.0   0:27.95 surfaceflinger
+  330 root         20   0    0    0    0 R  3.7   0.0   0:03.42 [kworker/1:4-virtio_vsock]
+MemTotal:        4016104 kB
+MemFree:          200896 kB
+MemAvailable:    2654652 kB
+Buffers:          253516 kB
+17:14:57
+Tasks: 289 total,   1 running, 288 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3654304K used,   361800K free,    73632K buffers
+ Swap:  3012072K total,    64512K used,  2947560K free,  2514216K cached
+400%cpu  26%user   6%nice 106%sys  90%idle   0%iow   0%irq   0%sirq 171%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 259M 160M S 70.9   6.6   8:56.28 com.mymusic.cutter
+ 1537 u0_a137      20   0  13G 149M  76M S 32.2   3.8   0:17.43 com.android.providers.media.module
+  377 system       -3  10  11G  29M  15M S 12.9   0.7   1:44.68 android.hardware.graphics.composer3-service.ranchu
+ 2630 u0_i9000     10 -10 231G 235M 133M S  6.4   5.9   1:00.92 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+ 4491 shell        20   0  10G 4.9M 4.1M R  3.2   0.1   0:00.02 top -b -n 1
+ 3898 root         20   0    0    0    0 I  3.2   0.0   0:00.85 [kworker/1:2-virtio_vsock]
+ 3867 root         20   0    0    0    0 I  3.2   0.0   0:01.56 [kworker/u8:1-ext4-rsv-conversion]
+  528 system       18  -2  15G 349M 232M S  3.2   8.8   0:24.00 system_server
+  461 media        20   0  11G  40M  31M S  3.2   1.0   0:02.48 mediaserver
+MemTotal:        4016104 kB
+MemFree:          361044 kB
+MemAvailable:    2631164 kB
+Buffers:           73632 kB
+17:15:12
+Tasks: 289 total,   3 running, 286 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3672164K used,   343940K free,    74092K buffers
+ Swap:  3012072K total,    64512K used,  2947560K free,  2516248K cached
+400%cpu  17%user   3%nice  80%sys 140%idle   0%iow   0%irq   3%sirq 157%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 260M 160M S 76.6   6.6   9:06.79 com.mymusic.cutter
+  377 system       -3  10  11G  29M  15M R 20.0   0.7   1:47.73 android.hardware.graphics.composer3-service.ranchu
+ 1537 u0_a137      20   0  13G 150M  76M S 16.6   3.8   0:24.38 com.android.providers.media.module
+ 4497 shell        20   0  10G 5.1M 4.3M R  6.6   0.1   0:00.01 top -b -n 1
+ 2630 u0_i9000     10 -10 231G 233M 133M S  6.6   5.9   1:02.65 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  468 mediacodec   20   0  11G  36M  24M S  6.6   0.9   0:25.43 media.swcodec oid.media.swcodec/bin/mediaswcodec
+  409 system       -3  -8  11G  40M  25M S  6.6   1.0   0:28.67 surfaceflinger
+ 4498 shell        20   0  10G 3.6M 2.9M S  0.0   0.0   0:00.00 head -14
+ 4495 shell        20   0  10G 3.4M 2.7M S  0.0   0.0   0:00.01 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+MemTotal:        4016104 kB
+MemFree:          357980 kB
+MemAvailable:    2630248 kB
+Buffers:           74092 kB
+17:15:28
+Tasks: 288 total,   2 running, 286 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3622276K used,   393828K free,    74112K buffers
+ Swap:  3012072K total,    64512K used,  2947560K free,  2509212K cached
+400%cpu  54%user   4%nice 100%sys  54%idle   0%iow   0%irq   4%sirq 185%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2592 u0_a141      10 -10  29G 261M 160M S 76.9   6.6   9:18.64 com.mymusic.cutter
+ 1469 u0_a109      10 -10  13G 119M  69M S 38.4   3.0   0:00.14 com.android.inputmethod.latin
+  377 system       -3  10  11G  29M  15M R 19.2   0.7   1:51.15 android.hardware.graphics.composer3-service.ranchu
+ 2630 u0_i9000     10 -10 231G 237M 133M S 15.3   6.0   1:04.79 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  468 mediacodec   20   0  11G  37M  24M S  7.6   0.9   0:25.71 media.swcodec oid.media.swcodec/bin/mediaswcodec
+  364 system       20   0  10G 6.8M 5.8M S  7.6   0.1   0:03.08 android.hardware.sensors-service.multihal
+ 4509 shell        20   0  10G 5.0M 4.2M R  3.8   0.1   0:00.01 top -b -n 1
+  528 system       18  -2  15G 345M 232M S  3.8   8.7   0:24.89 system_server
+  443 logd         30  10  10G 3.9M 3.1M S  3.8   0.1   0:12.05 logcat -f /dev/hvc1 *:V
+MemTotal:        4016104 kB
+MemFree:          400776 kB
+MemAvailable:    2665648 kB
+Buffers:           74112 kB
+17:15:43
+Tasks: 288 total,   1 running, 287 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3632676K used,   383428K free,    74172K buffers
+ Swap:  3012072K total,    64512K used,  2947560K free,  2508684K cached
+400%cpu   4%user   0%nice   8%sys 385%idle   0%iow   0%irq   0%sirq   4%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 4553 shell        20   0  10G 5.1M 4.4M R  3.8   0.1   0:00.01 top -b -n 1
+  528 system       18  -2  15G 346M 232M S  3.8   8.8   0:25.01 system_server
+  377 system       -3 -10  11G  29M  15M S  3.8   0.7   1:53.66 android.hardware.graphics.composer3-service.ranchu
+  367 wifi         20   0  10G 6.0M 5.2M S  3.8   0.1   0:00.07 android.hardware.wifi-service
+ 4554 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 head -14
+ 4551 shell        20   0  10G 3.3M 2.6M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 4287 root         20   0    0    0    0 I  0.0   0.0   0:00.96 [kworker/u8:2-phy1]
+ 4219 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/u9:3-fscrypt_read_queue]
+ 4215 root          0 -20    0    0    0 I  0.0   0.0   0:00.01 [kworker/u9:1-fscrypt_read_queue]
+MemTotal:        4016104 kB
+MemFree:          383228 kB
+MemAvailable:    2648336 kB
+Buffers:           74172 kB
+17:15:58
+Tasks: 284 total,   1 running, 283 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3635104K used,   381000K free,    74356K buffers
+ Swap:  3012072K total,    64512K used,  2947560K free,  2510340K cached
+400%cpu   0%user   0%nice   4%sys 396%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 4645 shell        20   0  10G 5.0M 4.2M R  4.0   0.1   0:00.01 top -b -n 1
+   33 root         20   0    0    0    0 S  4.0   0.0   0:05.05 [ksoftirqd/3]
+ 4646 shell        20   0  10G 3.6M 2.9M S  0.0   0.0   0:00.00 head -14
+ 4643 shell        20   0  10G 3.3M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 4287 root         20   0    0    0    0 I  0.0   0.0   0:01.01 [kworker/u8:2-phy1]
+ 4219 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/u9:3-fscrypt_read_queue]
+ 4215 root          0 -20    0    0    0 I  0.0   0.0   0:00.01 [kworker/u9:1-fscrypt_read_queue]
+ 4064 root         20   0    0    0    0 I  0.0   0.0   0:00.45 [kworker/0:2-virtio_vsock]
+ 3899 root         20   0    0    0    0 I  0.0   0.0   0:00.53 [kworker/3:1-events]
+MemTotal:        4016104 kB
+MemFree:          388256 kB
+MemAvailable:    2654980 kB
+Buffers:           74356 kB
+17:16:14
+Tasks: 285 total,   1 running, 284 sleeping,   0 stopped,   0 zombie
+  Mem:  4016104K total,  3666860K used,   349244K free,    74412K buffers
+ Swap:  3012072K total,    64512K used,  2947560K free,  2510404K cached
+400%cpu   4%user   4%nice  12%sys 369%idle   0%iow   0%irq   0%sirq  12%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2630 u0_i9000     10 -10 231G 232M 134M S  7.6   5.9   1:08.25 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+ 4753 shell        20   0  10G 5.0M 4.2M R  3.8   0.1   0:00.01 top -b -n 1
+ 2592 u0_a141      10 -10  29G 265M 160M S  3.8   6.7   9:31.66 com.mymusic.cutter
+  528 system       18  -2  15G 340M 233M S  3.8   8.6   0:26.09 system_server
+  377 system       -3  -8  11G  29M  15M S  3.8   0.7   1:55.06 android.hardware.graphics.composer3-service.ranchu
+ 4754 shell        20   0  10G 3.5M 2.8M S  0.0   0.0   0:00.00 head -14
+ 4751 shell        20   0  10G 3.3M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -14; cat /proc/meminfo | head -4
+ 4733 shell        20   0  12G 117M  82M S  0.0   2.9   0:00.15 uiautomator
+ 4724 root         20   0    0    0    0 I  0.0   0.0   0:00.02 [kworker/1:0-virtio_vsock]
+MemTotal:        4016104 kB
+MemFree:          348488 kB
+MemAvailable:    2615296 kB
+Buffers:           74412 kB
