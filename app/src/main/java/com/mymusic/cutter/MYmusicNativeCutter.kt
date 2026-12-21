@@ -2078,22 +2078,9 @@ class MYmusicNativeCutter(
 
     private fun createOutput(kind: Kind, originalName: String, ext: String, mime: String): OutputTarget {
         val relPath = "${Environment.DIRECTORY_DOWNLOADS}/$rootName/$jobDir"
-        var label = outLabel?.let { outputStem(it + ".x").take(48).trim() }?.takeIf { it.isNotBlank() }
+        val label = outLabel?.let { outputStem(it + ".x").take(48).trim() }?.takeIf { it.isNotBlank() }
         // a numbered part name ("1 Song Name") already saved today (an earlier save of the same file goes to
         // another folder): continue the numbers instead of repeating them — 5, 6, 7 ... after 1–4
-        if (false && label != null && Build.VERSION.SDK_INT >= 29) {
-            val lm = Regex("^(\\d{1,6}) (.+)$").matchEntire(label)
-            if (lm != null) {
-                val rest = lm.groupValues[2]
-                val dayRel = relPath.substringBeforeLast('/')
-                val names = namesUnder(MediaStore.Downloads.EXTERNAL_CONTENT_URI, dayRel)
-                if (names.any { it.equals(label + ext, ignoreCase = true) }) {
-                    val pat = Regex("^(\\d{1,9}) " + Regex.escape(rest) + "\\.[^.]+$", RegexOption.IGNORE_CASE)
-                    val mx = names.mapNotNull { pat.matchEntire(it)?.groupValues?.get(1)?.toIntOrNull() }.maxOrNull() ?: 0
-                    label = "${mx + 1} $rest"
-                }
-            }
-        }
         val stem = label ?: shortStem(originalName)
         val pattern = numberPattern(stem)
         fun nameFor(n: Int) = if (label != null && n <= 1) "$stem$ext" else "$n $stem$ext"
