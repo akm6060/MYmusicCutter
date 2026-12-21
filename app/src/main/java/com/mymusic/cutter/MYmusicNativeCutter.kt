@@ -196,6 +196,15 @@ class MYmusicNativeCutter(
 
     // ---------------------------------------------------------------- picked files
 
+    /** Size in bytes of a file in the list (saved / cut / joined ones included); -1 if not known. */
+    @JavascriptInterface
+    fun sizeOf(key: String): Long {
+        return try {
+            val u = Uri.parse(key)
+            if (u.scheme == "http" || u.scheme == "https" || u.scheme == "blob") -1L else nameAndSize(u).second
+        } catch (_: Exception) { -1L }
+    }
+
     private fun nameAndSize(uri: Uri): Pair<String, Long> {
         var name = uri.lastPathSegment?.substringAfterLast('/') ?: "media"
         var size = -1L

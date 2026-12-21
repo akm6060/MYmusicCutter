@@ -3339,6 +3339,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
       var row=document.createElement('div');row.className='ml-item'+(i===current?' cur':'')+(x.cut?' cut':'');row.dataset.i=i;
       row.innerHTML='<label class="ml-chk"><input type="checkbox"'+(x.checked?' checked':'')+'></label><button type="button" class="ml-name"><b></b><small></small></button><button type="button" class="ml-mv" data-mv="-1" aria-label="Move up">▲</button><button type="button" class="ml-mv" data-mv="1" aria-label="Move down">▼</button>';
       row.querySelector('b').textContent=x.name||'file';
+      if(!(x.size>0)&&x.key&&!x._sz&&NC&&typeof NC.sizeOf==='function'){x._sz=1;(function(x){setTimeout(function(){var z=-1;try{z=+NC.sizeOf(x.key)}catch(e){}if(z>0){x.size=z;saveList();renderList()}},0)})(x)}
       var mb=x.size>0?(x.size>=1048576?(x.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(x.size/1024))+' KB'):'';
       row.querySelector('small').textContent=(x.cut?'CUT · ':'')+(kindOf(x)==='audio'?'♪ audio':'▶ video')+(mb?' · '+mb:'');
       host.appendChild(row);
