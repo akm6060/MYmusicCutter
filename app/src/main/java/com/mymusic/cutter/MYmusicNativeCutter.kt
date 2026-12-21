@@ -2063,7 +2063,10 @@ class MYmusicNativeCutter(
     /** Short file names: the first 3 words of the original name. */
     private fun shortStem(originalName: String): String {
         val words = outputStem(originalName).split(' ', '_', '-').filter { it.isNotBlank() }
-        return words.take(3).joinToString(" ").take(40).trim().ifBlank { "cut" }
+        // keep a number that tells files apart ("Suhane Pal Vol 2" -> "Suhane Pal Vol 2", not "Suhane Pal Vol")
+        val extra = words.drop(3).firstOrNull { w -> w.any { it.isDigit() } }
+        val pick = if (extra != null) words.take(3) + extra else words.take(3)
+        return pick.joinToString(" ").take(44).trim().ifBlank { "cut" }
     }
 
     private fun createOutput(kind: Kind, originalName: String, ext: String, mime: String): OutputTarget {
@@ -2090,7 +2093,9 @@ class MYmusicNativeCutter(
 
         if (Build.VERSION.SDK_INT >= 29) {
             val collection: Uri = MediaStore.Downloads.EXTERNAL_CONTENT_URI
-            var number = if (label != null) 1 else highestUsedNumber(collection, relPath, pattern) + 1
+            // numbers go on across all of today's folders, so two saves never give the same name
+            var number = if (label != null) 1 else maxOf(highestUsedNumber(collection, relPath, pattern),
+                namesUnder(collection, relPath.substringBeforeLast('/')).mapNotNull { pattern.matchEntire(it)?.groupValues?.get(1)?.toIntOrNull() }.maxOrNull() ?: 0) + 1
             for (attempt in 0 until 100) {
                 val displayName = nameFor(number)
                 val values = ContentValues().apply {
