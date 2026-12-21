@@ -2130,6 +2130,7 @@ class MYmusicNativeCutter(
                     context.contentResolver.delete(uri, null, null)
                     throw IllegalStateException("Android could not write the output file.")
                 }
+                namesMade.add(displayName)
                 return OutputTarget(uri, null, pfd, displayName, mime)
             }
             throw IllegalStateException("Android could not create the output file.")
@@ -2176,6 +2177,7 @@ class MYmusicNativeCutter(
 
     /** Removes a half-written file after an error. */
     private fun abortOutput(t: OutputTarget) {
+        namesMade.remove(t.name)
         try {
             t.pfd.close()
         } catch (_: Exception) {
@@ -2212,9 +2214,17 @@ class MYmusicNativeCutter(
     private fun numberPattern(stem: String): Regex =
         Regex("^(\\d{1,9}) " + Regex.escape(stem) + "\\.[^.]+$", RegexOption.IGNORE_CASE)
 
-    /** Names of all files in [dayRel] and the folders under it. */
+    /** Names given to parts in this run of the app (seen even before Android lists them). */
+    private val namesMade = java.util.Collections.synchronizedSet(HashSet<String>())
+
+    /** Names of all files in [dayRel] and the folders under it (Android's list + the folders on disk). */
     private fun namesUnder(collection: Uri, dayRel: String): List<String> {
         val out = ArrayList<String>()
+        synchronized(namesMade) { out.addAll(namesMade) }
+        try {
+            val day = File(Environment.getExternalStorageDirectory(), dayRel)
+            day.listFiles()?.forEach { f -> if (f.isDirectory) f.list()?.let { out.addAll(it) } else out.add(f.name) }
+        } catch (_: Exception) {}
         try {
             context.contentResolver.query(collection, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME),
                 "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?", arrayOf("$dayRel/%"), null)?.use { c ->
