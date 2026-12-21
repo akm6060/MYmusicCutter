@@ -1222,16 +1222,18 @@ html.ml-renaming #mediaList .ml-items{max-height:none!important;flex:1 1 auto!im
 .ml-item.cut .ml-name small{color:#62efae}
 .ml-item.cur .ml-name b{color:#ffc24d}
 .ml-mv{flex:none;width:34px;height:36px;border-radius:8px;background:var(--hk1,#1c2040);color:#cfd2f5;font-size:12px}
-.songs-panel{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:#000a;padding:16px}
+.songs-panel{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;justify-content:center;background:none;padding:0 4px 4px;pointer-events:none}
 .songs-panel[hidden]{display:none}
-.sp-card{width:min(440px,100%);background:var(--hk0,#14162b);border:1px solid var(--hk2,#3d4566);border-radius:14px;padding:14px;color:#eceaff;display:grid;gap:10px}
-.sp-card h3{margin:0;font-size:16px}
+.sp-card{pointer-events:auto;width:min(520px,100%);background:var(--hk0,#14162b);border:1px solid var(--hk2,#3d4566);border-radius:12px 12px 8px 8px;padding:7px 10px 8px;color:#eceaff;display:grid;gap:3px;box-shadow:0 -4px 18px #0006}
+.sp-chks{display:flex;gap:14px;font-size:12px}.sp-chks label{display:flex;align-items:center;gap:4px}
+.sp-btns{display:grid!important;grid-template-columns:1fr 1.25fr 1.15fr .9fr;gap:6px}.sp-btns button{min-height:30px;font-size:12.5px;padding:0 4px}
+.sp-card h3{margin:0;font-size:13px}
 .sp-hint{margin:0;font-size:12px;color:#b9bbd8}
-.sp-row{display:grid;gap:2px;font-size:12.5px}
+.sp-row{display:grid;gap:0;font-size:11.5px}
 .sp-row span{display:flex;justify-content:space-between}
 .sp-row output{color:#ffc24d}
 .sp-row input{width:100%}
-.sp-status{margin:0;min-height:16px;font-size:12px;color:#62efae}
+.sp-status{margin:0;min-height:14px;font-size:11.5px;color:#62efae}
 .sp-btns{display:flex;gap:8px}
 .sp-btns button{flex:1;min-height:42px;border-radius:10px;border:1px solid var(--hk2,#3d4566);background:var(--hk1,#1c2040);color:#fff;font-weight:700}
 .sp-btns #spFind{background:#3c2a6b;border-color:#8b6cf0}
@@ -1898,12 +1900,12 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
   <section class="songs-panel" id="songsPanel" hidden>
     <div class="sp-card">
       <h3>Find songs by silence</h3>
-      <p class="sp-hint">Finds the quiet gaps between songs and marks every song. Check the marks, then tap <b>Save parts</b>.</p>
+
       <label class="sp-row"><span>Silence level <output id="spThrOut">Auto</output></span><input id="spThr" type="range" min="-71" max="-20" step="1" value="-71"></label>
       <label class="sp-row"><span>Shortest gap between songs <output id="spGapOut">1.0 s</output></span><input id="spGap" type="range" min="0.5" max="8" step="0.5" value="1"></label>
-      <label class="sp-row"><span>Shortest song <output id="spSongOut">120 s</output></span><input id="spSong" type="range" min="5" max="300" step="5" value="120"></label><label class="sp-row sp-chk"><input type="checkbox" id="spRhythm"> Also split where the rhythm changes</label><label class="sp-row sp-chk"><input type="checkbox" id="spVideo"> Also split where the video changes</label>
+      <label class="sp-row"><span>Shortest song <output id="spSongOut">120 s</output></span><input id="spSong" type="range" min="5" max="300" step="5" value="120"></label><div class="sp-chks"><label class="sp-chk"><input type="checkbox" id="spRhythm"> Rhythm change</label><label class="sp-chk"><input type="checkbox" id="spVideo"> Video change</label></div>
       <p class="sp-status" id="spStatus"></p>
-      <div class="sp-btns"><button type="button" id="spFind">Find songs</button><button type="button" id="spClose">Close</button></div>
+      <div class="sp-btns"><button type="button" id="spFind">Find</button><button type="button" id="spDel" aria-label="Delete the split line nearest the seeker">✂ Delete line</button><button type="button" id="spAdd" aria-label="Make a split line at the seeker">＋ Add line</button><button type="button" id="spClose">Close</button></div>
     </div>
   </section>
   <section class="audio-eq-page" id="audioEqPage" aria-label="Sound" aria-hidden="true">
@@ -3952,12 +3954,33 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   function spOut(){var t=+el('spThr').value;el('spThrOut').textContent=t<=-71?'Auto':t+' dB';el('spGapOut').textContent=(+el('spGap').value).toFixed(1)+' s';el('spSongOut').textContent=el('spSong').value+' s'}
   ['spThr','spGap','spSong'].forEach(function(id){el(id).addEventListener('input',spOut)});spOut();
   // changing a setting after a search finds the songs again at once (the shortest-song rule then always holds)
-  var spRe=0;function spAgain(){clearTimeout(spRe);spRe=setTimeout(function(){var k=urls[index];if(k&&levelsReady(k)&&!el('songsPanel').hidden&&marks.length)applySongs(levelsCache[k])},250)}
-  ['spThr','spGap','spSong'].forEach(function(id){el(id).addEventListener('change',spAgain)});
+  // every slider / tick change shows the new split lines at once (no need to tap Find again)
+  var spRe=0;function spAgain(){clearTimeout(spRe);spRe=setTimeout(function(){var k=urls[index];if(!k||el('songsPanel').hidden)return;if(levelsReady(k))applySongs(levelsCache[k]);else el('spFind').click()},120)}
+  ['spThr','spGap','spSong'].forEach(function(id){el(id).addEventListener('input',spAgain);el(id).addEventListener('change',spAgain)});
   el('spRhythm').addEventListener('change',spAgain);
   el('spVideo').addEventListener('change',function(){var k=urls[index];if(el('spVideo').checked&&k&&levelsCache[k]&&!levelsCache[k].vrates){requestVideoRates(k)}else spAgain()});
-  el('findSongs').addEventListener('click',function(){if(!duration()){note('Choose a recording first.');return}el('songsPanel').hidden=false;el('spStatus').textContent=''});
+  el('findSongs').addEventListener('click',function(){if(!duration()){note('Choose a recording first.');return}el('songsPanel').hidden=false;el('spStatus').textContent='';if(!marks.length)el('spFind').click()});
   el('spClose').addEventListener('click',function(){el('songsPanel').hidden=true});
+  // ✂ / ＋ : fix the split lines by hand at the seeker
+  function seekerT(){var t=activeMedia.currentTime||0,h=scrubHeld();if(h!=null)t=h;else if(activeMedia.paused&&fineCur!=null&&Math.abs(t-fineCur)<0.6)t=fineCur;return t}
+  function setSegs(ss){marks=[];ss.forEach(function(g){marks.push({t:g[0],type:'s'});marks.push({t:g[1],type:'e'})});drawMarks()}
+  el('spDel').addEventListener('click',function(){
+    var d=duration(),ss=segs();if(!d||!ss.length){note('No split lines yet.');return}
+    var t=seekerT(),best=-1,bd=1e9,edge=null;
+    for(var i=0;i+1<ss.length;i++){var b=(ss[i][1]+ss[i+1][0])/2,dd=Math.abs(b-t);if(dd<bd){bd=dd;best=i;edge=null}}
+    var a0=Math.abs(ss[0][0]-t),a1=Math.abs(ss[ss.length-1][1]-t);
+    if(ss[0][0]>0.05&&a0<bd){bd=a0;edge='start'}if(ss[ss.length-1][1]<d-0.05&&a1<bd){bd=a1;edge='end'}
+    if(bd>Math.max(4,d*0.02)){note('No split line near the seeker: move it next to the line first.');return}
+    if(edge==='start')ss[0][0]=0;else if(edge==='end')ss[ss.length-1][1]=d;else{ss[best][1]=ss[best+1][1];ss.splice(best+1,1)}
+    setSegs(ss);el('spStatus').textContent=ss.length+' song'+(ss.length>1?'s':'')+' (line removed).';
+  });
+  el('spAdd').addEventListener('click',function(){
+    var d=duration();if(!d)return;var ss=segs(),t=seekerT();
+    if(!ss.length)ss=[[0,d]];
+    var k=-1;for(var i=0;i<ss.length;i++)if(t>ss[i][0]+0.3&&t<ss[i][1]-0.3){k=i;break}
+    if(k<0){note('Put the seeker inside a song (not on a line) to split it there.');return}
+    ss.splice(k+1,0,[t,ss[k][1]]);ss[k][1]=t;setSegs(ss);el('spStatus').textContent=ss.length+' songs (line added at '+fmt(t)+').';
+  });
   function applySongs(L){
     var t=+el('spThr').value,r=findSongs(L.db,L.win,{thr:t<=-71?null:t,minGap:+el('spGap').value,minSong:+el('spSong').value,rhythm:el('spRhythm').checked,vrates:el('spVideo').checked?L.vrates:null});
     if(!r||!r.segs||!r.segs.length){el('spStatus').textContent='No songs found: try a higher silence level or a shorter gap.';return}
