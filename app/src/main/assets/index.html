@@ -3356,8 +3356,8 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   }
   function kindOf(x){var t=(x.type||'').split('/')[0];if(t==='audio'||t==='video')return t;return /\.(mp3|m4a|m4b|aac|wav|flac|ogg|oga|opus|weba|amr|wma|aiff?|mka)$/i.test(x.name||'')?'audio':'video'}
   // sizes of files that have none yet are looked up in batches (one redraw per 40 files, not one per file)
-  var sizeQ=[],sizeT=0;
-  function sizeRun(){sizeT=0;var got=0,t0=performance.now();
+  var sizeQ,sizeT=0;   // (may be used before this line runs: renderList is called early)
+  function sizeRun(){sizeT=0;sizeQ=sizeQ||[];var got=0,t0=performance.now();
     while(sizeQ.length&&performance.now()-t0<40){var x=sizeQ.shift(),z=-1;try{z=+NC.sizeOf(x.key)}catch(e){}if(z>0){x.size=z;got++}}
     if(got){saveList();renderList()}
     if(sizeQ.length)sizeT=setTimeout(sizeRun,30)}
@@ -3367,7 +3367,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
       var row=document.createElement('div');row.className='ml-item'+(i===current?' cur':'')+(x.cut?' cut':'');row.dataset.i=i;
       row.innerHTML='<label class="ml-chk"><input type="checkbox"'+(x.checked?' checked':'')+'></label><button type="button" class="ml-name"><b></b><small></small></button><button type="button" class="ml-mv" data-mv="-1" aria-label="Move up">▲</button><button type="button" class="ml-mv" data-mv="1" aria-label="Move down">▼</button>';
       row.querySelector('b').textContent=x.name||'file';
-      if(!(x.size>0)&&x.key&&!x._sz&&NC&&typeof NC.sizeOf==='function'){x._sz=1;sizeQ.push(x);if(!sizeT)sizeT=setTimeout(sizeRun,0)}
+      if(!(x.size>0)&&x.key&&!x._sz&&NC&&typeof NC.sizeOf==='function'){x._sz=1;(sizeQ||(sizeQ=[])).push(x);if(!sizeT)sizeT=setTimeout(sizeRun,0)}
       var mb=x.size>0?(x.size>=1048576?(x.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(x.size/1024))+' KB'):'';
       row.querySelector('small').textContent=(x.cut?'CUT · ':'')+(kindOf(x)==='audio'?'♪ audio':'▶ video')+(mb?' · '+mb:'');
       host.appendChild(row);
