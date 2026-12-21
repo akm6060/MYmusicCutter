@@ -2081,7 +2081,7 @@ class MYmusicNativeCutter(
         var label = outLabel?.let { outputStem(it + ".x").take(48).trim() }?.takeIf { it.isNotBlank() }
         // a numbered part name ("1 Song Name") already saved today (an earlier save of the same file goes to
         // another folder): continue the numbers instead of repeating them — 5, 6, 7 ... after 1–4
-        if (label != null && Build.VERSION.SDK_INT >= 29) {
+        if (false && label != null && Build.VERSION.SDK_INT >= 29) {
             val lm = Regex("^(\\d{1,6}) (.+)$").matchEntire(label)
             if (lm != null) {
                 val rest = lm.groupValues[2]
@@ -2100,9 +2100,10 @@ class MYmusicNativeCutter(
 
         if (Build.VERSION.SDK_INT >= 29) {
             val collection: Uri = MediaStore.Downloads.EXTERNAL_CONTENT_URI
-            // numbers go on across all of today's folders, so two saves never give the same name
+            // every save has its own new folder, so its parts are numbered 1, 2, 3 ... in that folder
+            val inFolder = synchronized(namesMade) { namesMade.filter { it.startsWith("$relPath/") }.map { it.substringAfterLast('/') } }
             var number = if (label != null) 1 else maxOf(highestUsedNumber(collection, relPath, pattern),
-                namesUnder(collection, relPath.substringBeforeLast('/')).mapNotNull { pattern.matchEntire(it)?.groupValues?.get(1)?.toIntOrNull() }.maxOrNull() ?: 0) + 1
+                inFolder.mapNotNull { pattern.matchEntire(it)?.groupValues?.get(1)?.toIntOrNull() }.maxOrNull() ?: 0) + 1
             for (attempt in 0 until 100) {
                 val displayName = nameFor(number)
                 val values = ContentValues().apply {
@@ -2137,7 +2138,7 @@ class MYmusicNativeCutter(
                     context.contentResolver.delete(uri, null, null)
                     throw IllegalStateException("Android could not write the output file.")
                 }
-                namesMade.add(displayName)
+                namesMade.add("$relPath/$displayName")
                 return OutputTarget(uri, null, pfd, displayName, mime)
             }
             throw IllegalStateException("Android could not create the output file.")
@@ -2184,7 +2185,7 @@ class MYmusicNativeCutter(
 
     /** Removes a half-written file after an error. */
     private fun abortOutput(t: OutputTarget) {
-        namesMade.remove(t.name)
+        synchronized(namesMade) { namesMade.removeAll { it.endsWith("/" + t.name) } }
         try {
             t.pfd.close()
         } catch (_: Exception) {

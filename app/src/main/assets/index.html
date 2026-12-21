@@ -3452,7 +3452,9 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     // the screen height without the keyboard is remembered, so the keyboard is never taken off twice
     // (some phones already shrink the page when the keyboard opens)
     var vh=window.visualViewport?window.visualViewport.height:window.innerHeight;
-    if(kbPx>0&&fullH>0)vh=Math.min(vh,fullH-kbPx);
+    // page already made smaller for the keyboard: use it as it is; otherwise take the keyboard off once
+    var shrunk=window.innerHeight<(screen.availHeight||screen.height||9999)*0.8;
+    if(!shrunk&&kbPx>0)vh=Math.min(vh,window.innerHeight-kbPx);
     document.documentElement.classList.add('ml-renaming');ml.style.height=Math.max(120,Math.round(vh))+'px';
     var row=inp.closest('.ml-item');if(row){var box=el('mlItems'),rr=row.getBoundingClientRect(),br=box.getBoundingClientRect();
       if(rr.bottom>br.bottom-6||rr.top<br.top)box.scrollTop+=Math.round(rr.top-br.top-(br.height-rr.height)/2)}}
