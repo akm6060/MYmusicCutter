@@ -2068,7 +2068,22 @@ class MYmusicNativeCutter(
 
     private fun createOutput(kind: Kind, originalName: String, ext: String, mime: String): OutputTarget {
         val relPath = "${Environment.DIRECTORY_DOWNLOADS}/$rootName/$jobDir"
-        val label = outLabel?.let { outputStem(it + ".x").take(48).trim() }?.takeIf { it.isNotBlank() }
+        var label = outLabel?.let { outputStem(it + ".x").take(48).trim() }?.takeIf { it.isNotBlank() }
+        // a numbered part name ("1 Song Name") already saved today (an earlier save of the same file goes to
+        // another folder): continue the numbers instead of repeating them — 5, 6, 7 ... after 1–4
+        if (label != null && Build.VERSION.SDK_INT >= 29) {
+            val lm = Regex("^(\\d{1,6}) (.+)$").matchEntire(label)
+            if (lm != null) {
+                val rest = lm.groupValues[2]
+                val dayRel = relPath.substringBeforeLast('/')
+                val names = namesUnder(MediaStore.Downloads.EXTERNAL_CONTENT_URI, dayRel)
+                if (names.any { it.equals(label + ext, ignoreCase = true) }) {
+                    val pat = Regex("^(\\d{1,9}) " + Regex.escape(rest) + "\\.[^.]+$", RegexOption.IGNORE_CASE)
+                    val mx = names.mapNotNull { pat.matchEntire(it)?.groupValues?.get(1)?.toIntOrNull() }.maxOrNull() ?: 0
+                    label = "${mx + 1} $rest"
+                }
+            }
+        }
         val stem = label ?: shortStem(originalName)
         val pattern = numberPattern(stem)
         fun nameFor(n: Int) = if (label != null && n <= 1) "$stem$ext" else "$n $stem$ext"
@@ -2191,6 +2206,18 @@ class MYmusicNativeCutter(
     /** Matches "<stem> <number>.<any extension>". */
     private fun numberPattern(stem: String): Regex =
         Regex("^(\\d{1,9}) " + Regex.escape(stem) + "\\.[^.]+$", RegexOption.IGNORE_CASE)
+
+    /** Names of all files in [dayRel] and the folders under it. */
+    private fun namesUnder(collection: Uri, dayRel: String): List<String> {
+        val out = ArrayList<String>()
+        try {
+            context.contentResolver.query(collection, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME),
+                "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?", arrayOf("$dayRel/%"), null)?.use { c ->
+                while (c.moveToNext()) c.getString(0)?.let { out.add(it) }
+            }
+        } catch (_: Exception) {}
+        return out
+    }
 
     private fun highestUsedNumber(collection: Uri, relPath: String, pattern: Regex): Int {
         var max = 0
