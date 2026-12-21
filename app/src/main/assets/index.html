@@ -1209,7 +1209,7 @@ input[type=text],input[type=number],textarea,[contenteditable="true"]{-webkit-us
 .ml-head button{min-height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--hk2,#3d4566);background:var(--hk1,#1c2040);color:#e6e3ff;font-weight:700;font-size:12px}
 .ml-head button:disabled{opacity:.4}
 .ml-items{overflow-y:auto;overscroll-behavior:contain;min-height:60px;flex:1 1 auto}
-html.ml-renaming #mediaList{position:fixed!important;left:0!important;right:0!important;top:0!important;height:auto!important;z-index:9000!important;margin:0!important;border-radius:0!important;display:flex!important;flex-direction:column!important;max-height:none!important;background:var(--hkb,#0d0e1c)}
+html.ml-renaming #mediaList{margin:0!important;border-radius:0!important;display:flex!important;flex-direction:column!important;max-height:none!important;background:var(--hkb,#0d0e1c)}
 html.light.ml-renaming #mediaList{background:#eef2fb}
 html.ml-renaming #mediaList .ml-items{max-height:none!important;flex:1 1 auto!important}
 .ml-item{display:flex;align-items:center;gap:4px;padding:2px 6px;border-bottom:1px solid #1f2140;min-height:48px}
@@ -3450,15 +3450,21 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   var fullW=window.innerWidth;
   window.addEventListener('resize',function(){if(Math.abs(window.innerWidth-fullW)>40){fullW=window.innerWidth;fullH=window.innerHeight}else fullH=Math.max(fullH,window.innerHeight)});
   // renaming: the playlist alone fills the screen above the keyboard (everything else hidden)
+  // renaming: everything except the playlist is hidden, so the list starts at the top of the screen and
+  // reaches down to the keyboard (hiding does not close the keyboard; moving the list would)
+  var renHidden=[];
+  function renHideOthers(ml){if(renHidden.length)return;var node=ml;
+    while(node&&node.parentElement&&node!==document.body){var par=node.parentElement;
+      Array.prototype.forEach.call(par.children,function(c){if(c!==node&&c.tagName!=='SCRIPT'&&c.tagName!=='STYLE'&&getComputedStyle(c).display!=='none'){renHidden.push([c,c.style.display]);c.style.display='none'}});
+      node=par}}
+  function renShowOthers(){renHidden.forEach(function(p){p[0].style.display=p[1]});renHidden=[]}
   function liftRen(){var ml=el('mediaList');if(!ml)return;var inp=document.querySelector('#mlItems .ml-ren');
-    ml.style.transform='';ml.style.position='';ml.style.zIndex='';
-    if(!inp||document.activeElement!==inp){document.documentElement.classList.remove('ml-renaming');ml.style.height='';ml.style.bottom='';return}
-    // the screen height without the keyboard is remembered, so the keyboard is never taken off twice
-    // (some phones already shrink the page when the keyboard opens)
-    // the list is pinned from the top of the screen down to the keyboard: when the page itself has already
-    // been made smaller for the keyboard it simply reaches the bottom; otherwise it stops at the keyboard
+    ml.style.transform='';ml.style.position='';ml.style.zIndex='';ml.style.bottom='';
+    if(!inp||document.activeElement!==inp){if(document.documentElement.classList.contains('ml-renaming')){document.documentElement.classList.remove('ml-renaming');renShowOthers();ml.style.height=''}return}
     var shrunk=window.innerHeight<fullH-100;
-    document.documentElement.classList.add('ml-renaming');ml.style.height='auto';ml.style.bottom=(shrunk?0:Math.round(kbPx))+'px';
+    var h=Math.round(window.innerHeight-(shrunk?0:kbPx));
+    document.documentElement.classList.add('ml-renaming');renHideOthers(ml);ml.style.height=Math.max(150,h-2)+'px';
+    try{window.scrollTo(0,0);var n=ml.parentElement;while(n){if(n.scrollTop)n.scrollTop=0;n=n.parentElement}}catch(e){}
     var row=inp.closest('.ml-item');if(row){var box=el('mlItems'),rr=row.getBoundingClientRect(),br=box.getBoundingClientRect();
       if(rr.bottom>br.bottom-6||rr.top<br.top)box.scrollTop+=Math.round(rr.top-br.top-(br.height-rr.height)/2)}}
   if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){setTimeout(liftRen,30)});
