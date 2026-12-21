@@ -451,6 +451,7 @@ struct Engine {
     std::vector<float> lb0, lb1, req; std::vector<double> dq; uint64_t lh = 0, lt = 0, lw = 0; double lg = 1, lRel = 0, lAtt = 0;
     int lHold = 0, lHoldN = 1440; double lAct = 0, lActK = 0, lgS = 1, lsAtt = 0, lsRel = 0, evG = 1, evK = 0;   // + slow limiter floor; equal-volume gain glide   // hold after each peak; how busy the limiter is (1 s average)
     // auto headroom: peak level of the music before and after the effects (preamp excluded), followed slowly
+    double preLast = 1, preNext = 1;
     double hrTarget = 1, hrG = 1, hrPre = 0, hrPost = 0, hrRel = 0, hrDn = 0, hrUp = 0; float P55 = 0;
     // analysis
     std::vector<float> an, win; int anPos = 0; std::vector<float> re, im;
@@ -488,7 +489,10 @@ struct Engine {
         L = std::max(16, (int)std::lround(sr * 0.005));
         lb0.assign(LN, 0.f); lb1.assign(LN, 0.f); req.assign(LN, 1.f); dq.assign(LN, 0.0); lh = lt = lw = 0; lg = 1;
         lRel = std::exp(-1.0 / (0.08 * sr)); lAtt = std::exp(-4.0 / L); lHoldN = (int)(0.05 * sr); lActK = std::exp(-1.0 / sr); lsAtt = 1 - std::exp(-1.0 / (0.5 * sr)); lsRel = 1 - std::exp(-1.0 / (4.0 * sr)); evK = 1 - std::exp(-1.0 / (2.5 * sr));
-        hrRel = std::exp(-64.0 / (10.0 * sr)); hrDn = 1 - std::exp(-64.0 / (4.0 * sr)); hrUp = 1 - std::exp(-64.0 / (60.0 * sr));   // slow both ways: no breathing hrPre = hrPost = 0;   // hrTarget is kept: the next song starts at the level the last one settled at
+        // per-sample time constants (scaled by the block length where they are used): peaks held ~10 s,
+        // headroom lowered over ~6 s and raised again over ~60 s, never stepping
+        hrRel = 1.0 / (10.0 * sr); hrDn = 1.0 / (6.0 * sr); hrUp = 1.0 / (60.0 * sr);
+        hrPre = hrPost = 0;   // hrTarget is kept: the next song starts at the level the last one settled at
         an.assign(FFTN, 0.f); anPos = 0; re.assign(FFTN, 0.f); im.assign(FFTN, 0.f);
         win.resize(FFTN);
         for (int i = 0; i < FFTN; i++) win[i] = 0.5f - 0.5f * std::cos(2 * M_PI * i / (FFTN - 1));
@@ -588,7 +592,7 @@ struct Engine {
                 eqN = 20; Fs = F20;
                 for (int i = 0; i < 20; i++) {                                                   // width set by the neighbours
                     double lo = i > 0 ? F20[i - 1] : F20[0] * 0.67, hi = i < 19 ? F20[i + 1] : F20[19] * 1.4;
-                    qs[i] = std::max(1.4, std::min(16.0, F20[i] / ((hi - lo) / 2)));
+                    qs[i] = std::max(1.4, std::min(4.5, F20[i] / ((hi - lo) / 2)));   // at most Q 4.5: narrower bass bands rang (boomy, boxy)
                 }
             } else eqN = 0;
             if (eqN) {
@@ -862,15 +866,19 @@ struct Engine {
         float *ch[2] = {Lb, Rb};
         double pkIn = 0;
         for (int j = 0; j < n; j++) pkIn = std::max(pkIn, (double)std::max(std::fabs(Lb[j]), std::fabs(Rb[j])));
-        const double gainIn = (std::fabs(S[32]) > 0.01f ? dbToGain(S[32]) : 1.0) * hrG;
+        {   // where the preamp x headroom gain goes in this block: ~0.3 s glide to the new value
+            const double want = (std::fabs(S[32]) > 0.01f ? dbToGain(S[32]) : 1.0) * (P55 > 0.5f ? hrTarget : 1.0);
+            preLast = preNext; preNext = preLast + (want - preLast) * (1 - std::exp(-(double)n / (0.3 * sr)));
+        }
+        const double gainIn = preNext;
         // tone filters
         for (int c = 0; c < 2; c++) {
             float *x = ch[c];
-            const float hg = 1.f;   // headroom is applied through the Preamp slider by the page
-            const bool pre = std::fabs(S[32]) > 0.01f || hg < 0.9999f;
-            const float preG = (std::fabs(S[32]) > 0.01f ? (float)dbToGain(S[32]) : 1.f) * hg;
+            // preamp x auto headroom, glided across the block (a change is never a step / click)
+            const float g0 = (float)preLast, g1 = (float)preNext, gd = (g1 - g0) / (float)std::max(1, n);
+            const bool pre = std::fabs(g0 - 1.f) > 1e-5f || std::fabs(g1 - 1.f) > 1e-5f;
             for (int j = 0; j < n; j++) {
-                float v = pre ? x[j] * preG : x[j];
+                float v = pre ? x[j] * (g0 + gd * (float)(j + 1)) : x[j];
                 v = rumble.run(v, c);
                 v = hum.run(v, c); if (bassCutOn) { for (auto &q : bassR) v = q.run(v, c); } else v = bass.run(v, c);
                 if (eqN == 0) { for (auto &b : bands) v = b.run(v, c); }
@@ -981,7 +989,8 @@ struct Engine {
             // BBE Mach 3 Bass: the chosen bass frequency ("Freq Set" 60 Hz) is accentuated over a wide "Response"
             // (about 1.5 octaves) by up to +12 dB, as a smooth minimum-phase boost (no crossover, no phase dips).
             // A slow protect lowers the boost only when the 30-120 Hz band would get loud, so it never overloads.
-            const double full = 12.0 * S[28] / 100.0, T = 0.22;
+            // True bass comes first: with it on, Mach3 adds less (both full on would make the bass boomy)
+            const double full = 12.0 * S[28] / 100.0 * (S[69] > 0.01f ? 1.0 - 0.5 * S[69] / 100.0 : 1.0), T = 0.22;
             double pk = 0;
             for (int j = 0; j < n; j++) {
                 float bl = m3Sub.run(m3Lp2.run(m3Lp1.run(Lb[j], 0), 0), 0), br = m3Sub.run(m3Lp2.run(m3Lp1.run(Rb[j], 1), 1), 1);
@@ -991,8 +1000,9 @@ struct Engine {
             m3Env += (e - m3Env) * (e > m3Env ? 1 - std::pow(1 - m3A, n) : 1 - std::pow(1 - m3R, n));
             double tg = m3Env > T ? std::pow(T / m3Env, 0.5) : 1.0;          // 2:1 above the threshold
             double gdb = std::max(0.0, full + 20 * std::log10(std::max(tg, 1e-3)));
+            if (m3G >= 0) gdb = std::max(m3G - 0.3, std::min(m3G + 0.3, gdb));   // smooth: no coefficient jumps
             const double shape = m3F * 10 + m3Q;
-            if (std::fabs(gdb - m3G) > 0.05 || std::fabs(shape - m3Shape) > 1e-6) { m3G = gdb; m3Shape = shape; m3Pk.peaking(sr, m3F, m3Q, gdb); }
+            if (std::fabs(gdb - m3G) > 0.02 || std::fabs(shape - m3Shape) > 1e-6) { m3G = gdb; m3Shape = shape; m3Pk.peaking(sr, m3F, m3Q, gdb); }
             if (m3H > 0.001 && std::fabs(m3F - m3hDesigned) > 0.5) {
                 m3hLp.lowpass(sr, m3F, -3.01); m3hLp2 = m3hLp; m3hHp.highpass(sr, m3F * 0.875, -3.01); m3hHp2 = m3hHp; m3hTop.lowpass(sr, m3F * 3, -3.01); m3hTop2 = m3hTop; m3hDesigned = m3F;
             }
@@ -1237,10 +1247,12 @@ struct Engine {
             double pkOut = 0;
             for (int j = 0; j < n; j++) pkOut = std::max(pkOut, (double)std::max(std::fabs(Lb[j]), std::fabs(Rb[j])));
             pkOut /= gainIn;
-            hrPre = std::max(pkIn, hrPre * hrRel); hrPost = std::max(pkOut, hrPost * hrRel);
+            const double rel = std::exp(-hrRel * n);
+            hrPre = std::max(pkIn, hrPre * rel); hrPost = std::max(pkOut, hrPost * rel);
             if (hrPre > 3e-4) {   // ignore silence
-                double want = std::min(1.0, std::max(dbToGain(-24), hrPre / (hrPost + 1e-12)));
-                hrTarget += (want - hrTarget) * (want < hrTarget ? hrDn : hrUp);
+                // 1.5 dB of the rise is left to the limiter (it catches short peaks unheard), the rest is taken off
+                double want = std::min(1.0, std::max(dbToGain(-18), 1.1885 * hrPre / (hrPost + 1e-12)));
+                hrTarget += (want - hrTarget) * (1 - std::exp(-(want < hrTarget ? hrDn : hrUp) * n));
             }
         }
         // equal volume: each song's measured loudness brought to the same level (the limiter catches peaks)

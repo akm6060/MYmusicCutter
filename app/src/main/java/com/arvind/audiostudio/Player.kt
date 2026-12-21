@@ -232,13 +232,6 @@ class Player(private val activity: MainActivity, private val webView: WebView) {
     }
 
     @JavascriptInterface
-    fun analyseFile(uri: String, key: String) {
-        com.mymusic.cutter.FileAnalyser.run(activity, uri) { r ->
-            main.post { if (!released) webView.evaluateJavascript("window.__asAna&&window.__asAna(${JSONObject.quote(key)},${r ?: "null"})", null) }
-        }
-    }
-
-    @JavascriptInterface
     fun limiterMeter(): String {
         val r = try { FxNative.meter() } catch (_: Throwable) { floatArrayOf(0f, 0f, -90f) }
         return JSONObject().put("gr", r[0].toDouble()).put("hr", r[1].toDouble()).put("pk", (if (r.size > 2) r[2] else -90f).toDouble()).toString()
