@@ -3259,9 +3259,8 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     function startHold(){
       if(!stepHeld)return;holding=true;clearTimeout(tapResume);tapResume=0;tapTarget=null;
       pos=activeMedia.currentTime||0;last=performance.now();
-      shuttle=!!(NATIVE&&npOwner===activeMedia&&NP&&typeof NP.shuttle==='function');
+      shuttle=!!(NATIVE&&npOwner===activeMedia&&NP&&typeof NP.keyShuttle==='function');
       if(shuttle&&typeof NP.keyShuttle==='function'){ffHeld=true;try{NP.keyShuttle(dir,shRate())}catch(e){ffHeld=false}if(ffHeld)return}   // only key frames, at the set speed
-      if(shuttle){var mu=shMute();if(!(mu&&dir<0))cxPlayNow();try{if(typeof NP.shuttle2==='function')NP.shuttle2(dir,mu);else NP.shuttle(dir)}catch(e){shuttle=false}if(shuttle)return}   // tape-style search in the player itself
       activeMedia.playbackRate=dir>0?2:1;   // at 3x or less the sound stays on
       cxPlayNow();runTimer=setTimeout(run,dir>0?300:350);
     }
@@ -3272,7 +3271,6 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     function stop(){
       if(!stepHeld)return;stepHeld=false;clearTimeout(holdTimer);clearTimeout(runTimer);var d=duration();if(!d)return;
       if(holding&&ffHeld){holding=false;shuttle=false;ffHeld=false;try{NP.keyShuttle(0,0)}catch(e){}cxPlayNow();return}
-      if(holding&&shuttle){holding=false;shuttle=false;try{NP.shuttle(0)}catch(e){}cxPlayNow();return}
       if(holding){
         holding=false;activeMedia.playbackRate=userRate();
         try{activeMedia.currentTime=pos}catch(e){}cxShow(pos,d);cxPlayNow();   // normal playback at once
@@ -3289,8 +3287,6 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   }
   holdStep('stepBack',-1);holdStep('stepFwd',1);
   // 🔊 / 🔇 : sound while ◀◀ / ▶▶ are held. Off = picture only, smooth like full-screen fast play
-  function shMute(){try{return localStorage.getItem('mmShMute')==='1'}catch(e){return false}}
-  function shMuteShow(){var b=el('shMute');if(!b)return;var m=shMute();b.textContent=m?'🔇':'🔊';b.setAttribute('aria-pressed',m?'true':'false')}
   function shRate(){var v=10;try{v=+localStorage.getItem('mmShRate')||10}catch(e){}return Math.max(2,Math.min(30,v))}
   function shShow(){var b=el('shMute');if(b){b.textContent='⏩'+shRate()+'×';b.setAttribute('aria-pressed','false')}}
   shShow();
@@ -3359,13 +3355,19 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     return i;
   }
   function kindOf(x){var t=(x.type||'').split('/')[0];if(t==='audio'||t==='video')return t;return /\.(mp3|m4a|m4b|aac|wav|flac|ogg|oga|opus|weba|amr|wma|aiff?|mka)$/i.test(x.name||'')?'audio':'video'}
+  // sizes of files that have none yet are looked up in batches (one redraw per 40 files, not one per file)
+  var sizeQ=[],sizeT=0;
+  function sizeRun(){sizeT=0;var got=0,t0=performance.now();
+    while(sizeQ.length&&performance.now()-t0<40){var x=sizeQ.shift(),z=-1;try{z=+NC.sizeOf(x.key)}catch(e){}if(z>0){x.size=z;got++}}
+    if(got){saveList();renderList()}
+    if(sizeQ.length)sizeT=setTimeout(sizeRun,30)}
   function renderList(){
     var host=el('mlItems');host.innerHTML='';
     list.forEach(function(x,i){
       var row=document.createElement('div');row.className='ml-item'+(i===current?' cur':'')+(x.cut?' cut':'');row.dataset.i=i;
       row.innerHTML='<label class="ml-chk"><input type="checkbox"'+(x.checked?' checked':'')+'></label><button type="button" class="ml-name"><b></b><small></small></button><button type="button" class="ml-mv" data-mv="-1" aria-label="Move up">▲</button><button type="button" class="ml-mv" data-mv="1" aria-label="Move down">▼</button>';
       row.querySelector('b').textContent=x.name||'file';
-      if(!(x.size>0)&&x.key&&!x._sz&&NC&&typeof NC.sizeOf==='function'){x._sz=1;(function(x){setTimeout(function(){var z=-1;try{z=+NC.sizeOf(x.key)}catch(e){}if(z>0){x.size=z;saveList();renderList()}},0)})(x)}
+      if(!(x.size>0)&&x.key&&!x._sz&&NC&&typeof NC.sizeOf==='function'){x._sz=1;sizeQ.push(x);if(!sizeT)sizeT=setTimeout(sizeRun,0)}
       var mb=x.size>0?(x.size>=1048576?(x.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(x.size/1024))+' KB'):'';
       row.querySelector('small').textContent=(x.cut?'CUT · ':'')+(kindOf(x)==='audio'?'♪ audio':'▶ video')+(mb?' · '+mb:'');
       host.appendChild(row);
