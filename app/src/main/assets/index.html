@@ -3601,6 +3601,10 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   function repeatUi(){var sel=el('mlSort');sel.options[0].textContent='⇅ Sort'+(repeatMode==='one'?' 🔂':repeatMode==='all'?' 🔁':'');
     [['rep-off','No repeat','off'],['rep-one','Repeat one','one'],['rep-all','Repeat all','all']].forEach(function(r){var o=sel.querySelector('option[value="'+r[0]+'"]');if(o)o.textContent=(repeatMode===r[2]?'✓ ':'')+r[1]})}
   repeatUi();
+  // the chosen sort order is ticked (and remembered across starts)
+  function sortUi(){var sel=el('mlSort'),v=savedSort();
+    [['added-asc','Added: oldest first'],['added-desc','Added: newest first'],['name-asc','Name A → Z'],['name-desc','Name Z → A']].forEach(function(r){var o=sel.querySelector('option[value="'+r[0]+'"]');if(o)o.textContent=(v===r[0]?'✓ ':'')+r[1]})}
+  sortUi();
   // notification options: the app's own banner on/off; other apps silenced while music plays
   var bannerOn=true,dndOn=false;try{bannerOn=localStorage.getItem('mmBanner')!=='0';dndOn=localStorage.getItem('mmDnd')==='1'}catch(e){}
   function notifUi(){var a=document.querySelector('#mlSort option[value="opt-banner"]'),b=document.querySelector('#mlSort option[value="opt-dnd"]');if(a)a.textContent=(bannerOn?'✓ ':'')+'Show banner';if(b)b.textContent=(dndOn?'✓ ':'')+'Do not disturb while playing'}
@@ -3619,7 +3623,7 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
     var v=el('mlSort').value;if(!v||v.indexOf('opt-')===0)return;
     if(v.indexOf('rep-')===0){repeatMode=v.slice(4);try{localStorage.setItem('mmRepeat',repeatMode)}catch(e){}repeatUi();el('mlSort').value='';
       note({off:'No repeat: the playlist plays to its end.',one:'Repeat one: the current file plays again and again.',all:'Repeat all: the playlist starts again after the last file.'}[repeatMode]);return}
-    var cur=list[current];try{localStorage.setItem('mmSortOrder',v)}catch(e){}
+    var cur=list[current];try{localStorage.setItem('mmSortOrder',v)}catch(e){}sortUi();
     list.sort(function(a,b){return sortCmp(v,a,b)});
     current=cur?list.indexOf(cur):-1;saveList();renderList();el('mlSort').value='';
     note('Playlist sorted: '+{'added-asc':'oldest added first','added-desc':'newest added first','name-asc':'name A → Z','name-desc':'name Z → A'}[v]+'.');
