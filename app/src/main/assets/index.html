@@ -1974,13 +1974,13 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
       if(v){npOwner=m;try{NP.setVideoVisible(kind==='video');NP.load(v)}catch(e){}m.fire('emptied')}else if(npOwner===m){npOwner=null;try{NP.stop()}catch(e){}}}});
     m.removeAttribute=function(n){if(n==='src')m.src=''};m.setAttribute=function(){};m.getAttribute=function(){return null};m.hasAttribute=function(){return false};
     m.load=function(){};
-    Object.defineProperty(m,'currentTime',{get:function(){var t=m._t;if(m._playing&&!m._seeking&&m._at)t+=(performance.now()-m._at)/1000*m._rate;if(isFinite(m._dur)&&m._dur>0&&t>m._dur)t=m._dur;return Math.max(0,t)},
+    Object.defineProperty(m,'currentTime',{get:function(){var t=m._t;if(m._playing&&!m._seeking&&m._at)t+=Math.min(0.5,(performance.now()-m._at)/1000)*(m._rate>1.05&&m._eff>0?Math.min(m._rate,m._eff):m._rate);if(isFinite(m._dur)&&m._dur>0&&t>m._dur)t=m._dur;return Math.max(0,t)},
       set:function(v){v=Math.max(0,+v||0);m._t=v;m._at=performance.now();m._seeking=true;m._ended=false;if(npOwner===m){if(m._fly&&performance.now()-m._fly<1500)m._pendT=v;else{m._pendT=null;m._fly=performance.now();try{NP.seek(v*1000)}catch(e){}}}m.fire('seeking')}});
     Object.defineProperty(m,'duration',{get:function(){return m._dur}});
     Object.defineProperty(m,'paused',{get:function(){return m._paused}});
     Object.defineProperty(m,'ended',{get:function(){return m._ended}});
     Object.defineProperty(m,'readyState',{get:function(){return m._ready}});
-    Object.defineProperty(m,'playbackRate',{get:function(){return m._rate},set:function(v){m._rate=+v||1;if(npOwner===m){try{NP.setSpeed(m._rate)}catch(e){}}}});
+    Object.defineProperty(m,'playbackRate',{get:function(){return m._rate},set:function(v){m._rate=+v||1;m._eff=0;if(npOwner===m){try{NP.setSpeed(m._rate)}catch(e){}}}});
     m.play=function(){if(!m._src||npOwner!==m)return Promise.reject(new Error('No file'));if(m._ended){m._ended=false;m._t=0}if(m._paused){m._paused=false;try{NP.play()}catch(e){}m.fire('play')}return Promise.resolve()};
     m.pause=function(){if(m._paused)return;var t=m.currentTime;m._paused=true;m._playing=false;m._t=t;m._at=performance.now();if(npOwner===m){try{NP.pause()}catch(e){}}m.fire('pause')};
     return m;
@@ -1991,7 +1991,7 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
     var m=npOwner;if(!m)return;var now=performance.now();
     if(type==='meta'){if(d.fps>1&&d.fps<241)window.__mmFps=d.fps;if(d.duration>0)m._dur=d.duration;if(d.w){m.videoWidth=d.w;m.videoHeight=d.h}var first=m._ready<1;m._ready=4;if(first){m.fire('loadedmetadata');m.fire('loadeddata');m.fire('canplay')}else m.fire('durationchange')}
     else if(type==='size'){m.videoWidth=d.w;m.videoHeight=d.h;m.fire('resize')}
-    else if(type==='pos'){if(!m._seeking){m._t=d.t;m._at=now}m._playing=!!d.playing;m.fire('timeupdate')}
+    else if(type==='pos'){if(!m._seeking){if(m._at&&m._playing&&d.playing&&now>m._at){var r=(d.t-m._t)/((now-m._at)/1000);if(r>0&&r<4*m._rate)m._eff=m._eff?m._eff*0.7+r*0.3:r}else m._eff=0;m._t=d.t;m._at=now}m._playing=!!d.playing;m.fire('timeupdate')}
     else if(type==='playing'){m._playing=true;if(!m._seeking){m._t=d.t;m._at=now}if(m._paused){m._paused=false;m.fire('play')}m.fire('playing')}
     else if(type==='paused'){m._playing=false;m._t=d.t;m._at=now;if(!m._paused){m._paused=true;m.fire('pause')}}
     else if(type==='seeked'){if(m._pendT!=null){var pt=m._pendT;m._pendT=null;m._fly=now;m._t=pt;m._at=now;try{NP.seek(pt*1000)}catch(e){}return}m._fly=0;m._seeking=false;m._t=d.t;m._at=now;m.fire('seeked');m.fire('timeupdate')}
@@ -2026,7 +2026,10 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
   [video,audioMedia].forEach(function(m){m.addEventListener('seeked',function(){if(m===activeMedia&&scrubHoldT!=null&&scrubHoldUntil<performance.now()+2000&&Math.abs((m.currentTime||0)-scrubHoldT)<0.3)scrubHoldT=null})});
   // finger resting 160 ms: show the exact picture at that time (the moving seeks show nearby key frames)
   function fineSeekSoon(t){clearTimeout(fineT);fineT=setTimeout(function(){if(scrubHeld()==null)return;if(NATIVE){try{NP.setScrubbing(false)}catch(e){}}try{activeMedia.currentTime=t}catch(e){}if(NATIVE){try{NP.setScrubbing(true)}catch(e){}}},160)}
-  function updateCutterPlayhead(){var d=duration();if(!d)return;var hT=scrubHeld();var t=hT!=null?hT:Math.max(0,Math.min(d,activeMedia.currentTime||0));el('cutterPlayhead').style.left=(t/d*100)+'%';if(window.__mmFollow)window.__mmFollow(t,d);}
+  var phShown=null;
+  function updateCutterPlayhead(){var d=duration();if(!d)return;var hT=scrubHeld();var t=hT!=null?hT:Math.max(0,Math.min(d,activeMedia.currentTime||0));
+    // playing faster than 1x: the seeker only moves forward (small steps back from the player's jumps are hidden)
+    if(hT==null&&!activeMedia.paused&&(activeMedia.playbackRate||1)>1.05&&phShown!=null&&t<phShown&&phShown-t<3)t=phShown;phShown=(activeMedia.paused?null:t);el('cutterPlayhead').style.left=(t/d*100)+'%';if(window.__mmFollow)window.__mmFollow(t,d);}
   function animateCutterPlayhead(){if(playheadRaf)return;function tick(){playheadRaf=0;updateCutterPlayhead();if(activeMedia&&!activeMedia.paused&&!activeMedia.ended)playheadRaf=requestAnimationFrame(tick);}playheadRaf=requestAnimationFrame(tick);}
   function setCutterPoint(which){var d=duration();if(!d)return;var v=Math.max(0,Math.min(1000,Math.round((activeMedia.currentTime||0)/d*1000)));if(which==='cutterStart'){if(v>+el('cutterEnd').value)el('cutterEnd').value=v;el('cutterStart').value=v;el('cutterStartHandle').classList.add('active');el('cutterEndHandle').classList.remove('active');cutterUpdate('cutterStart',false);}else{if(v<+el('cutterStart').value)el('cutterStart').value=v;el('cutterEnd').value=v;el('cutterEndHandle').classList.add('active');el('cutterStartHandle').classList.remove('active');cutterUpdate('cutterEnd',false);}el('cutterNote').textContent=(which==='cutterStart'?'Start':'End')+' point set to '+fmt((+el(which).value/1000)*d)+'. Drag the white top handle to seek. The green and purple cut handles move only by dragging them or using Start point and End point.';}
   function cutterUpdate(which,preview){
@@ -4024,7 +4027,11 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   };
   [video,audioMedia].forEach(function(m){m.addEventListener('loadedmetadata',function(){if(m===activeMedia){el('zoomThumbs').innerHTML='';setZoom(0)}})});
   // sharper thumbnails for the visible part when zoomed in (video)
-  function scheduleZoomThumbs(){clearTimeout(zthumbTimer);zthumbTimer=setTimeout(zoomThumbs,400)}
+  function scheduleZoomThumbs(){clearTimeout(zthumbTimer);
+    if(!activeMedia.paused&&(activeMedia.playbackRate||1)>1.05){zthumbLater=true;zthumbTimer=setTimeout(scheduleZoomThumbs,1200);return}   // made when playing slows / stops
+    zthumbTimer=setTimeout(zoomThumbs,400)}
+  var zthumbLater=false;
+  [video,audioMedia].forEach(function(m){['pause','ratechange'].forEach(function(ev){m.addEventListener(ev,function(){if(m===activeMedia&&zthumbLater&&(m.paused||(m.playbackRate||1)<=1.05)){zthumbLater=false;scheduleZoomThumbs()}})})});
   function zoomThumbs(){
     var layer2=el('zoomThumbs');if(zoomI===0||audioMode||!NATIVE||!NP.thumbnailsAt||!duration()){layer2.innerHTML='';return}
     var sc=el('stripScroll'),W=el('cutterStrip').clientWidth,vw=sc.clientWidth,d=duration();
@@ -4040,7 +4047,12 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   var lockOn=false,lockPadW=0,lockT=0,lockTAt=0,lockRaf=0,lockDrag=false,lockDragUntil=0,lockEndTimer=0,
       lockWasPaused=false,lockScrubbing=false,lockSeekBusy=false,lockSeekAt=0,lockTarget=null;
   function lockPads(){var w=lockOn?Math.round(el('stripScroll').clientWidth/2):0;lockPadW=w;el('lockPadA').style.width=el('lockPadB').style.width=w+'px'}
-  function lockEstimate(){var t=lockT;if(!activeMedia.paused&&!lockScrubbing){t+=Math.min(0.6,(performance.now()-lockTAt)/1000)*(activeMedia.playbackRate||1)}var d=duration();return Math.max(0,Math.min(d||0,t))}
+  var lockShown=null;
+  function lockEstimate(){var t,d=duration();
+    if(!activeMedia.paused&&!lockScrubbing){t=activeMedia.currentTime||lockT;   // the player's own (rate-measured) estimate
+      if((activeMedia.playbackRate||1)>1.05&&lockShown!=null&&t<lockShown&&lockShown-t<3)t=lockShown;lockShown=t}
+    else{t=lockT;lockShown=null}
+    return Math.max(0,Math.min(d||0,t))}
   function lockScrollTo(t,force){var sc=el('stripScroll'),W=el('cutterStrip').clientWidth,d=duration();if(!d||!W)return;var x=t/d*W;if(force||Math.abs(sc.scrollLeft-x)>=0.5){progScroll=true;sc.scrollLeft=x}}
   function lockPlaceHead(){var h=el('lockHead'),strip=el('cutterStrip'),sc=el('stripScroll');h.style.left=(sc.offsetLeft+sc.clientWidth/2)+'px';h.style.top=strip.offsetTop+'px';h.style.height=(strip.offsetHeight+40)+'px'}
   function lockLoop(){lockRaf=0;if(!lockOn)return;if(!lockDrag&&performance.now()>lockDragUntil)lockScrollTo(lockEstimate(),false);lockRaf=requestAnimationFrame(lockLoop)}
