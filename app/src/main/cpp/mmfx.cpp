@@ -482,7 +482,7 @@ struct Engine {
         lvSc.lowshelf(sr, 150, -6.0);   // bass counts a little less (no pumping), but is still heard
         lvMsA = 1 - std::exp(-1.0 / (0.040 * sr));                                   // loudness: 40 ms average
         lvFA = 1 - std::exp(-1.0 / (0.030 * sr)); lvFR = 1 - std::exp(-1.0 / (0.25 * sr));   // quick part
-        lvSA = 1 - std::exp(-1.0 / (0.40 * sr)); lvSR = 1 - std::exp(-1.0 / (2.5 * sr));    // slow part
+        lvSA = 1 - std::exp(-1.0 / (0.30 * sr)); lvSR = 1 - std::exp(-1.0 / (1.6 * sr));    // slow part
         lvUA = 1 - std::exp(-1.0 / (1.2 * sr));                                       // lift of soft parts
         lvGS = 1 - std::exp(-1.0 / (0.010 * sr));                                     // final de-zipper
         lvMs = lvFast = lvSlow = lvUp = lvGain = 0;
@@ -1266,20 +1266,22 @@ struct Engine {
         // average loudness over 40 ms instead of single peaks, recovers in two speeds (quick after a short
         // burst, slow over 2.5 s after a long loud part) and lifts soft parts gently but never near-silence.
         if (S[20] > 0.01f) {
-            const double k = S[20] / 100.0, T = -20.0, R = 1 + 3.5 * k, maxUp = 16 * k, makeup = 4 * k;
+            // stronger leveling: threshold goes down and the ratio up with the slider (100 = 8:1 from -26 dB),
+            // soft parts lifted up to 20 dB, +6 dB make-up
+            const double k = S[20] / 100.0, T = -18.0 - 8.0 * k, R = 1 + 7.0 * k, maxUp = 20 * k, makeup = 6 * k;
             for (int j = 0; j < n; j++) {
                 double sc = lvSc.run(0.5f * (Lb[j] + Rb[j]), 0);
                 lvMs += (sc * sc - lvMs) * lvMsA;
                 double L = 10 * std::log10(lvMs + 1e-12) + 3;                 // average level, dBFS (sine-equivalent)
                 double over = L - T;
                 // soft knee 8 dB around the target
-                double want = over <= -4 ? 0 : over >= 4 ? over * (1 - 1 / R) : (1 - 1 / R) * (over + 4) * (over + 4) / 16;
+                double want = over <= -3 ? 0 : over >= 3 ? over * (1 - 1 / R) : (1 - 1 / R) * (over + 3) * (over + 3) / 12;
                 lvFast += (want - lvFast) * (want > lvFast ? lvFA : lvFR);
                 lvSlow += (want - lvSlow) * (want > lvSlow ? lvSA : lvSR);
                 double red = std::max(lvSlow, 0.6 * lvFast + 0.4 * lvSlow);
                 // lift for soft parts: only between -55 and -20 dB, faded in above -55 so hiss and silence stay down
                 double up = 0;
-                if (L < T && L > -55) { up = std::min(maxUp, (T - L) * (1 - 1 / R) * 0.85); if (L < -45) up *= (L + 55) / 10; }
+                if (L < T && L > -55) { up = std::min(maxUp, (T - L) * (1 - 1 / R) * 0.9); if (L < -45) up *= (L + 55) / 10; }
                 lvUp += (up - lvUp) * (up < lvUp ? lvFA : lvUA);   // lift comes slowly, goes at once when it gets loud
                 double g = -red + lvUp + makeup;
                 lvGain += (g - lvGain) * lvGS;
@@ -1290,10 +1292,10 @@ struct Engine {
         gHrDb.store(P55 > 0.5f ? (float)(20 * std::log10(hrTarget + 1e-9)) : 0.f, std::memory_order_relaxed);
         { float pk = 0; for (int j = 0; j < n; j++) pk = std::max(pk, std::max(std::fabs(Lb[j]), std::fabs(Rb[j])));
           if (pk > gPkPre.load(std::memory_order_relaxed)) gPkPre.store(pk, std::memory_order_relaxed); }
-        // look-ahead limiter at -1 dB
-        if (limOn) {
+        // look-ahead limiter at -1 dB; switched "off" it still guards at -0.1 dB, so sound is never clipped
+        {
             const uint64_t mask = LN - 1;
-            const double ceil = std::pow(10.0, -1.0 / 20);
+            const double ceil = std::pow(10.0, (limOn ? -1.0 : -0.1) / 20);
             // release 80 ms when the limiter acts now and then, up to 600 ms when it is busy all the time
             const double relK = std::exp(-1.0 / ((0.15 + 0.6 * lAct) * sr));
             double grMin = 1; const bool tp = S[62] > 0.5f;
