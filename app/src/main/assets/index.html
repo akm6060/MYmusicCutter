@@ -1617,10 +1617,11 @@ html.light .lock-grip{border-color:var(--hlt,#1b1838)}
 #audioEqPage .hs.drag .hk{transform:scale(1.2);background:#ffd3b8}
 #audioEqPage .hs.dis .hk{background:#9fdcff;box-shadow:0 0 0 3px #4aa3ff44}
 #audioEqPage .hs.dis .hf{background:#4aa3ff}
-#audioEqPage .bands{display:flex;flex-direction:column}
-#audioEqPage .hb{display:flex;align-items:center;gap:6px;height:30px}
-#audioEqPage .hb span{width:34px;flex:none;text-align:right;font:700 11px/1 system-ui;color:var(--mu)}
-#audioEqPage .hb output{width:30px;flex:none;text-align:right;font:700 11px/1 ui-monospace,monospace;color:var(--or)}
+#audioEqPage .bands{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(10,auto);grid-auto-flow:column;column-gap:10px}
+#audioEqPage .hb{display:flex;align-items:center;gap:4px;height:23px}
+#audioEqPage .hb span{width:28px;flex:none;text-align:left;font:600 10.5px/1 system-ui;color:var(--mu)}
+#audioEqPage .hb output{width:20px;flex:none;text-align:right;font:700 10.5px/1 ui-monospace,monospace;color:var(--or)}
+#audioEqPage .hb input[type=range]{height:20px}
 #audioEqPage .sl{display:grid;grid-template-columns:40% 1fr 38px;align-items:center;gap:0 6px;padding:3px 0}
 #audioEqPage .sl span{font-size:12.5px;font-weight:600}
 #audioEqPage .sl span small{display:block;color:var(--dim);font-size:9.5px;font-weight:400;line-height:1.2;margin-top:1px}
@@ -1629,8 +1630,16 @@ html.light .lock-grip{border-color:var(--hlt,#1b1838)}
 #audioEqPage input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--or) 0,var(--pk) var(--p,0%),#ffffff1c var(--p,0%))}
 #audioEqPage input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #000a}
 #audioEqPage input[type=range]:disabled{opacity:.55}
-#audioEqPage .modes{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:4px}
-#audioEqPage .modes button{min-height:36px;border-radius:10px;background:var(--s2);border:1px solid var(--ln);font-weight:700;font-size:12px}
+#audioEqPage .modes{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:2px}
+#audioEqPage #cinema .sl{grid-template-columns:34% 1fr 30px;padding:0;min-height:25px}
+#audioEqPage #cinema .sl span{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#audioEqPage #cinema .sl span small{display:none}
+#audioEqPage #cinema input[type=range]{height:20px}
+#audioEqPage .tone{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:4px;align-items:center;margin-top:3px}
+#audioEqPage .tone span{font-size:12px;font-weight:600;color:var(--mu);padding-right:4px}
+#audioEqPage .tone button{min-height:28px;border-radius:8px;background:var(--s2);border:1px solid var(--ln);font-weight:700;font-size:11.5px;text-align:center}
+#audioEqPage .tone button[aria-pressed=true]{background:var(--gr);color:#1a0b12;border-color:transparent}
+#audioEqPage .modes button{min-height:30px;font-size:11px!important;padding:0 2px;border-radius:9px;background:var(--s2);border:1px solid var(--ln);font-weight:700;font-size:12px}
 #audioEqPage .modes button[aria-pressed=true]{background:var(--gr);color:#1a0b12;border-color:transparent}
 #audioEqPage .opt{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid #ffffff0a}
 #audioEqPage .opt:first-of-type{border-top:0}
@@ -1942,8 +1951,9 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
 
     <div class="card">
       <div class="ch"><h4>Surround<small>Atmos-style 3D sound</small></h4></div>
-      <div class="modes" id="modes"><button type="button" data-mode="off">Off</button><button type="button" data-mode="music">Music</button><button type="button" data-mode="movie">Movie</button><button type="button" data-mode="voice">Voice</button><button type="button" data-mode="night">Night</button></div>
+      <div class="modes" id="modes"><button type="button" data-mode="auto">Auto</button><button type="button" data-mode="off">Off</button><button type="button" data-mode="music">Music</button><button type="button" data-mode="movie">Movie</button><button type="button" data-mode="voice">Voice</button><button type="button" data-mode="night">Night</button></div>
       <div id="cinema"></div>
+      <div class="tone" id="toneRow"><span>Tone</span><button type="button" data-tone="bal">Balanced</button><button type="button" data-tone="warm">Warm</button><button type="button" data-tone="det">Detailed</button></div>
     </div>
 
     <p class="note">3D surround, width and crossfeed work best with earphones. All settings are remembered.</p>
@@ -2499,11 +2509,11 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
   function eqNeutral(){return {tbF:80,tbH:100,tbW:3,m3F:60,m3H:100,m3W:3,bands:[0,0,0,0,0,0,0,0],bass:0,clarity:0,virtual:0,hiss:0,click:0,hum:0,rumble:0,tube:0,warmth:50,dialog:0,width:100,bassx:0,level:0,tapenr:0,bdec:0,bbe:0,hfr:0,mach3:0,viva:0,wowfix:0,deswirl:0,trubass:0,exciter:0,xfeed:0,preamp:0,bassHz:100,bassLoHz:30,eqMode:20,b10:[0,0,0,0,0,0,0,0,0,0],b20:EQ_F20.map(function(){return 0}),mode:'off'}}
   var EQ_F8=[70,150,400,1000,2400,5000,7000,10000],EQ_F10=[60,100,240,500,1000,1800,3400,5700,9000,13000];
   function eqSpread(src,F){return EQ_F20.map(function(f){if(f<=F[0])return +src[0]||0;if(f>=F[F.length-1])return +src[F.length-1]||0;for(var i=0;i<F.length-1;i++)if(f<=F[i+1]){var t=Math.log(f/F[i])/Math.log(F[i+1]/F[i]);return Math.round((+src[i]||0)+((+src[i+1]||0)-(+src[i]||0))*t)}return 0})}
-  function eqCopy(s){var o=eqNeutral();if(!s)return o;if(s.eqMode!=null&&s.eqMode!==20){var z=s.eqMode===10&&Array.isArray(s.b10)&&s.b10.length===10?eqSpread(s.b10,EQ_F10):(Array.isArray(s.bands)&&s.bands.length===8?eqSpread(s.bands,EQ_F8):null);s=Object.assign({},s);if(z)s.b20=z}FX_KEYS.forEach(function(k){var v=+s[k];if(s[k]!=null&&isFinite(v))o[k]=v});if(typeof s.mode==='string')o.mode=s.mode;
+  function eqCopy(s){var o=eqNeutral();if(!s)return o;if(s.eqMode!=null&&s.eqMode!==20){var z=s.eqMode===10&&Array.isArray(s.b10)&&s.b10.length===10?eqSpread(s.b10,EQ_F10):(Array.isArray(s.bands)&&s.bands.length===8?eqSpread(s.bands,EQ_F8):null);s=Object.assign({},s);if(z)s.b20=z}FX_KEYS.forEach(function(k){var v=+s[k];if(s[k]!=null&&isFinite(v))o[k]=v});if(s.tone==='warm'||s.tone==='det')o.tone=s.tone;if(typeof s.mode==='string')o.mode=s.mode;
     if(Array.isArray(s.b20)&&s.b20.length===20)o.b20=s.b20.map(function(v){v=+v;return isFinite(v)?Math.max(-20,Math.min(20,Math.round(v))):0});
     o.preamp=Math.max(-20,Math.min(20,o.preamp||0));return o}
   var eqState=eqNeutral(),eqLimiter=true,eqHeadroom=true,eqX={loud:false,mega:false,spk:false,deess:false,m2s:false,tpeak:false},eqAutoLevel=0,eqBeforeAuto=null,eqAnalysing=false;
-  function stateNeutral(s){return s.b20.every(function(v){return v===0})&&!s.preamp&&!s.virtual&&!s.dialog&&s.width===100&&!s.bassx&&!s.level&&!s.tapenr&&!s.bdec&&!s.bbe&&!s.hfr&&!s.mach3&&!s.viva&&!s.wowfix&&!s.deswirl&&!s.trubass&&!s.exciter&&!s.xfeed}
+  function stateNeutral(s){return s.b20.every(function(v){return v===0})&&!s.preamp&&!s.virtual&&!s.dialog&&s.width===100&&!s.bassx&&!s.level&&!s.tapenr&&!s.bdec&&!s.bbe&&!s.hfr&&!s.mach3&&!s.viva&&!s.wowfix&&!s.deswirl&&!s.trubass&&!s.exciter&&!s.xfeed&&(!s.tone||s.tone==='bal')}
   function eqIsNeutral(){return stateNeutral(eqState)}
   function eqStatus(t){var e=el('audioEqStatus');if(e)e.textContent=t}
   var EQ_STORE='mmCutterSound_v2',eqSaveTimer=0;
@@ -2584,7 +2594,12 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
   var STUDIO=[['tapenr','Tape NR','smart hiss removal, keeps the music treble'],['bdec','B-decode','for tapes recorded with Dolby B on'],['wowfix','Wow & flutter fix','steadies wavering pitch of cassette copies (also on many CDs); sound ~70 ms later'],['deswirl','De-swirl','calms the watery "swirl" and tinkling of low-bit-rate MP3 / AAC'],['hfr','MP3 enhance','restores treble lost in 64 / 128 kbps files'],['bbe','Clarity HD','crisp treble, mids untouched'],['mach3','Mach3 bass','BBE-style deep bass, up to +12 dB, smoothly controlled'],['trubass','True bass','SRS TruBass-style: octave and fifth overtones let you hear bass earphones / speakers cannot play; gentle above 60%'],['viva','ViVA 3D','BBE ViVA-style 3D stereo: sound spreads past the speakers, voice stays centre (BBE clarity: use Clarity HD)'],['exciter','Exciter','gentle overtones for dull recordings'],['xfeed','Headphone crossfeed','natural sound for old wide-stereo songs']];
   var CIN=[['virtual','3D surround','virtual speakers around you (earphones)'],['width','Stereo width','100 = original',0,200],['dialog','Dialogue enhancer','clearer voices'],['bassx','Bass enhancer','deep bass on small speakers (clean octave overtone, no distortion)'],['level','Audio compressor','evens out loud and soft parts']];
   var CINEMA_KEYS=['dialog','width','bassx','level','virtual'];
-  var CINEMA={off:{dialog:0,width:100,bassx:0,level:0,virtual:0},music:{dialog:0,width:130,bassx:30,level:20,virtual:25},movie:{dialog:35,width:140,bassx:40,level:35,virtual:55},voice:{dialog:70,width:90,bassx:0,level:45,virtual:0},night:{dialog:45,width:100,bassx:0,level:80,virtual:15}};
+  // Auto: Music settings for songs, Movie settings for videos (chosen again for every file)
+  function autoCinema(){return CINEMA[audioMode?'music':'movie']}
+  [video,audioMedia].forEach(function(m){m.addEventListener('loadedmetadata',function(){if(m!==activeMedia||eqState.mode!=='auto')return;var p=autoCinema();CINEMA_KEYS.forEach(function(k){eqState[k]=p[k]});eqRefreshUi();eqChanged()})});
+  // Tone: Balanced (as recorded), Warm (fuller lows, softer highs), Detailed (clearer highs)
+  document.querySelectorAll('#toneRow [data-tone]').forEach(function(b){b.addEventListener('click',function(){eqState.tone=b.getAttribute('data-tone');eqRefreshUi();eqChanged()})});
+  var CINEMA={auto:null,off:{dialog:0,width:100,bassx:0,level:0,virtual:0},music:{dialog:0,width:130,bassx:30,level:20,virtual:25},movie:{dialog:35,width:140,bassx:40,level:35,virtual:55},voice:{dialog:70,width:90,bassx:0,level:45,virtual:0},night:{dialog:45,width:100,bassx:0,level:80,virtual:15}};
   function slHtml(a){return a.map(function(p){return '<div class="sl"><span>'+p[1]+'<small>'+p[2]+'</small></span><input type="range" data-k="'+p[0]+'" min="'+(p[3]||0)+'" max="'+(p[4]||100)+'" step="5" value="0"><output id="o_'+p[0]+'">0%</output></div>'}).join('')}
   el('studio').innerHTML=slHtml(STUDIO);el('cinema').innerHTML=slHtml(CIN);
   // True bass / Mach3: centre frequency, overtones and width, in one compact row under each slider
@@ -2600,7 +2615,7 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
   document.querySelectorAll('.bshape input[data-bs]').forEach(function(inp){hsMake(inp,false,null);inp.addEventListener('input',function(){eqState[inp.getAttribute('data-bs')]=+inp.value;bshapeUi();eqChanged()})});
   function rFill(inp){hsPaint(inp)}
   document.querySelectorAll('.sl input').forEach(function(inp){inp.addEventListener('input',function(){var k=inp.getAttribute('data-k');eqState[k]=+inp.value;if(CINEMA_KEYS.indexOf(k)>=0)eqState.mode='custom';eqRefreshUi();eqChanged()})});
-  document.querySelectorAll('#modes [data-mode]').forEach(function(b){b.addEventListener('click',function(){var m=b.getAttribute('data-mode'),p=CINEMA[m];CINEMA_KEYS.forEach(function(k){eqState[k]=p[k]});eqState.mode=m;eqRefreshUi();eqChanged();if(m!=='off')eqStatus('Surround: '+b.textContent+'. Best with earphones; the sliders show what it set.')})});
+  document.querySelectorAll('#modes [data-mode]').forEach(function(b){b.addEventListener('click',function(){var m=b.getAttribute('data-mode'),p=m==='auto'?autoCinema():CINEMA[m];CINEMA_KEYS.forEach(function(k){eqState[k]=p[k]});eqState.mode=m;eqRefreshUi();eqChanged();if(m!=='off')eqStatus('Surround: '+b.textContent+'. Best with earphones; the sliders show what it set.')})});
   el('eqPreamp').addEventListener('input',function(){eqState.preamp=+el('eqPreamp').value;eqRefreshUi();eqChanged()});
 
   function eqRefreshUi(){
@@ -2611,6 +2626,7 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
     el('eqPreampOut').textContent=(eqState.preamp>0?'+':'')+eqState.preamp+' dB';
     document.querySelectorAll('.sl input').forEach(function(inp){var k=inp.getAttribute('data-k');inp.value=eqState[k];rFill(inp);el('o_'+k).textContent=eqState[k]+'%'});
     document.querySelectorAll('#modes [data-mode]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-mode')===eqState.mode?'true':'false')});
+    document.querySelectorAll('#toneRow [data-tone]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-tone')===(eqState.tone||'bal')?'true':'false')});
     document.querySelectorAll('#eqExtras [data-x]').forEach(function(b){b.setAttribute('aria-pressed',eqX[b.getAttribute('data-x')]?'true':'false')});
     function tg(id,txt,on){var b=el(id);b.textContent=txt+(on?'ON':'OFF');b.classList.toggle('on',on)}
     tg('audioEqLimiter','Limiter: ',eqLimiter);tg('audioEqHeadroom','Auto headroom: ',eqHeadroom);if(typeof vmUi==='function')vmUi();

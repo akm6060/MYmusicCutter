@@ -842,7 +842,9 @@ class NativePlayer(
         p[55] = if (o.optBoolean("headroom", false)) 1f else 0f   // auto headroom
         val xb = if (mode == 10) o.optJSONArray("b10") else if (mode == 20) o.optJSONArray("b20") else null
         if (xb != null) for (i in 0 until minOf(20, xb.length())) p[35 + i] = xb.optDouble(i, 0.0).toFloat().coerceIn(-20f, 20f)
-        p[15] = 0f; p[16] = 50f                      // tube amplifier: removed in 4.9
+        p[15] = 0f                                   // tube amplifier: removed in 4.9
+        // Tone: Warm = fuller lows (+1.6 dB below 180 Hz), softer highs (-1.2 dB above 6.5 kHz); Detailed = the opposite
+        p[16] = when (o.optString("tone", "bal")) { "warm" -> 70f; "det" -> 32f; else -> 50f }
         // extras (all off unless switched on in the page)
         p[57] = o.optDouble("loudB", 0.0).toFloat().coerceIn(0f, 12f)
         p[58] = o.optDouble("loudT", 0.0).toFloat().coerceIn(0f, 6f)

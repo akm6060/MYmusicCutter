@@ -1099,6 +1099,10 @@ struct Engine {
                 Lb[j] = l + sd; Rb[j] = r - sd;
             }
         }
+        // Tone (Warm / Detailed): gentle shelves, used on their own when the tube stage is off
+        if (S[15] <= 0.01f && std::fabs(S[16] - 50) > 0.01f) {
+            for (int j = 0; j < n; j++) { Lb[j] = tHi.run(tLo.run(Lb[j], 0), 0); Rb[j] = tHi.run(tLo.run(Rb[j], 1), 1); }
+        }
         // dialogue enhancer and stereo width (mid/side)
         if (S[17] > 0.01f || std::fabs(S[18] - 100) > 0.01f) {
             const float t = S[17] / 100.f, sg = (S[18] / 100.f) * (1 - t * 0.35f);
