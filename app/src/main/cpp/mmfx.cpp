@@ -479,10 +479,10 @@ struct Engine {
         wow.init(sr); wowOn = false;
         tbHp.highpass(sr, 30, -3.01); tbHp2 = tbHp; tbLp.lowpass(sr, 80, -3.01); tbLp2 = tbLp; tbHHp.highpass(sr, 70, -3.01); tbHHp2 = tbHHp; tbHLp.lowpass(sr, 240, -3.01); tbHLp2 = tbHLp; tbDcA = 1 - std::exp(-1.0 / (0.05 * sr)); tbEA = 1 - std::exp(-1.0 / (0.001 * sr)); tbER = 1 - std::exp(-1.0 / (0.2 * sr)); tbDesigned = -1; tbFDesigned = -1; m3hDesigned = -1; dsw.init(sr); dswOn = false;
         levAtt = std::exp(-1.0 / (0.008 * sr)); levRel = std::exp(-1.0 / (0.3 * sr)); levEnv = 0;
-        lvSc.lowshelf(sr, 150, -6.0);   // bass counts a little less (no pumping), but is still heard
+        lvSc.highpass(sr, 120, -3.01);   // the leveller listens above the bass: kick drums no longer make the voice duck (pumping)
         lvMsA = 1 - std::exp(-1.0 / (0.040 * sr));                                   // loudness: 40 ms average
         lvFA = 1 - std::exp(-1.0 / (0.030 * sr)); lvFR = 1 - std::exp(-1.0 / (0.25 * sr));   // quick part
-        lvSA = 1 - std::exp(-1.0 / (0.30 * sr)); lvSR = 1 - std::exp(-1.0 / (1.6 * sr));    // slow part
+        lvSA = 1 - std::exp(-1.0 / (0.40 * sr)); lvSR = 1 - std::exp(-1.0 / (2.5 * sr));    // slow part
         lvUA = 1 - std::exp(-1.0 / (1.2 * sr));                                       // lift of soft parts
         lvGS = 1 - std::exp(-1.0 / (0.010 * sr));                                     // final de-zipper
         lvMs = lvFast = lvSlow = lvUp = lvGain = 0;
@@ -1266,22 +1266,22 @@ struct Engine {
         // average loudness over 40 ms instead of single peaks, recovers in two speeds (quick after a short
         // burst, slow over 2.5 s after a long loud part) and lifts soft parts gently but never near-silence.
         if (S[20] > 0.01f) {
-            // stronger leveling: threshold goes down and the ratio up with the slider (100 = 8:1 from -26 dB),
-            // soft parts lifted up to 20 dB, +6 dB make-up
-            const double k = S[20] / 100.0, T = -18.0 - 8.0 * k, R = 1 + 7.0 * k, maxUp = 20 * k, makeup = 6 * k;
+            // leveling: a little stronger than before 11.1 (100 = 6:1 from -24 dB) but with the calm old timing and
+            // little make-up, so it does not pump or drive the limiter all the time (11.1 was too hard)
+            const double k = S[20] / 100.0, T = -20.0 - 4.0 * k, R = 1 + 5.0 * k, maxUp = 12 * k, makeup = 3 * k;   // soft parts lifted less: breaths and "s" sounds stay down
             for (int j = 0; j < n; j++) {
                 double sc = lvSc.run(0.5f * (Lb[j] + Rb[j]), 0);
                 lvMs += (sc * sc - lvMs) * lvMsA;
                 double L = 10 * std::log10(lvMs + 1e-12) + 3;                 // average level, dBFS (sine-equivalent)
                 double over = L - T;
                 // soft knee 8 dB around the target
-                double want = over <= -3 ? 0 : over >= 3 ? over * (1 - 1 / R) : (1 - 1 / R) * (over + 3) * (over + 3) / 12;
+                double want = over <= -4 ? 0 : over >= 4 ? over * (1 - 1 / R) : (1 - 1 / R) * (over + 4) * (over + 4) / 16;
                 lvFast += (want - lvFast) * (want > lvFast ? lvFA : lvFR);
                 lvSlow += (want - lvSlow) * (want > lvSlow ? lvSA : lvSR);
-                double red = std::max(lvSlow, 0.6 * lvFast + 0.4 * lvSlow);
+                double red = std::max(lvSlow, 0.35 * lvFast + 0.65 * lvSlow);   // mostly the calm slow part
                 // lift for soft parts: only between -55 and -20 dB, faded in above -55 so hiss and silence stay down
                 double up = 0;
-                if (L < T && L > -55) { up = std::min(maxUp, (T - L) * (1 - 1 / R) * 0.9); if (L < -45) up *= (L + 55) / 10; }
+                if (L < T && L > -55) { up = std::min(maxUp, (T - L) * (1 - 1 / R) * 0.85); if (L < -45) up *= (L + 55) / 10; }
                 lvUp += (up - lvUp) * (up < lvUp ? lvFA : lvUA);   // lift comes slowly, goes at once when it gets loud
                 double g = -red + lvUp + makeup;
                 lvGain += (g - lvGain) * lvGS;
