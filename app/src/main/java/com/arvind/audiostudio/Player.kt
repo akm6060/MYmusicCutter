@@ -195,7 +195,8 @@ class Player(private val activity: MainActivity, private val webView: WebView) {
         p[55] = if (o.optBoolean("headroom", false)) 1f else 0f
         val xb = if (mode == 10) o.optJSONArray("b10") else if (mode == 20) o.optJSONArray("b20") else null
         if (xb != null) for (i in 0 until minOf(20, xb.length())) p[35 + i] = xb.optDouble(i, 0.0).toFloat().coerceIn(-20f, 20f)
-        p[15] = 0f; p[16] = 50f
+        p[15] = 0f
+        p[16] = when (o.optString("tone", "bal")) { "warm" -> 70f; "det" -> 32f; else -> 50f }   // Tone
         p[57] = o.optDouble("loudB", 0.0).toFloat().coerceIn(0f, 12f)
         p[58] = o.optDouble("loudT", 0.0).toFloat().coerceIn(0f, 6f)
         p[59] = if (o.optBoolean("spk", false)) 1f else 0f
