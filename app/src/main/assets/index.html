@@ -1617,11 +1617,35 @@ html.light .lock-grip{border-color:var(--hlt,#1b1838)}
 #audioEqPage .hs.drag .hk{transform:scale(1.2);background:#ffd3b8}
 #audioEqPage .hs.dis .hk{background:#9fdcff;box-shadow:0 0 0 3px #4aa3ff44}
 #audioEqPage .hs.dis .hf{background:#4aa3ff}
-#audioEqPage .bands{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(10,auto);grid-auto-flow:column;column-gap:10px}
-#audioEqPage .hb{display:flex;align-items:center;gap:4px;height:23px}
-#audioEqPage .hb span{width:28px;flex:none;text-align:left;font:600 10.5px/1 system-ui;color:var(--mu)}
-#audioEqPage .hb output{width:20px;flex:none;text-align:right;font:700 10.5px/1 ui-monospace,monospace;color:var(--or)}
-#audioEqPage .hb input[type=range]{height:20px}
+#audioEqPage .bands{display:flex;flex-direction:column}
+#audioEqPage .hb{display:flex;align-items:center;gap:7px;height:34px}
+#audioEqPage .hb span{width:36px;flex:none;text-align:right;font:700 12px/1 system-ui;color:var(--mu)}
+#audioEqPage .hb output{width:32px;flex:none;text-align:right;font:700 12px/1 ui-monospace,monospace;color:var(--or)}
+#audioEqPage .hb .hs{height:34px}
+/* 11.4: AK Audio Plus 1.3 effects */
+#audioEqPage .oldfx,#audioEqAuto,#audioEqLimiter,#audioEqVm,#autoOpts,#eqExtras,#lvl{display:none!important}
+#audioEqPage .tg{grid-template-columns:1fr}
+#audioEqPage .psl{display:grid;grid-template-columns:34% 1fr 36px;align-items:center;gap:0 6px;min-height:27px}
+#audioEqPage .psl span{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#audioEqPage .psl output,#audioEqPage .pxr output{text-align:right;color:var(--or);font:700 11px ui-monospace,monospace}
+#audioEqPage .psl .hs,#audioEqPage .pxr .hs{height:28px}
+#audioEqPage .pxr{display:grid;grid-template-columns:122px 1fr 38px;align-items:center;gap:0 6px;min-height:34px;margin-top:3px}
+#audioEqPage .pxt{min-height:30px;border-radius:9px;background:var(--s2);border:1px solid var(--ln);font-weight:700;font-size:12px;text-align:left;padding:0 4px 0 19px;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#audioEqPage .pxt:before{content:'';position:absolute;left:6px;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;background:var(--ln)}
+#audioEqPage .pxt[aria-pressed=true]{border-color:#3ddc97aa;background:#3ddc9722}
+#audioEqPage .pxt[aria-pressed=true]:before{background:#3ddc97;box-shadow:0 0 6px #3ddc97}
+#audioEqPage .pxr.off .hs{opacity:.45}
+#audioEqPage .pxs{font-size:11.5px;color:var(--mu);font-weight:600;text-align:right;padding-right:4px}
+#audioEqPage .pxm{display:grid;grid-template-columns:122px 1fr 1fr 1fr;gap:4px;align-items:center;margin:2px 0 4px}
+#audioEqPage .pxm span{font-size:11.5px;color:var(--mu);font-weight:600;text-align:right;padding-right:4px}
+#audioEqPage .pxm button{min-height:26px;border-radius:8px;background:var(--s2);border:1px solid var(--ln);font-weight:700;font-size:11px;text-align:center}
+#audioEqPage .pxm button[aria-pressed=true]{background:var(--gr);color:#1a0b12;border-color:transparent}
+#audioEqPage .pxl{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:12px;color:var(--mu);font-weight:600;margin-top:6px}
+#audioEqPage .pxl i{display:block;height:5px;border-radius:3px;background:var(--ln);overflow:hidden}
+#audioEqPage .pxl i b{display:block;height:100%;width:0;background:var(--or);transition:width .15s}
+#audioEqPage .pxl i b.hot{background:#ff6b6b}
+#audioEqPage .pxl output{font:700 11px ui-monospace,monospace;color:var(--tx,inherit);min-width:52px;text-align:right}
+#audioEqPage #pxPreBtn{flex:1;text-align:left}
 #audioEqPage .sl{display:grid;grid-template-columns:40% 1fr 38px;align-items:center;gap:0 6px;padding:3px 0}
 #audioEqPage .sl span{font-size:12.5px;font-weight:600}
 #audioEqPage .sl span small{display:block;color:var(--dim);font-size:9.5px;font-weight:400;line-height:1.2;margin-top:1px}
@@ -1938,25 +1962,44 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
       <div class="bands" id="bands"></div>
     </div>
 
+    <div class="card" id="pxTop">
+      <div class="ch"><button id="pxPreBtn" type="button">Effects: Custom ▾</button><button id="pxSaveBtn" type="button">Save</button></div>
+      <div class="svb" id="pxSaveBox" hidden><input id="pxSaveName" type="text" maxlength="40" placeholder="Name for these effects" autocomplete="off"><button id="pxSaveOk" type="button">Save</button><button id="pxSaveNo" type="button">✕</button></div>
+      <div class="pls" id="pxPreList" hidden></div>
+      <div class="pxl"><span>Limiter</span><i><b id="pxLimBar"></b></i><output id="pxLimTx">0 dB</output></div>
+    </div>
+
     <div class="card">
+      <div class="ch"><h4>Surround<small>Atmos-style 3D sound</small></h4></div>
+      <div class="modes" id="pxModes"><button type="button" data-pm="auto">Auto</button><button type="button" data-pm="off">Off</button><button type="button" data-pm="music">Music</button><button type="button" data-pm="movie">Movie</button><button type="button" data-pm="voice">Voice</button><button type="button" data-pm="night">Night</button></div>
+      <div id="pxSur"></div>
+      <div class="tone" id="pxTone"><span>Tone</span><button type="button" data-pt="0">Balanced</button><button type="button" data-pt="1">Warm</button><button type="button" data-pt="2">Detailed</button></div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><h4>Effects<small>AK Audio Plus sound</small></h4></div>
+      <div id="pxFx"></div>
+    </div>
+
+    <div class="card oldfx">
       <div class="ch"><h4>Classic sound<small>Android-style, built in</small></h4></div>
       <div class="afl"><span>Virtualizer<small>3D sound like old Android phones (Redmi 2). 0 = off</small></span><input type="range" id="afVs" min="0" max="100" step="5" value="0"><output id="afVsO">Off</output></div>
       <div class="afl"><span>Bass booster<small>deep 90 Hz bass, up to +15 dB, never clips. 0 = off</small></span><input type="range" id="afBs" min="0" max="100" step="5" value="0"><output id="afBsO">Off</output></div>
     </div>
 
-    <div class="card">
+    <div class="card oldfx">
       <div class="ch"><h4>Studio effects</h4></div>
       <div id="studio"></div>
     </div>
 
-    <div class="card">
+    <div class="card oldfx">
       <div class="ch"><h4>Surround<small>Atmos-style 3D sound</small></h4></div>
       <div class="modes" id="modes"><button type="button" data-mode="auto">Auto</button><button type="button" data-mode="off">Off</button><button type="button" data-mode="music">Music</button><button type="button" data-mode="movie">Movie</button><button type="button" data-mode="voice">Voice</button><button type="button" data-mode="night">Night</button></div>
       <div id="cinema"></div>
       <div class="tone" id="toneRow"><span>Tone</span><button type="button" data-tone="bal">Balanced</button><button type="button" data-tone="warm">Warm</button><button type="button" data-tone="det">Detailed</button></div>
     </div>
 
-    <p class="note">3D surround, width and crossfeed work best with earphones. All settings are remembered.</p>
+    <p class="note">Surround, Viva and Space 3D work best with earphones. All settings are remembered.</p>
   </div>
   </section>
 </section>
@@ -2620,6 +2663,7 @@ html.light .fm-menu button{background:#eceefa;border-color:#c9cde6}
 
   function eqRefreshUi(){
     if(window.__bshapeUi)try{window.__bshapeUi()}catch(e){}
+    if(window.__pxUi)try{window.__pxUi()}catch(e){}
     for(var i=0;i<20;i++)bandPaint(i);
     if(typeof afxUi==='function'&&el('afVs').__hs)afxUi();if(typeof aoUi==='function')aoUi();
     var pr=el('eqPreamp');pr.value=eqState.preamp;pr.disabled=eqHeadroom;rFill(pr);el('preRow').classList.toggle('auto',eqHeadroom);
@@ -2933,7 +2977,79 @@ function autoSilWatch(pk){if(!(eqAutoLevel>0&&autoOpt.retune)||!autoMediaPlaying
   el('videoEqOpen').addEventListener('click',function(e){e.stopPropagation();eqOpen()});
   el('audioEqBack').addEventListener('click',eqClose);
   window.addEventListener('resize',function(){if(eqIsOpen())eqRefreshUi()});
-  eqLoad();eqRefreshUi();if(NATIVE)eqApply();
+
+  // ---- 11.4: AK Audio Plus 1.3 effects, run by its own engine after the equalizer ----
+  (function(){
+    var KEY='akmPlus_v1',SAVED='akmPlusSaved_v1';
+    function def(){var a=[];for(var i=0;i<62;i++)a.push(0);a[1]=20;a[26]=40;a[28]=40;a[30]=40;a[32]=1;a[33]=25;a[36]=35;a[38]=40;a[40]=60;a[43]=45;a[44]=60;a[45]=1;a[48]=50;a[50]=50;
+      a[52]=45;a[57]=40;a[55]=35;a[58]=35;a[59]=25;a[60]=1;a[61]=60;return a}
+    var px=def(),name='Custom',night=false;
+    try{var o=JSON.parse(ls(KEY)||'null');if(o&&o.p&&o.p.length){for(var i=0;i<62&&i<o.p.length;i++)px[i]=+o.p[i]||0;name=o.n||'Custom';night=!!o.night}}catch(e){}
+    var MODE={auto:[0,45,40,35,35,25],music:[1,45,50,15,40,15],movie:[2,70,60,45,55,40],voice:[3,10,10,75,0,50],night:[2,30,30,60,10,85]};
+    var SUR=[[52,'3D surround'],[57,'Stereo width'],[55,'Dialogue enhancer'],[58,'Bass enhancer'],[59,'Audio compressor']];
+    var FX=[[60,61,'Smooth voice'],[47,48,'Viva'],[42,43,'True Bass'],[49,50,'MP3 enhance'],[24,26,'Clarity HD',25,['Natural','Bright','Vivid']],[27,28,'Space 3D'],[34,36,'Bass boost',35,['Deep','Warm','Punch']],[39,40,'Auto volume']];
+    var ONS=[24,27,34,39,42,47,49,51,60];
+    var SFX=[['All effects off',[]],['Melodious voice',[60,1,61,70]],['AK Spatial: auto',[51,1,53,0,60,1]],['AK Spatial: movie',[51,1,53,2,60,1]],['AK Spatial: voice',[51,1,53,3,60,1]],
+      ['Viva',[47,1,48,55]],['True Bass',[42,1,43,50,44,60,45,1,46,0]],['Low-bitrate MP3 repair',[49,1,50,60]],['Viva + True Bass + MP3',[47,1,48,45,42,1,43,35,46,0,49,1,50,50]],
+      ['Clear & full',[24,1,25,0,26,45,34,1,35,1,36,35]],['Headphone 3D',[27,1,28,55,24,1,25,0,26,30,34,1,35,0,36,25]],['Old recordings',[49,1,50,35,24,1,25,0,26,30,39,1,40,60]],
+      ['Mono cassette to stereo',[27,1,28,70,24,1,25,0,26,30,39,1,40,50]],['Phone speaker',[42,1,43,10,44,90,45,2,46,80,24,1,25,1,26,40]]];
+    function setMode(m){var v=MODE[m];px[53]=v[0];px[52]=v[1];px[57]=v[2];px[55]=v[3];px[58]=v[4];px[59]=v[5];night=m==='night'}
+    function sld(k,lab,mn,mx,cls){return '<div class="'+cls+'" data-r="'+k+'">'+lab+'<input type="range" data-px="'+k+'" min="'+mn+'" max="'+mx+'" step="1" value="0"><output id="pxo'+k+'"></output></div>'}
+    el('pxSur').innerHTML=SUR.map(function(r){return sld(r[0],'<span>'+r[1]+'</span>',0,100,'psl')}).join('');
+    var h='';FX.forEach(function(r){h+=sld(r[1],'<button type="button" class="pxt" data-on="'+r[0]+'">'+r[2]+'</button>',0,100,'pxr');
+      if(r[0]===42){h+=sld(44,'<span class="pxs">Centre</span>',30,120,'pxr');
+        h+=sld(46,'<span class="pxs">Overtone</span>',0,100,'pxr');
+        h+='<div class="pxm"><span>Width</span><button type="button" data-ch="45" data-v="0">Narrow</button><button type="button" data-ch="45" data-v="1">Middle</button><button type="button" data-ch="45" data-v="2">Wide</button></div>'}
+      if(r[3])h+='<div class="pxm"><span>Style</span>'+r[4].map(function(t,i){return '<button type="button" data-ch="'+r[3]+'" data-v="'+i+'">'+t+'</button>'}).join('')+'</div>'});
+    el('pxFx').innerHTML=h;
+    var t=null;
+    function send(){try{if(NATIVE&&NP.setPlus)NP.setPlus(JSON.stringify(px))}catch(e){}clearTimeout(t);t=setTimeout(function(){try{ls(KEY,JSON.stringify({p:px,n:name,night:night}))}catch(e){}},300)}
+    function unit(k){return k===44?' Hz':'%'}
+    function ui(){
+      document.querySelectorAll('#audioEqPage input[data-px]').forEach(function(i){var k=+i.getAttribute('data-px');i.value=px[k];hsPaint(i);el('pxo'+k).textContent=Math.round(px[k])+(k===44?'':'%')});
+      document.querySelectorAll('#pxFx .pxt[data-on]').forEach(function(b){var k=+b.getAttribute('data-on'),on=px[k]>0;b.setAttribute('aria-pressed',on?'true':'false');b.closest('.pxr').classList.toggle('off',!on)});
+      el('pxo44').textContent=Math.round(px[44])+' Hz';
+      var m=px[51]<=0?'off':night?'night':['auto','music','movie','voice'][px[53]|0]||'auto';
+      document.querySelectorAll('#pxModes [data-pm]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-pm')===m?'true':'false')});
+      document.querySelectorAll('#pxSur .psl').forEach(function(r){r.style.opacity=px[51]>0?'':'.55'});
+      document.querySelectorAll('#pxTone [data-pt]').forEach(function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-pt')===(px[54]|0)?'true':'false')});
+      document.querySelectorAll('#pxFx [data-ch]').forEach(function(b){b.setAttribute('aria-pressed',(px[+b.getAttribute('data-ch')]|0)===+b.getAttribute('data-v')?'true':'false')});
+      el('pxPreBtn').textContent='Effects: '+name+'  ▾';
+    }
+    function changed(){name='Custom';ui();send()}
+    document.querySelectorAll('#audioEqPage input[data-px]').forEach(function(i){hsMake(i,false,null);i.addEventListener('input',function(){var k=+i.getAttribute('data-px');px[k]=+i.value;
+      var sur=SUR.some(function(r){return r[0]===k});if(sur){if(px[51]<=0)px[51]=1;night=false}
+      FX.forEach(function(r){if(r[1]===k&&px[r[0]]<=0)px[r[0]]=1});if((k===44||k===46)&&px[42]<=0)px[42]=1;changed()})});
+    document.querySelectorAll('#pxFx .pxt[data-on]').forEach(function(b){b.addEventListener('click',function(){var k=+b.getAttribute('data-on');px[k]=px[k]>0?0:1;changed()})});
+    document.querySelectorAll('#pxFx [data-ch]').forEach(function(b){b.addEventListener('click',function(){var k=+b.getAttribute('data-ch');px[k]=+b.getAttribute('data-v');
+      FX.forEach(function(r){if(r[3]===k&&px[r[0]]<=0)px[r[0]]=1});if(k===45&&px[42]<=0)px[42]=1;changed()})});
+    document.querySelectorAll('#pxModes [data-pm]').forEach(function(b){b.addEventListener('click',function(){var m=b.getAttribute('data-pm');if(m==='off')px[51]=0;else{px[51]=1;setMode(m)}changed();
+      if(m!=='off')eqStatus('Surround: '+b.textContent+'. Best with earphones; the sliders show what it set.')})});
+    document.querySelectorAll('#pxTone [data-pt]').forEach(function(b){b.addEventListener('click',function(){px[54]=+b.getAttribute('data-pt');if(px[51]<=0){px[51]=1}changed()})});
+    // presets: the 14 of AK Audio Plus, then your own
+    function saved(){try{var o=JSON.parse(ls(SAVED)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}}
+    function apply(n,pairs,arr){if(arr){for(var i=0;i<62&&i<arr.length;i++)px[i]=+arr[i]||0;night=false}else{ONS.forEach(function(k){px[k]=0});night=false;
+      for(var j=0;j<pairs.length;j+=2){px[pairs[j]]=pairs[j+1];if(pairs[j]===53)setMode(['auto','music','movie','voice'][pairs[j+1]])}}
+      name=n;ui();send();el('pxPreList').hidden=true;eqStatus('Effects: '+n+'.')}
+    function list(){var L=el('pxPreList'),u=saved(),hh='';
+      Object.keys(u).forEach(function(k){hh+='<div class="pr"><button class="go" type="button" data-u="'+encodeURIComponent(k)+'"><b>★ '+k.replace(/</g,'&lt;')+'</b></button><button class="del" type="button" data-d="'+encodeURIComponent(k)+'">Delete</button></div>'});
+      SFX.forEach(function(p,i){hh+='<div class="pr"><button class="go" type="button" data-s="'+i+'"><b>'+p[0]+'</b></button></div>'});L.innerHTML=hh;
+      L.querySelectorAll('[data-s]').forEach(function(b){b.addEventListener('click',function(){var p=SFX[+b.getAttribute('data-s')];apply(p[0],p[1])})});
+      L.querySelectorAll('[data-u]').forEach(function(b){b.addEventListener('click',function(){var k=decodeURIComponent(b.getAttribute('data-u'));apply(k,null,saved()[k])})});
+      L.querySelectorAll('[data-d]').forEach(function(b){b.addEventListener('click',function(){var k=decodeURIComponent(b.getAttribute('data-d')),u2=saved();delete u2[k];try{ls(SAVED,JSON.stringify(u2))}catch(e){}list()})})}
+    el('pxPreBtn').addEventListener('click',function(){var L=el('pxPreList');if(L.hidden){list();L.hidden=false}else L.hidden=true});
+    el('pxSaveBtn').addEventListener('click',function(){var b=el('pxSaveBox');b.hidden=!b.hidden;if(!b.hidden){el('pxSaveName').value=name==='Custom'?'My sound':name;el('pxSaveName').focus()}});
+    el('pxSaveNo').addEventListener('click',function(){el('pxSaveBox').hidden=true});
+    el('pxSaveOk').addEventListener('click',function(){var n=el('pxSaveName').value.trim();if(!n)return;var u=saved();u[n]=px.slice();try{ls(SAVED,JSON.stringify(u))}catch(e){}name=n;el('pxSaveBox').hidden=true;ui();send();eqStatus('Effects saved as “'+n+'”.')});
+    el('audioEqReset').addEventListener('click',function(){px=def();name='Custom';night=false;ui();send()});
+    // limiter meter, as in AK Audio Plus
+    var pg=el('audioEqPage');
+    setInterval(function(){if(!NATIVE||!pg||pg.getAttribute('aria-hidden')!=='false')return;try{var r=JSON.parse(NP.limiterMeter()),g=Math.max(0,+r.pgr||0);
+      var b=el('pxLimBar');b.style.width=Math.min(100,g/15*100)+'%';b.classList.toggle('hot',g>9);el('pxLimTx').textContent=g<0.1?'0 dB':'−'+g.toFixed(1)+' dB'}catch(e){}},250);
+    window.__pxUi=ui;
+    setTimeout(function(){ui();send()},0);
+  })();
+  eqLoad();eqAutoLevel=0;eqBeforeAuto=null;eqRefreshUi();if(NATIVE)eqApply();
   setTimeout(afxSend,300);
   if(!eqIsNeutral())eqStatus('Your saved sound settings are on.');
 

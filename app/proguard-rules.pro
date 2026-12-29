@@ -17,3 +17,6 @@
 -keep class com.mymusic.cutter.FfRemux { *; }
 -keep class com.mymusic.cutter.FfRemux$Progress { *; }
 -keep class * implements com.mymusic.cutter.FfRemux$Progress { *; }
+# AK Audio Plus engine: JNI names must stay
+-keep class com.arvind.akaudioplus.Nat { *; }
+-keep class com.mymusic.cutter.PlusFx { *; }

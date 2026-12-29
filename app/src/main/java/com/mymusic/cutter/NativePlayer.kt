@@ -866,8 +866,34 @@ class NativePlayer(
         p[73] = o.optDouble("m3F", 60.0).toFloat().coerceIn(30f, 120f)
         p[74] = o.optDouble("m3H", 0.0).toFloat().coerceIn(0f, 100f) + 1f
         p[75] = o.optDouble("m3W", 2.0).toFloat().coerceIn(1f, 3f)
+        if (PlusFx.ok) {
+            // 11.4: this engine does only the equalizer, preamp, headroom and a safety ceiling;
+            // every other effect is AK Audio Plus 1.3's (setPlus)
+            for (i in 8 until 16) p[i] = 0f
+            p[16] = 50f; p[17] = 0f; p[18] = 100f; p[19] = 0f; p[20] = 0f; p[21] = 0f
+            for (i in 23 until 32) p[i] = 0f
+            for (i in 57 until 70) p[i] = 0f
+            var flat = Math.abs(p[32]) < 0.01f
+            for (i in 35 until 55) if (Math.abs(p[i]) > 0.01f) flat = false
+            p[22] = if (flat) 1f else 0f
+        }
         FxNative.setParams(p)
     }
+
+    /** AK Audio Plus 1.3 effects: the 62 numbers of its engine, from the Sound page. */
+    @JavascriptInterface
+    fun setPlus(json: String) {
+        try {
+            val a = org.json.JSONArray(json)
+            val f = FloatArray(PlusFx.N)
+            for (i in 0 until minOf(PlusFx.N, a.length())) f[i] = a.optDouble(i, 0.0).toFloat()
+            PlusFx.watch(activity)
+            PlusFx.set(f)
+        } catch (_: Throwable) {}
+    }
+
+    @JavascriptInterface
+    fun plusOk(): Boolean = PlusFx.ok
 
     @JavascriptInterface
     fun analyse(on: Boolean) {
@@ -887,7 +913,7 @@ class NativePlayer(
     @JavascriptInterface
     fun limiterMeter(): String {
         val r = try { FxNative.meter() } catch (_: Throwable) { floatArrayOf(0f, 0f, -90f) }
-        return JSONObject().put("gr", r[0].toDouble()).put("hr", r[1].toDouble()).put("pk", (if (r.size > 2) r[2] else -90f).toDouble()).toString()
+        return JSONObject().put("gr", r[0].toDouble()).put("pgr", PlusFx.gr.toDouble()).put("hr", r[1].toDouble()).put("pk", (if (r.size > 2) r[2] else -90f).toDouble()).toString()
     }
 
     @JavascriptInterface
